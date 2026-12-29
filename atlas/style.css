@@ -189,3 +189,38 @@ button[aria-pressed=true]{color:white}
   .subtabs{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
   .subtabs a{text-align:center;font-size:14px}
 }
+
+.good{color:var(--pos);background:#1b302b}
+#slab{margin:12px 0 2px}
+#slab svg,#siteBars svg,#weightPlot svg{overflow:hidden}
+#flatResult,#orbitalTable+p{margin-top:14px}
+#orbitalTable{margin-bottom:10px}
+#orbitalTag{color:var(--data)}
+#orbitalMetrics>div,#carbonMetrics>div{font-variant-numeric:tabular-nums}
+#weightMetrics div:first-child dd{font-size:26px}
+@media(max-width:845px){
+ .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
+ .tabs a{padding:10px 0;text-align:center}
+ .tabs a:nth-child(6){font-size:13px}
+ .tabs a:nth-child(6){grid-column:span 1}
+}
+@media(max-width:520px){
+ .tabs{grid-template-columns:.9fr 1.4fr .91fr .95fr;gap:0 6px}
+ .tabs a{font-size:13px;letter-spacing:-.015em}
+ .tabs a:nth-child(6){font-size:12px}
+ #weightMetrics div:first-child dd{font-size:20px}
+ #orbitalMetrics dd{font-size:18px}
+ #carbonMetrics>div:first-child dd,#orbitalMetrics>div:first-child dd{font-size:22px}
+ #carbonMetrics dd span,#orbitalMetrics dd span{display:block}
+}
+@media(max-width:365px){
+ .tabs a,.tabs a:nth-child(6){font-size:12px;white-space:normal}
+}
+
+#slab .halo,#swapBands text{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.swapMetrics dd,.swapMetrics>div:first-child dd{font-size:20px;margin-top:6px;text-transform:capitalize}
+#swapChoices{margin-bottom:13px}
+#placement{width:100%}
+#flatFlag.good{color:var(--pos)}
+@media(max-width:745px){.subtabs{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:flex-start}}
+@media(max-width:430px){.swapMetrics{display:flex;flex-wrap:wrap;gap:8px}.swapMetrics dd,.swapMetrics>div:first-child dd{font-size:16px}.swapMetrics dt{font-size:12px}}

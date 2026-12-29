@@ -3,6 +3,7 @@ from fractions import Fraction as Q
 from math import factorial
 from pathlib import Path
 import argparse
+import json
 import os
 import subprocess
 
@@ -99,7 +100,7 @@ def thermodynamic():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("part",choices=("simple","periodic","thermal","triangle","twists","all"),default="all",nargs="?")
+    parser.add_argument("part",choices=("simple","periodic","thermal","triangle","twists","lattice","all"),default="all",nargs="?")
     parser.add_argument("--build",type=Path,default=ROOT/"build")
     args = parser.parse_args()
     if args.part in ("all","simple"):
@@ -110,6 +111,12 @@ def main():
     if args.part in ("all","twists"):
         from tools.twists import verify_twists
         verify_twists()
+    if args.part in ("all","lattice"):
+        from quantum_ruler.lattice import reconstruct
+        exact=reconstruct()
+        check(json.dumps(exact,sort_keys=True)==json.dumps(
+            json.loads((geo.DATA/"embedding.json").read_text()),sort_keys=True),"geometry proof mismatch")
+        print("PASS measured diamond couplings, witness placements and plane threshold",flush=True)
     if args.part in ("all","periodic"):
         periodic(args.build)
     if args.part in ("all","thermal"):

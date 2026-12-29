@@ -1,6 +1,6 @@
-# Reproduce Quantum Ruler 0.1.0
+# Reproduce Quantum Ruler 0.2.0
 
-For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.1.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
+For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.2.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
 
 ## Check one claim without installing anything
 
@@ -25,22 +25,43 @@ A verified report can say **unresolved**. Verification checks the arithmetic for
 | [relative](../examples/relative.json) | Matched channel design | Excludes independent legs for the proposed intensities |
 | [counts](../examples/counts.json) | Planned foreground and background | Common-factor fraction above 7.72% for the displayed counts |
 | [comb](../examples/comb.json) | Alternating grid control | Some factor must span at least six steps |
+| [orbital](../examples/orbital.json) | Sr₂CuO₃ at 220 K, assumed transfer | Ratio above 36/11 forces at least six orbital sites |
+| [window](../examples/window.json) | Constructed diluted singlets | Score above 2.02140912 requires three sites and span at least four |
+| [ring](../examples/ring.json) | Partial thermal spectrum of an eight-spin control | Above 46.99% of adjacent positions share a factor on average |
 
 ```sh
-for path in examples/*.json
+for specimen in examples/*.json
 do
-  python3 -S -m quantum_ruler verify "$path" "reports/${path##*/}" || exit 1
+  python3 -S -m quantum_ruler verify "$specimen" "reports/${specimen##*/}" || exit 1
 done
 ```
 
 A nonzero exit signals a malformed input, failed verification or other error. The status of the physical test is a field in the report. For a new input use `python3 -m quantum_ruler analyze input.json > my-report.json` followed by `python3 -m quantum_ruler verify input.json my-report.json`. Keep the original and the report together.
+
+## Diamond, counterexamples and orbital sites
+
+```sh
+python3 -S -m quantum_ruler register --errors 2 --bias .01
+python3 -S -m quantum_ruler assist --lower .921
+python3 -S -m quantum_ruler remeasure --lower 1.7972 --upper 3.2428
+python3 -S -m quantum_ruler remeasure --lower .820 --upper .823
+python3 -S -m quantum_ruler twins
+python3 -S -m quantum_ruler swaps
+python3 -S -m quantum_ruler moment --above 6 --response trace
+python3 -S -m quantum_ruler moment --lower 6 --response trace
+```
+
+* The seven-qubit register floor is 0.569 and its genuine weight floor is 0.138. The separate three-qubit assistance gain is at least 0.30252. The register command uses coordinate boxes. The independent lattice proof uses dipolar frequencies. Both are described in [the state and position analysis](register.md).
+* The two repeat cases give `excluded` and `admitted` respectively. These are examples of true-coupling intervals. An unrealistically large lower limit such as 50 Hz returns `feasibility unverified`. For all deletion counts, run `python3 -S -m quantum_ruler lattice > placement-replay.json`. This takes longer. Compare the decoded JSON with [embedding.json](../quantum_ruler/data/embedding.json), or use the automatic `lattice` check below.
+* [Twins](limits.md) returns the folded-mass ratio near 18, the single-component band construction and the bond contrast. [Swaps](rungs.md) gives distinct leg-separability decisions at Boltzmann ratio 7/6 and the exact fractions behind the example.
+* The two orbital commands return 15 and 14 sites. The strictness of an input has scientific consequences. The [assumptions](occupancy.md) must justify it.
 
 ## Repeat the measured-data reduction
 
 Use a clean virtual environment. Running from source with just NumPy installed also works. The reference environment used Python 3.12, NumPy 2.3.5 and Apple Clang. Git is needed to fetch the two processed tables. A C++17 compiler with 128-bit integers is needed for the full tests and the two spin comparison kernels.
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
+git clone --branch v0.2.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
 cd quantum-ruler
 python3 -m venv .venv
 . .venv/bin/activate
@@ -101,9 +122,10 @@ This is the expensive independent reconstruction. Use a 64-bit machine with seve
 | `triangle` | Six caps over triangular patches, including all 329 translated representatives of size at least four below diameter three |
 | `twists` | The rotated plaquette bound, 4,096 field and direction vertices, 192 pressure comparisons |
 | `periodic` | Four couplings on 16 periodic rungs. Each uses 4,714,154 representatives covering 601,080,390 central-sector configurations |
+| `lattice` | Every stage of the 27-carbon geometry, the uncertainty stress tests and 216 one-reading deletions |
 | `thermal` | All sectors of the finite reference partition functions, including the square-net comparison |
 
-Each part must print its corresponding `PASS` lines and exit successfully. The one-sided comparisons in [certificate.json](../quantum_ruler/data/certificate.json) determine success. The last digits of a proposed vector or a diagnostic may change with the linear algebra library. A failed reconstruction supplies no warrant to loosen a cap. The [numerical proof](numerics.md) explains the integer checks. The exploratory [trial search](../tools/fit_trial.py) is unnecessary for verification.
+Each part must print its corresponding `PASS` lines and exit successfully. The spin comparisons use [certificate.json](../quantum_ruler/data/certificate.json). The lattice comparison requires full equality with [the recorded search](../quantum_ruler/data/embedding.json). The last digits of a proposed vector or a diagnostic may change with the linear algebra library. A failed reconstruction supplies no warrant to loosen a cap. The [numerical proof](numerics.md) explains the integer checks. The exploratory [trial search](../tools/fit_trial.py) is unnecessary for verification.
 
 ## Rebuild the reader interfaces
 

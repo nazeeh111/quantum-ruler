@@ -189,5 +189,61 @@
       "https://arxiv.org/abs/2109.11527",
       "https://doi.org/10.1038/s41567-023-02259-1"
     ]
+  },
+  "sr2cuo3": {
+    "nqfi_above": [
+      [
+        "35",
+        "6"
+      ],
+      [
+        "220",
+        "4"
+      ]
+    ],
+    "nominal_step_angstrom": "3.9",
+    "sensitivity": [
+      [
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "0.95",
+        "0",
+        "0"
+      ],
+      [
+        "0.90",
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0.10",
+        "0"
+      ],
+      [
+        "0.90",
+        "0.10",
+        "0"
+      ],
+      [
+        "0.80",
+        "0.20",
+        "0"
+      ],
+      [
+        "0.75",
+        "0.25",
+        "0.1"
+      ]
+    ],
+    "sources": [
+      "https://arxiv.org/html/2609.08134v1",
+      "https://doi.org/10.1103/q6gw-zk1k",
+      "https://sauls.lsu.edu/publications/jas106/NATO-ASI_High-Tc-Superconductivity.pdf#page=110",
+      "https://arxiv.org/abs/2203.06332"
+    ]
   }
 }

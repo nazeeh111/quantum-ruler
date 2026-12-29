@@ -40,7 +40,7 @@ LIGHT='#EAF3F9'
 TINT='#E2F2EF'
 PAPER='#FAFBFB'
 SNOW='#FFFFFF'
-TOTAL=12
+TOTAL=20
 
 for name,file in [(REG,'Regular'),(BOLD,'SemiBold')]:
     fm.registerFont(TTFont(name,str(ROOT/'atlas/fonts'/f'PublicSans-{file}.ttf')))
@@ -62,7 +62,7 @@ class Pages:
         self.c.setTitle('Quantum Ruler | Where must entanglement reach?')
         self.c.setCreator("Quantum Ruler "+__version__)
         self.c.setAuthor('Quantum Ruler contributors')
-        self.c.setSubject('A guide to spatial entanglement witnesses from neutron spectra')
+        self.c.setSubject('Spatial entanglement from spectra, spin registers and model bounds')
         self.i=0
         self.lines=[]
 
@@ -194,7 +194,7 @@ class Pages:
 
 
 def cover(p):
-    p.start('Spatial entanglement in matter','Open instrument   /   Six magnetic materials',
+    p.start('Spatial entanglement in matter','Open instrument   /   Eight material studies',
             'Where must entanglement reach?')
     p.para(151,'A neutron experiment averages over many spins. It can still rule out entire ways of dividing a crystal into independent quantum groups, even when the groups change from one component of the state to another.',
            size=13.1,lead=18.3,bottom=194)
@@ -220,11 +220,14 @@ def cover(p):
     p.h(450,'Why this number is conditional')
     p.para(473,'The blue segment illustrates a minimum shared block in the fitted equilibrium ladder. Its position can vary. The calculation requires a particular spin model. It does not locate 334 individually identified spins in a real crystal.',bottom=523)
     p.h(548,'What the neutron summaries establish')
-    p.para(573,'The published DIMPY channel maps leave the independent-chain question open. A matched experiment can resolve it without knowing the shared intensity scale. The calculations below specify the required margin and a control that exposes a false positive.',bottom=621)
+    p.para(573,'A physical state with separable legs fits both selected DIMPY peak constraints. The published maps leave the question open. A matched experiment could rule out all such states. In a diamond register, two published data sets already give a conditional test of three-dimensional extent.',bottom=621)
     p.ln(L,638,RX,638)
     p.tx(L,658,'IN THIS BRIEF',8.9,BOLD,SEA)
-    for x,y,label,page in [(L,681,'02   Meaning and proof',2),(L,699,'04   Measurements and controls',4),
-                           (319,681,'06   Direction and distance',6),(319,699,'08   Temperature, field and branching',8)]:
+    for x,y,label,page in [(L,677,'02   Meaning and proof',2),(L,694,'04   Measurements and controls',4),
+                           (L,711,'06   Distance, temperature and field',6),
+                           (319,677,'12   One register in three dimensions',12),
+                           (319,694,'16   Fluctuating sites and new probes',16),
+                           (319,711,'18   Spectral ambiguity and tests',18)]:
         span=p.tx(x,y,label,10.1,BOLD,INK)
         p.c.linkRect('',f'p{page}',(x,H-y-2,x+span,H-y+12),relative=0,thickness=0)
     p.sources(('Instrument and code',GH),('Evidence ledger',doc('evidence')),('Shape proof',doc('geometry')),
@@ -494,6 +497,263 @@ def square(p):
     p.sources(('Polarized spectra',S['cftd'][0]),('Earlier fit',S['cftd'][1]),('Branching proof',doc('plane')))
 
 
+
+def register(p):
+    p.start('Diamond   /   State preparation','Experimental record   /   Assumed errors','One preparation, seven qubits')
+    p.para(148,'A nitrogen-vacancy center in diamond lets experimenters control an electron, a nitrogen nucleus and eight carbon nuclei. The material was held at 3.7 K. Here the question concerns a deliberately prepared state inside a solid.',bottom=193)
+    p.rect(L,206,FULL,94,INK)
+    p.tx(62,226,'SEVEN-QUBIT TARGET     /     EXPERIMENTAL REGISTER LABELS',8.7,BOLD,'#B1D2E9')
+    r=R['diamond']['scenarios'][2]
+    g=r['groups'][4]
+    for i,s in enumerate(g['sites']):
+        color='#89D4B5' if s.startswith('C') else '#B1D2E9'
+        x=84+i*74
+        p.dot(x,256,11,color)
+        p.tx(x,259.5,{'14N':'N'}.get(s,s),9.8,BOLD,INK,'center')
+        key=R['diamond']['join'].get(s)
+        caption='Site '+str(key['site']) if key else ('Electron' if s=='e' else 'Nitrogen')
+        p.tx(x,286,caption,9.1,REG,SNOW,'center')
+    p.para(322,'Green circles identify the five carbons. Their precession frequencies in two electron states match identical entries in the imaging study. Positions above indicate preparation order only.',size=10.1,col=GRAY,lead=14,bottom=350)
+    p.h(385,'An overlap test against every way to split the qubits')
+    p.para(408,'The target is an equal coherent sum of two opposite strings. Any state separable across any nontrivial cut has target overlap at most one half. An overlap of at least g therefore forces at least 2g − 1 weight on genuinely entangled vectors in every pure-state ensemble.',bottom=460)
+    p.table(478,['Qubits']+[str(len(v['sites'])) for v in r['groups']],
+            [['Overlap floor']+[f"{float(Q(v['ghz_floor'])):.3f}" for v in r['groups']],
+             ['Genuine weight']+[pct(v['genuine_weight_lower']) for v in r['groups']]],
+            [118]+[67]*6,ht=24,emphasis=1)
+    p.para(572,'These are separate preparations. A zero floor for eight qubits leaves that case open. For seven, the figure caption reports 0.589(5) and Table S8 gives 0.615(5). We keep the lower endpoint across both sources, then allow two printed errors and a further 0.01. The resulting floor is 0.569.',size=10.6,lead=14.5,bottom=620)
+    p.para(646,'The 13.8% guarantee assumes one common prepared state and an error budget covering readout, conditioning, echo effects, leakage and drift. The papers do not establish that joint coverage. The five-carbon reduction could itself be separable.',size=10.6,lead=14.5,bottom=701)
+    p.sources(('Register and supplement',S['diamond'][0]),('Imaging study',S['diamond'][3]),
+              ('State proof',doc('register')),('Site data',BASE+'quantum_ruler/data/diamond.json'))
+
+
+def slab_figure(p,center,points,names):
+    """Show the actual certified placement edge on to an attaining plane."""
+    from itertools import combinations
+    from math import cos, sin, pi, hypot
+    def inner(u,v):return sum(x*y for x,y in zip(u,v))
+    def cross(u,v):
+        a,b,c=u
+        x,y,z=v
+        return (b*z-c*y,c*x-a*z,a*y-b*x)
+    def unit(a):return tuple(x/hypot(*a) for x in a)
+    def spread(n):
+        z=[inner(x,n) for x in points]
+        return (max(z)-min(z))**2/inner(n,n)
+    delta=[tuple(i-j for i,j in zip(u,v)) for u,v in combinations(points,2)]
+    n=unit(min((cross(a,b) for a,b in combinations(delta,2) if any(cross(a,b))),key=spread))
+    u=unit(max((cross(a,n) for a in delta),key=lambda a:inner(a,a)))
+    v=cross(n,u)
+    plane=[tuple(x*cos(t*pi/180)+y*sin(t*pi/180) for x,y in zip(u,v)) for t in range(180)]
+    x=max(plane,key=lambda e:min(abs(inner(e,d)) for d in delta))
+    def norm(k):
+        z=[inner(c,k) for c in points]
+        return [t-(min(z)+max(z))/2 for t in z]
+    xx,yy=norm(x),norm(n)
+    m=103/max(xx)
+    if min(abs(a-b) for a,b in combinations(xx,2))*m<15:
+        raise ArithmeticError("labels too close")
+    h=max(yy)*m
+    if h>34:
+        raise ArithmeticError("slab too thick for layout")
+    y=289
+    p.rect(center-121,y-h,242,2*h,LIGHT)
+    for dy in {-h,h}:
+        p.ln(center-121,y+dy,center+121,y+dy,BLUE,1)
+    for j,(a,b,k) in enumerate(zip(xx,yy,names)):
+        horizontal,vertical=center+m*a,y-m*b
+        p.dot(horizontal,vertical,5,SNOW)
+        p.dot(horizontal,vertical,3.7,BLUE)
+        p.tx(horizontal,vertical+(-10 if b>=-1e-9 else 17),k,9.2,BOLD,INK,'center')
+    x0,y0=center-117,349
+    length=.25*m/.0891
+    p.ln(x0,y0,x0+length,y0,GRAY,.8)
+    for stop in (x0,x0+length):
+        p.ln(stop,y0-3,stop,y0+3,GRAY,.8)
+    p.tx(x0+length+7,y0+3,'0.25 nm',8.2,REG,GRAY)
+    return 2*h/m*.0891
+
+
+def network(p):
+    p.start('Diamond   /   Geometry','Resonance data   /   Integer search','Could the five carbons fit in a plane?')
+    p.para(148,'The imaging study measured pair couplings on 27 carbons. A lattice search asks what is unavoidable across every placement consistent with the tolerances. No coordinate fit enters. A flat assignment survives 48 readings. Two further readings at site 13 remove it.',bottom=193)
+    e=R['diamond']['embedding']
+    b=e['network']['all_readings']
+    for c,lab,order,placement,bound in [
+            (172,'48 READINGS    /    PLANE SURVIVES',e['order'],e['coplanar_placement'],'0'),
+            (440,'108 READINGS    /    THINNEST SLAB',b['order'],b['width']['witness'],b['width']['lower_nm'])]:
+        p.tx(c,218,lab,8.7,BOLD,SEA,'center')
+        coords=[placement[order.index(k)] for k in e['active_cluster_indices']]
+        actual=slab_figure(p,c,coords,['C1','C2','C3','C5','C6'])
+        if abs(float(bound)-actual)>1e-8:
+            raise ArithmeticError('incorrect slab plot')
+    p.para(376,'Actual admissible assignments viewed edge on. Each uses its own scale bar. The planes are free to rotate. The point set giving minimum diameter may differ from the one giving minimum width.',size=10.1,lead=14,col=GRAY,bottom=407)
+    p.h(436,'Minimum distances in nanometers')
+    rows=[]
+    for section in (e,e['extra_rounding']):
+        net=section['network']
+        for k in (net['all_readings'],net['without_19']['all_readings']):
+            rows.append([('Main' if section is e else 'Wider rounding'),str(k['count_readings']),
+                         '5' if 19 in k['order'] else '4',k['width']['lower_nm'][:6],k['diameter']['lower_nm'][:6]])
+    p.table(454,['Tolerances','Readings','Carbons','Width','Diameter'],rows,
+            [144,92,86,99,99],ht=22,emphasis=0)
+    p.para(593,'Use a diamond grid with step at least 0.0891 nm and a [111] field. A dipolar frequency may differ by two printed errors plus 1.5% of its center and 0.55 Hz. The wider case adds 1.5 units of the last digit. Allow a coupling coefficient from 5,340 to 5,370 Hz on each edge.',size=10.5,lead=14.5,bottom=642)
+    p.para(661,'The 99-reading rows exclude imaging site 19, flagged by a later study. The other four carbon labels still require three dimensions. These geometry bounds concern ideal sites and require simultaneous limits on systematics. A displacement of each site by r can lower either bound by 2r.',size=10.5,lead=14.5,bottom=705)
+    p.sources(('Imaging tables',S['diamond'][3]+'#page=13'),('Later study',S['diamond'][5]),
+              ('Lattice proof',doc('lattice')),('Full graph',doc('network')),('Placements',BASE+'quantum_ruler/data/embedding.json'))
+
+
+def deletion(p):
+    p.start('Diamond   /   Experiment design','Robustness   /   Repeat measurement','Which coupling should be measured again?')
+    p.para(150,'Drop any one of the 108 readings. With the main limits a plane remains impossible in all 108 tests. With wider rounding, only one deletion permits a plane. It removes the coupling of imaging sites 9 and 12, the register spins C1 and C3.',bottom=197)
+    p.rect(L,218,FULL,167,INK)
+    p.tx(64,242,'IDEAL DIPOLAR MAGNITUDE    /    Hz',8.8,BOLD,'#B1D2E9')
+    sx=lambda f:65+f*135
+    for v in [0,.5,1,1.5,2,2.5,3,3.5]:
+        p.ln(sx(v),263,sx(v),345,'#365160',.65)
+        p.tx(sx(v),365,f"{v:g}",9.1,REG,SNOW,'center')
+    p.ln(sx(.81977127),282,sx(.82437674),282,'#F7C184',13)
+    p.ln(sx(.822),274,sx(.822),290,'#F7C184',2.2)
+    p.tx(sx(.822)+12,286,'Every surviving plane    /    0.81977 to 0.82438',10.2,BOLD,'#F7C184')
+    p.tx(64,331,'Reported mean with wider limits',9.8,REG,SNOW)
+    p.ln(sx(1.7972),327,sx(3.2428),327,'#88CCF4',3.7)
+    for v in [1.7972,3.2428]:p.ln(sx(v),320,sx(v),334,'#88CCF4',1.7)
+    p.dot(sx(2.52),327,4.5,SNOW)
+    p.tx(sx(2.52),313,'2.52',9.4,BOLD,SNOW,'center')
+    p.h(424,'A narrow prediction from the missing edge')
+    p.para(448,'Eight distinct five-carbon tuples admit a completion. In our coordinate frame every one has the same 9–12 displacement, (9, 9, −13) quarter-cell steps. Its squared length is 331. The square of the sum of its components is 25. These two integers fix the angular and radial dependence.',bottom=499)
+    p.eq(514,'Flat prediction    =    coefficient × 306 / (331² × √331)',
+         'A trusted repeat with a true lower limit of 0.82437674 Hz suffices to rule out this entire interval.')
+    p.para(600,'The printed mean is 2.52(6) Hz. With wider limits its lower endpoint is 1.7972 Hz. That uses the original data again. An independent check should relabel both spins, interleave the two electron states and vary the refocusing sequence. Bound the total error relative to an ideal dipole.',bottom=652)
+    p.para(677,'Only the yes-or-no plane test tolerates one arbitrary error. The numerical widths on the previous page require every retained reading. Correlated errors on multiple edges need separate controls.',size=10.4,col=GRAY,lead=14.5,bottom=709)
+    p.sources(('Deletion proof',doc('network')),('Repeat calculator','https://nazeeh111.github.io/quantum-ruler/#repeat'),
+              ('Code',BASE+'quantum_ruler/network.py'),('Data',BASE+'quantum_ruler/data/frequencies.json'))
+
+
+def assisted(p):
+    p.start('Diamond   /   Operations','Conditional prediction   /   Testable in the register','What does one helper spin buy?')
+    p.para(149,'Use a separate three-qubit preparation with the electron and two carbon nuclei, C2 and C5. The proposed experiment compares keeping the electron long enough to measure it against losing it before any correction.',bottom=192)
+    s=R['diamond']['scenarios'][2]
+    g=s['groups'][0]
+    p.rect(L,213,FULL,128,LIGHT)
+    p.tx(62,237,'PAIR CONCURRENCE    /    0 TO 1',9,BOLD,BLUE)
+    sx=lambda f:206+332*f
+    for v in [0,.25,.5,.75,1]:
+        p.ln(sx(v),248,sx(v),314,GRID,.7)
+        p.tx(sx(v),327,f'{v:g}',8.9,REG,GRAY,'center')
+    for i,(caption,a,b,k) in enumerate([('Lose the electron first',0,float(g['pair_concurrence_missing_upper']),COPPER),
+                                        ('Measure and correct',float(g['pair_concurrence_after_lower']),1,BLUE)]):
+        y=265+34*i
+        p.tx(62,y+4,caption,10,BOLD,INK)
+        p.ln(sx(a),y,sx(b),y,k,7)
+    p.para(365,'A concurrence of zero means the pair is separable. The bars show allowed ranges under an overlap floor of 0.921. Their gap is at least 0.30252 in this example.',size=10.3,lead=14,col=GRAY,bottom=396)
+    p.h(426,'An operational comparison')
+    p.para(450,'Measure the electron in the complementary basis. If its outcome has negative sign, flip the phase of one nucleus. Keep every trial. The resulting pair has concurrence at least 0.842. This assumes ideal correction on the same input.',bottom=503)
+    p.para(522,'Without the electron, any deterministic operation on the survivors that preserves separability has output concurrence below 0.53948. This follows from fidelity with the ideal state after the loss. No access to an external correlated system is allowed. The comparison has yet to be measured.',bottom=580)
+    p.h(609,'Why 45 pair experiments cannot make one map')
+    p.para(632,'Each pair was prepared separately. At the same assumed fidelity error levels the 45 intervals require at least nine distinct output states. Nine suffice for the scalar constraints by placing disjoint target pairs together. This result relies on common qubit labels and a shared measurement model.',bottom=702)
+    p.sources(('Register paper',S['diamond'][0]),('Proof and sharp controls',doc('register')),
+              ('Fidelity data',BASE+'quantum_ruler/data/diamond.json'))
+
+
+def orbital(p):
+    p.start('Sr2CuO3   /   X-ray spectroscopy','Published thresholds   /   Normalization','What if a site has no spin?')
+    p.para(148,'In a copper orbital an empty or doubly occupied site carries no spin. A singly occupied site carries spin one half. A site can participate in a coherent superposition of occupations. Assuming one fixed spin per site can give the wrong normalization.',bottom=195)
+    p.eq(207,'Signal per active site    =    filtered peak / total magnetic intensity',
+         'The denominator includes the whole zone, both energy signs and elastic weight in the same units.')
+    p.para(290,'Each direction contributes one quarter of the mean active fraction to the integrated intensity. The same fraction bounds the available spin fluctuations in a product description. It cancels from their ratio. The claim concerns groups of orbital sites, with charge degrees of freedom retained.',bottom=348)
+    p.h(378,'Minimum number of sites in one required group')
+    tab=R['sr2cuo3']['rows']
+    rows=[]
+    for i in [0,4,5,7,11,12]:
+        v=tab[i]
+        rows.append([v['temperature_K']+' K',pct(v['retain'],0),pct(v['tail'],0),
+                     '> '+v['bounds'][0]['ratio_lower'],*[str(z['depth_lower']) for z in v['bounds']]])
+    p.table(397,['Sample','Retain','Extra','Ratio','1 axis','2 axes','3 axes'],rows,
+            [82,68,66,88,68,74,74],ht=21,emphasis=1,fs=10)
+    p.para(575,'Retain is the guaranteed share of the filtered numerator. Extra is the maximum unseen total relative to the seen total. The experimental thresholds exceed 6 and 4 in the authors’ interpretation. The reduction depends on a model for isolating the magnetic response.',size=10.2,lead=14,bottom=622)
+    p.para(644,'Using one measured component for the three-axis mean requires spin isotropy. Inclusive thresholds of 6 and 4 would give 14 and 8 sites at full transfer. Placing the entire count on one chain additionally requires single-chain information or precise transverse averaging. The two lower bounds cannot establish a loss with warming.',size=10.3,lead=14.4,bottom=705)
+    p.sources(('Measurement and analysis',S['sr2cuo3'][0]),('Site theorem',doc('occupancy')),
+              ('Operator proof',doc('directions')),('Calibration example',BASE+'examples/orbital.json'))
+
+
+def probe(p):
+    p.start('Spatial search   /   Controls','Synthetic data   /   Exact certificate','A probe that can see past pairs')
+    p.para(150,'Use ten sites separated by two lattice steps. Look for a single group that meets at least three of them and spans at least four lattice steps. In the trial state, every two-spin reduced state is separable.',bottom=194)
+    rec=json.loads((ROOT/'reports/window.json').read_text())
+    p.rect(L,208,FULL,177,LIGHT)
+    p.tx(62,230,'OPTIMIZED PROBE    /    SIGNED WEIGHTS',8.8,BOLD,BLUE)
+    p.ln(62,294,550,294,GRAY,.65)
+    for i,v in enumerate(rec['weights']):
+        x=82+i*49.6
+        h=52*v/1000000
+        p.rect(x-12,294-max(h,0),24,abs(h),BLUE if v>0 else COPPER)
+        p.tx(x,367,str(rec['positions'][i]),9.2,REG,GRAY,'center')
+    p.para(410,'The horizontal scale gives lattice offsets. Positive and negative weights select a staggered pattern. Tapering the ends increases the guaranteed score when each input moment may move by 1/3000.',size=10.1,lead=14,col=GRAY,bottom=440)
+    p.table(458,['Probe','Score floor','Restricted ceiling','Exclusion'],
+            [['Equal magnitude',down(Q(rec['alternating_box_score_lower']),6),'2','Open'],
+             ['Optimized',down(Q(rec['box_score_lower']),6),'2','Yes']],
+            [156,105,142,117],ht=24,emphasis=1)
+    p.para(556,'The optimized score is within one billionth of the best guaranteed score over this box of input intervals. A separate partition inequality forces at least 0.8302% of translations, averaged over components, to meet the target. Optimality of the score does not imply optimality of this fraction.',bottom=606)
+    p.h(639,'A second control tests incomplete spectra')
+    p.para(663,'A ring of eight spins has a known dimer decomposition with half of its adjacent positions joined. With one elastic remainder hidden and uncertainties on seven detector rows, the joint optimization still guarantees more than 46.99%. Both controls are simulations.',size=10.5,lead=14.3,bottom=707)
+    p.sources(('Method and partition test',doc('probes')),('Optimized certificate',BASE+'reports/window.json'),
+              ('Ring certificate',BASE+'reports/ring.json'))
+
+
+def spectra_limits(p):
+    p.start('DIMPY   /   Identifiability','Adversarial constructions   /   Limits of inference','What could imitate the measurements?')
+    p.para(149,'A weak bound alone cannot tell us whether a physical alternative exists. Here a rotationally invariant four-spin Hamiltonian produces the two selected DIMPY peak constraints at 100 mK while the two legs remain separable.',bottom=195)
+    p.table(211,['Selected line','Energy (meV)','Folded mass','After quadrature'],
+            [['Zero momentum','1.55','0.023810','0.011905'],
+             ['Momentum π','0.33','0.428571','0.214286']],
+            [154,115,110,141],ht=25)
+    p.para(309,'The mass ratio is about 18. Multiplication by 0.33 meV gives 5.94 meV, inside the permitted interval from 5.41 to 6.49. This Gibbs state has extra spectral lines, including a weak transition near 0.301 meV at π. Resolving that region could test this particular construction.',bottom=369)
+    p.h(397,'A harder case for one measured spin direction')
+    p.para(421,'Now take 32 rungs with unrestricted many-spin interactions. Build a separable state whose longitudinal pole samples the fitted dispersion at one common arbitrary scale. Then apply a phase gate on each edge of a cycle through all 64 spins and transform the Hamiltonian with it.',bottom=477)
+    p.rect(L,501,FULL,81,INK)
+    for i in range(32):
+        x=63+i*15.45
+        p.ln(x,523,x,552,'#77B2D8',.9)
+        if i<31:
+            p.ln(x,523,x+15.45,552,'#77B2D8',.9)
+        p.dot(x,523,3.1,SNOW)
+        p.dot(x,552,3.1,'#89D4B5')
+    p.tx(63,573,'Each upper site also connects to the next lower site. The last connection wraps to the start.',8.9,REG,SNOW)
+    p.para(608,'These gates commute with every measured longitudinal spin. The two models have identical longitudinal spectra. At the design temperature the partner needs more than 99.999% genuine 64-spin weight in every pure ensemble, despite separable reduced pairs.',bottom=661)
+    p.para(684,'Both constructions are examples of ambiguity. Neither establishes agreement with all DIMPY measurements. The second is anisotropic and has strong additional intensity at 4 meV.',size=10.1,lead=14,col=GRAY,bottom=710)
+    p.sources(('Endpoint input',BASE+'examples/unknown.json'),('Peak fit',S['dimpy'][2]),
+              ('Four constructions',doc('limits')),('Transition checks',BASE+'tests/test_twins.py'))
+
+
+def hidden(p):
+    from math import log
+    p.start('Theory   /   Inverse problem','Constructed Hamiltonians   /   Eight spins','One spectrum, two thresholds')
+    p.para(149,'Take four rungs with two spins each. Two Hamiltonians give identical spin spectra for every temperature, polarization and field shared within each rung. Their exact separability thresholds across the two legs differ at zero field.',bottom=196)
+    p.rect(L,214,FULL,171,LIGHT)
+    p.tx(62,237,'ZERO FIELD    /    DIMENSIONLESS INVERSE TEMPERATURE     16J / kT',8.7,BOLD,BLUE)
+    sx=lambda b:129+192*b
+    for i,tag in enumerate(('E','O')):
+        y=276+41*i
+        v=log(3 if not i else 5)
+        p.tx(63,y+3.6,'Model '+tag,10.1,BOLD,INK)
+        p.ln(sx(0),y,sx(v),y,'#A3B7C2',8)
+        p.ln(sx(v),y,sx(2.1),y,BLUE,8)
+        p.dot(sx(v),y,4.1,INK)
+        p.tx(sx(v),y-11,'ln 3' if not i else 'ln 5',9.5,BOLD,INK,'center')
+    t=sx(8*log(7/6))
+    p.ln(t,255,t,332,COPPER,1.5)
+    for z in (0,.5,1,1.5,2):
+        p.tx(sx(z),347,f"{z:g}",8.7,REG,GRAY,'center')
+    p.tx(63,370,'Gray is separable. Blue is entangled. Moving right cools the system. The line marks the example.',9.4,REG,GRAY)
+    p.h(416,'The measurement always misses a swap')
+    p.para(440,'Exchanging the two spins on any single rung changes one model into the other. For any combination of three local spin insertions, at least one rung is untouched. Exchanging there leaves all three operators and the applied fields unchanged. Their time correlations must match.',bottom=496)
+    p.para(517,'Write the horizontal variable as 16J / kT, where J is the common interaction strength. Between ln 3 and ln 5, E is entangled while O has an explicit decomposition into products of complete legs. The construction uses four-spin interactions and makes no microscopic claim for DIMPY.',bottom=576)
+    p.h(605,'How to tell them apart')
+    p.para(629,'Multiply the Pauli X outcomes on the four sites of a leg. At the marked temperature this expectation is about 0.123 in E and zero in O. To test separability itself, project locally onto the two positive parity sectors of each leg. In E the resulting fidelity is about 0.285, above the separable ceiling of 0.25.',bottom=704)
+    p.sources(('Exact thresholds',doc('rungs')),('Calculation',BASE+'reports/swaps.json'),
+              ('Matrix tests',BASE+'tests/test_rungs.py'),('Interactive view','https://nazeeh111.github.io/quantum-ruler/#swaps'))
+
+
 def reproduce(p):
     p.start('Reproduction   /   Version '+__version__,'Independent checks   /   Release contents','How to challenge a result')
     p.para(148,'Start from the reported measurement and try to keep the forbidden structure alive. A negative result leaves the question open. A positive one is only as reliable as its bounds on noise, calibration and the physical response.',bottom=194)
@@ -512,7 +772,7 @@ def reproduce(p):
     p.tx(62,554,'FROM THE SOURCE DIRECTORY',8.5,BOLD,'#A9D6F8')
     for i,cmd in enumerate(['python -m tools.fetch_archive','python -m tools.replay',
                             'python -m unittest discover -v','python -m tools.verify all']):
-        p.tx(62,576+17*i,cmd,10.2,'Courier',SNOW)
+        p.tx(62,576+17*i,cmd,10.2,REG,SNOW)
     p.para(671,'The full numerical check needs NumPy and a C++17 compiler supporting 128-bit integers. The standalone atlas runs locally. All detailed proofs and limitations are included with the open source.',size=10.5,lead=14.5,bottom=704)
     p.sources(('Source and installation',GH),('Release '+__version__,GH+'/releases/tag/v'+__version__),
               ('Full evidence',doc('evidence')),('Numerical verification',doc('numerics')))
@@ -523,7 +783,8 @@ def main():
     parser.add_argument('output',type=Path,nargs='?',default=ROOT/'docs'/'quantum-ruler.pdf')
     target=parser.parse_args().output
     p=Pages(target)
-    for make in (cover,logic,thermal,experiment,controls,directions,triangular,copper,field,four,square,reproduce):
+    for make in (cover,logic,thermal,experiment,controls,directions,triangular,copper,field,four,square,register,network,deletion,assisted,
+                 orbital,probe,spectra_limits,hidden,reproduce):
         make(p)
     p.finish()
     print('Typeset',p.i,'pages',target.stat().st_size,'bytes')

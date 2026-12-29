@@ -95,6 +95,66 @@ for (const width of [1440,768,390]){
   assert.equal(read().decision,'excluded');
   signal('planeChoice','change',{value:'5'});
   assert.equal(read().decision,'unresolved');
+  go('diamond');
+  assert.equal(read().geometry.thickness_nm_lower,'0.06097929');
+  assert.equal(read().geometry.diameter_nm_lower,'1.56115811');
+  assert.equal(read().seven_spin_preparation.genuine_weight_lower,'0.13800000');
+  assert.equal(read().assisted_pair_prediction.pair_concurrence_gain_lower,'0.302522474');
+  assert.equal(read().distinct_output_templates_lower,9);
+  for(let idx=0;idx<11;idx++){
+    signal('placement','change',{value:''+idx});
+    const current=read();
+    assert.equal(current.geometry.sites.length,[4,7,8,9].includes(idx)?4:5);
+    assert.equal(current.joint_nonplanar_factor,![0,4,10].includes(idx));
+    const plotted=run('carbonBasis(exported.geometry.sites).thickness*.0891');
+    assert.ok(Math.abs(plotted-Number(current.geometry.thickness_nm_lower))<1e-8);
+    for(let tilt of [0,23,47,80,90]){
+      signal('tilt','input',{value:''+tilt});
+      assert.doesNotMatch(el('slab').innerHTML,/NaN|undefined|Infinity/);
+      assert.equal(read().geometry.thickness_nm_lower,current.geometry.thickness_nm_lower);
+      assert.equal(el('slab').querySelectorAll('circle').length,current.geometry.sites.length*3);
+    }
+    for(let b=0;b<5;b++){
+      signal('overlap','change',{value:''+b});
+      assert.equal(read().seven_spin_preparation.ghz_floor,run('ref.diamond.scenarios['+b+'].groups[4].ghz_floor'));
+      assert.equal(read().distinct_output_templates_lower,b<3?9:8);
+    }
+  }
+  go('sr2cuo3');
+  assert.equal(read().depth_lower,11);
+  for(let strict of [true,false]){
+    el('strict').checked=strict;el('strict').onchange();
+    for(let temperature=0;temperature<2;temperature++){
+      signal('orbitalTemp','change',{value:''+temperature});
+      for(let j=0;j<7;j++){
+        signal('retention','change',{value:''+j});
+        for(let k=0;k<3;k++){
+          signal('response','change',{value:''+k});
+          const index=7*temperature+j;
+          const eq=(strict?'ref.sr2cuo3.rows['+index+'].bounds':'record.orbital_inclusive['+index+']')+'['+k+']';
+          assert.equal(read().depth_lower,run(eq+'.depth_lower'));
+          assert.equal(read().ratio_strict,strict);
+          if(!j&&k===2)assert.equal(read().depth_lower,(temperature?9:15)-(strict?0:1));
+          assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity|null/);
+        }
+      }
+    }
+  }
+  go('limits');
+  for(let i=0;i<17;i++){
+    signal('wave','input',{value:''+i});
+    assert.equal(read().selected_index,i);
+    assert.equal(el('waveValue').value,read().band.dispersion[i].q_over_pi);
+    assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+  }
+  go('probe');
+  assert.equal(read().displayed_status,'excluded');
+  assert.match(el('weightResult').textContent,/0.8302/);
+  signal('strategy','click',{dataset:{s:'0'}});
+  assert.equal(read().displayed_status,'unresolved');
+  assert.equal(read().displayed_score_lower,'32713/16500');
+  signal('strategy','click',{dataset:{s:'1'}});
+  assert.equal(read().displayed_status,'excluded');
   go('scans');
   assert.equal(read().excluded,true);
   assert.equal(read().sufficient_ratio_exceed,'2.14821');
@@ -163,9 +223,41 @@ for (const width of [1440,768,390]){
     el('clear').onclick();
     assert.equal(read(),null);
   }
+  go('swaps');
+  assert.equal(read().boltzmann_ratio,'7/6');
+  assert.equal(read().E,'entangled');
+  assert.equal(read().O,'separable');
+  for(let i=0;i<=90;i++){
+    signal('chill','input',{value:''+i});
+    const a=(1+i/300)**8;
+    assert.equal(read().E,a>3?'entangled':'separable');
+    assert.equal(read().O,a>5?'entangled':'separable');
+    assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+  }
+  signal('swapChoices','click',{dataset:{i:'30'}});
+  assert.equal(read().E,'separable');
+  go('repeat');
+  assert.equal(read().status,'excluded');
+  el('planar').onclick();
+  assert.equal(read().status,'admitted');
+  el('clear').onclick();
+  assert.equal(read(),null);
+  edit('fmin','0.82437673');
+  assert.equal(read().status,'admitted');
+  edit('fmin','0.82437674');
+  assert.equal(read().status,'excluded');
+  edit('fmin','1.79');
+  assert.equal(read().status,'excluded');
+  edit('fmax','1.78');assert.equal(read(),null);
+  edit('fmax','');edit('fmin','50');
+  assert.equal(read().status,'feasibility unverified');
+  edit('fmin','-1');assert.equal(read(),null);
+  el('published').onclick();
+  assert.equal(read().status,'excluded');
+  assert.equal(read().witness,'network.all_readings.width');
   go('guide');
   go('bad-route');
   assert.equal(run('route'),'dimpy');
 }
 assert.deepEqual(failures,[]);
-console.log('PASS 11 views, 126 peak sensitivities, 77 dimer cuts, four measurement tools, export data and fallback route at three figure widths');
+console.log('PASS 17 views, 55 diamond placements and angles, 91 inverse temperatures, 84 occupancy cases, 17 matching poles, both probe strategies, 126 peak sensitivities, 77 dimer cuts, five measurement tools, export data and fallback route at three figure widths');

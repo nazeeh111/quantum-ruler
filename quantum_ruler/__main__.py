@@ -4,6 +4,9 @@ from fractions import Fraction as Q
 import json
 from pathlib import Path
 from .parity import parity_report
+from .moments import moment, moment_report
+from .window_probe import window_report
+from .diamond import assistance, analyze_register
 import sys
 from . import __version__
 from .archive import run_archive
@@ -27,6 +30,29 @@ def parser():
         a.add_argument("input",type=Path)
         if cmd=="verify":
             a.add_argument("report",type=Path)
+    a = sub.add_parser("register",help="replay the prepared diamond register under a chosen uncertainty model")
+    a.add_argument("--errors",type=Q,required=True,help="printed error multiplier for state overlaps")
+    a.add_argument("--bias",type=Q,required=True,help="extra absolute state-overlap uncertainty")
+    a.add_argument("--coordinate-errors",type=Q,default=Q(2),help="coordinate fit error multiplier")
+    a.add_argument("--extra-angstrom",type=Q,default=Q(0),help="extra radius on every Cartesian coordinate")
+    a.add_argument("--loss",type=Q,default=Q(0),help="maximum loss from ideal parity correction on the same input")
+    a = sub.add_parser("assist",help="what an ideal parity measurement can recover from GHZ overlap")
+    a.add_argument("--lower",type=Q,required=True,help="GHZ projector lower expectation")
+    a.add_argument("--loss",type=Q,default=Q(0),help="maximum loss from ideal parity correction on the same input")
+    sub.add_parser("swaps",help="exact thresholds for an eight-spin spectral ambiguity")
+    sub.add_parser("twins",help="thermal counterexamples to unique recovery from spectra")
+    sub.add_parser("lattice",help="rebuild the complete diamond position and sensitivity proof")
+    a = sub.add_parser("remeasure",help="test a repeat of diamond coupling 9-12 under a single arbitrary bad reading")
+    a.add_argument("--lower",type=Q,required=True,help="lower limit on the true ideal dipolar magnitude in Hz")
+    a.add_argument("--upper",type=Q,help="optional upper limit in Hz")
+    a = sub.add_parser("moment",help="Fisher signal normalized to a measured total including spinless orbitals")
+    limit=a.add_mutually_exclusive_group(required=True)
+    limit.add_argument("--lower",type=Q,help="inclusive lower bound")
+    limit.add_argument("--above",type=Q,help="strict lower bound")
+    a.add_argument("--response",choices=("one","two","trace","star","star-box"),required=True)
+    a.add_argument("--retain",type=Q,default=Q(1),help="fraction guaranteed in the numerator")
+    a.add_argument("--tail",type=Q,default=Q(0),help="unseen total weight divided by seen total")
+    a.add_argument("--debit",type=Q,default=Q(0),help="absolute loss before multiplying by retain")
     a = sub.add_parser("fisher",help="depth or spatial exclusion for a calibrated spin-half response")
     a.add_argument("--lower",type=Q,required=True,help="lower normalized Fisher density")
     a.add_argument("--response",choices=("one","two","trace","star","star-box"),required=True)
@@ -80,6 +106,16 @@ def dispatch(a):
     k = a.action
     if k in ("analyze","verify"):
         data = read_json(a.input)
+        if data['schema']=="qr-window/1":
+            if k=="analyze":
+                return window_report(data)
+            window_report(data,read_json(a.report))
+            return {"verified":True,"scope":"spatial probe, partition inequalities and supplied intervals"}
+        if data['schema']=="qr-moment/1":
+            if k=="analyze":
+                return moment_report(data)
+            moment_report(data,read_json(a.report))
+            return {"verified":True,"scope":"moment inequality under the supplied calibration hypotheses"}
         relative = data['schema'] in ("qr-parity/1","qr-comb/1")
         counted = data['schema']=="qr-counts/1"
         if k=="analyze":
@@ -94,6 +130,26 @@ def dispatch(a):
         else:
             verify(data,report)
         return {"verified":True,"scope":"exact reduction and inequalities for this input"}
+    if k=="register":
+        return analyze_register(a.errors,a.bias,a.coordinate_errors,a.extra_angstrom,a.loss)
+    if k=="assist":
+        return assistance(a.lower,a.loss)
+    if k=="swaps":
+        from .rungs import report
+        return report()
+    if k=="twins":
+        from .twins import report
+        return report()
+    if k=="lattice":
+        from .lattice import reconstruct
+        return reconstruct()
+    if k=="remeasure":
+        from .network import remeasure
+        return remeasure(a.lower,a.upper)
+    if k=="moment":
+        strict=a.above is not None
+        return moment(a.above if strict else a.lower,a.response,strict=strict,retain=a.retain,
+                      tail=a.tail,debit=a.debit)
     if k=="fisher":
         return fisher(a.lower,a.response,a.triangle)
     if k=="energy":

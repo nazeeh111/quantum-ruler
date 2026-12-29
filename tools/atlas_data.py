@@ -7,6 +7,8 @@ from quantum_ruler.catalog import dimpy_row, copper_row, C, D
 from quantum_ruler.geometry import constants
 from quantum_ruler.plaquettes import direct as four_test
 from quantum_ruler.counts import count_report
+from quantum_ruler.moments import moment
+from quantum_ruler.rungs import compare
 from quantum_ruler.spectra import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +34,19 @@ def generate():
             grid_row = views[i]["rows"][grid.index(int(Q(row["temperature_K"])*1000))]
             if (row["rectangle_columns"],row["depth_lower"]) != (grid_row[1],grid_row[4]):
                 raise ArithmeticError("display data disagree")
+    orbital_inclusive=[
+        [moment(Q(item["reported_bound"]),item["response"],strict=False,
+                retain=Q(row["retain"]),tail=Q(row["tail"]),debit=Q(row["debit"]))
+         for item in row["bounds"]]
+        for row in ref["sr2cuo3"]["rows"]]
+    # A rational monotone inverse-temperature grid. The two vertical
+    # thresholds are labelled by exact formulas and never rounded to decide.
+    sweep=[compare(4,Q(300+i,300)) for i in range(91)]
     return dict(reference=ref,ladder=views,certificate=constants(),
+                swaps=sweep,
+                orbital_inclusive=orbital_inclusive,
+                finite_probe=read_json(ROOT/"reports"/"window.json"),
+                twins=read_json(ROOT/"reports"/"twins.json"),
                 local_four=four_test(Q('0')),
                 cut_scan=[[copper_row(Q(c["absolute_error_cap"]),Q(i,20)) for i in range(10,21)]
                           for c in ref["copper"]],

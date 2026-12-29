@@ -16,7 +16,7 @@ A **factor** is one part of a pure-state tensor product on disjoint sites. In a 
 ## Evidence hierarchy
 
 1. The two copper nitrate files are processed experimental tables. Their hashes, numerical replay and separate calibration sensitivities are public. The data include negative central bins. The reconstruction of the published integration convention uses ordinary floating arithmetic.
-2. Other experimental inputs are reported fit parameters, summary values and settings. Source links and locations are in [the ledger](evidence.md). The interval choices are explicit stress tests. There is no blanket confidence level.
+2. The register and resonance inputs are measured columns in published tables. Calibration budgets are hypotheses. Other experimental inputs are reported fit parameters, summary values and settings. Source links and locations are in [the ledger](evidence.md). The interval choices are explicit stress tests. There is no blanket confidence level.
 3. The equilibrium results are conditional mathematical implications. The upper and lower comparisons can be recomputed from spin operators. Agreement with a material requires a justified effective model, treatment of additional interactions and control of finite-size and boundary effects. The isotropic and rotated models are alternative hypotheses.
 4. Simulations are controls with known states or signals. Design files are proposed measurements. Only an actual run with bounded nuisance terms can promote them to experimental evidence.
 
@@ -24,7 +24,7 @@ The one-per-cent family risk for [the count example](experiments.md) applies onl
 
 ## Failure tests that changed the design
 
-Six bounded AI-assisted reviews checked different parts of the argument against explicit acceptance criteria. This is internal checking. No external peer review, new beam time or independent material replication is claimed.
+Bounded AI-assisted reviews checked different parts of the argument against explicit acceptance criteria. This is internal checking. No external peer review, new beam time or independent material replication is claimed.
 
 | Challenge | Resolution in the release |
 |---|---|
@@ -35,14 +35,22 @@ Six bounded AI-assisted reviews checked different parts of the argument against 
 | The period of the reference chain and the seam of the square trial matter | Fix the chain comparison at fourteen sites. Use square periods divisible by eight for the trial construction or take its stated limit. [Square proof](plane.md) |
 | Aliases, direction weights and rounding may erase a triangular diameter result | Require phase cancellation for every excluded displacement and check the entire true momentum box. Report the small margin for the adverse tensor. [Directional proof](directions.md) |
 | A varying measurement axis can invalidate a pooled four-spin claim | Bound the average of the individual weights when the tests differ. A statement about a pooled state needs one common observable. [Tensor proof](twists.md) |
+| Losing a carbon position can change the dimension of the inferred group | Deleting all site-19 frequencies admits a plane for 64 readings. Four more measured entries remove it. A 99-reading test also excludes it. [Omission proof](network.md) |
+| Rounding the frequency and its error can change the minimum thickness | Repeat with 1.5 extra units of the last digit and test every single deletion. [Surviving planes](network.md) |
+| Readout echoes may restore coherence absent from the prepared spin state | Require measurement on a common spin state and cover basis-dependent effects in the budget. The assistance debit refers to the same input. [Register assumptions](register.md) |
+| A strict threshold on a normalized ratio can become inclusive after a transfer | Require a transfer at the actual ratio, and compare both interpretations. [Occupancy proof](occupancy.md) |
+| Arbitrary high-order interactions can hide leg entanglement | Compare two four-body thermal models with identical lower-order response. [Exact boundaries](rungs.md) |
+| A candidate probe can overfit incomplete data | Verify the worst permitted score for its signed weights, then verify the partition ceiling separately. [Pattern test](probes.md) |
 
 ## What can be verified independently
 
-* The [linear-program verifier](../quantum_ruler/linear.py) checks signs, feasibility and equality of the two rational objective values. The spectroscopy, count and parity checks rebuild their constraints from the original input. A relaxation that admits a nonpositive completion need not admit a physical state with that spectrum.
+* The [linear-program verifier](../quantum_ruler/linear.py) checks signs, feasibility and equality of the two rational objective values. The spectroscopy, count and parity checks rebuild their constraints from the original input. A relaxation that admits a nonpositive completion need not admit a physical state with that spectrum. For the two DIMPY endpoints a separate physical completion was constructed. The test sums both parity traces including elastic signal before checking the four cell masses.
 * A constructed [static positive control](static.md) passes a separate cross-leg marginal test. The [regression tests](../tests) also include altered certificates, incompatible measurements, classical adversaries and deliberately insufficient resolution.
 * Integer comparisons verify proposed trial states, spin matrix bounds and pressure estimates. The [reference calculation](numerics.md) distinguishes proposals obtained with floating linear algebra from the checked inequalities. Tests on smaller rings include a second full-spin construction. The checker is ordinary software and its mathematical argument is written for human review. No proof-assistant certification is claimed.
 * The [reproduction guide](reproduce.md) gives the command for each layer. The release was checked with Python 3.12 and NumPy 2.3.5. The core certificate checks also ran with Python 3.14 and package loading disabled. The installed wheel regenerated the same atlas as the source using the pinned tables.
-* Local DOM tests covered eleven views at three configured chart widths, 126 peak settings, 77 dimer cuts and four measurement tools. The generated figures and the illustrated brief were inspected separately. A full graphical browser session was unavailable for the release check. Browser-specific rendering remains to be checked.
+* The [network tests](../tests/test_network.py) validate witnesses in a second crystal basis, verify all four single deletions from the four additional readings, independently evaluate geometric lengths and check the repeat at both sides of the critical value. A separate internal enumeration using a different placement order reproduced the 216 single-deletion rows. Rebuild the exhaustive proof with `python -m tools.verify lattice`. Verifying the sample placements alone would only establish attainability.
+* [Matrix tests](../tests/test_rungs.py) construct both eight-spin Hamiltonians directly, compare general field permutations and unequal-time traces, check leg projections, and test explicit product averages for the separable case. The proof of separability in high dimension uses these decompositions. Positivity of a partial transpose alone would be insufficient.
+* Local DOM tests cover 17 views at three configured figure widths, 55 placement and angle combinations, 91 inverse temperatures, 84 site-occupancy cases, 17 matching pole positions, both probe strategies, 126 peak settings, 77 dimer cuts and five measurement tools. The figures and the 20-page research brief were reviewed visually. Local DOM tests check behavior and exported data. They do not establish layout in every browser.
 
 ## Correction after 0.1.0
 
@@ -53,5 +61,7 @@ The reproduction guide also clarifies that the same calibrated triangular-lattic
 ## Open problems for the next experimental update
 
 The immediate priority is a common-response odd/even DIMPY reduction including an upper bound on the missing even signal. An absolute odd first moment would enable an independent energy comparison under the exchange identity. For BPCB, measuring the static weighted leg and rung averages with magnetization would test four-site entanglement without choosing between the two fitted Hamiltonians.
+
+In diamond, repeat the 9–12 measurement independently and test the parity-correction protocol without postselection. In Sr₂CuO₃, control the transfer of the entire magnetic signal, including the unobserved total, and establish whether the measured direction represents an isotropic average.
 
 A new record should name its sample and uncertainty model, preserve raw signal and calibration provenance, supply a countertest and change the evidence class only when the measurement warrants it. See [how to contribute](../CONTRIBUTING.md).

@@ -9,6 +9,8 @@ An atlas entry is a claim someone else can try to defeat. Begin with a physical 
 5. **Keep experimental and model statements separate.** Add assumptions and exact source locations to [the evidence ledger](docs/evidence.md). A model calculation can motivate a high-value experiment. Moving it to a direct result requires a measurement of the sufficient statistic with adequate controls.
 6. **Regenerate and review.** Run the replay, numerical checks relevant to the change, tests and atlas build. Keep previous versions accessible. Report contradictory inputs as such. A failed witness cannot establish separability.
 
+For prepared registers, identify which measurements share a single preparation. Record the local basis transformations, postselection, preparation and readout errors, conditioning on other spins and any environment memory. Separate uncertain site assignment from uncertain state overlap. When reusing a graph across publications, give the join keys, alternatives and a deletion test. A graph of separately prepared links cannot identify a simultaneous entangled component.
+
 When a solver, language model or simulation proposes a promising witness, keep it separate from the final decision. Provide a proof or an independently executable check of the proposed inequality. A proposal can use exploratory data. The confirmation must preserve simultaneous coverage, use independent data or be clearly labeled exploratory.
 
 For a discrepancy, report the release, command, input digest, expected behavior and a minimal reproducible counterexample. Avoid sample-owner details, unpublished records or personal data in public issues.
