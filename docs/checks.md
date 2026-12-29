@@ -1,0 +1,51 @@
+# What has been checked
+
+## How to read a verdict
+
+A **factor** is one part of a pure-state tensor product on disjoint sites. In a mixture, the parts and their internal states can change completely from term to term. Classical correlations between parts are unlimited. A factor can skip sites. Take the finest factorization to interpret a lower bound on its size. A mixed state with an entangled reduction on four specified sites is a different and more local assertion.
+
+| Question | Conclusion the instrument can support | What would still need testing |
+|---|---|---|
+| Can arbitrary quantum chains mixed classically explain a sample? | An exclusion from a positive matched-channel contrast, a static measurement or the stated energy proof | Backgrounds, channel coherence, hidden even intensity, spin temperature and model scope |
+| Must a long rectangle occur? | A positive lower bound on the mean fraction of complete windows in every decomposition | A location, entanglement of endpoints, or entanglement after tracing out other spins |
+| Are adjacent four-site reductions genuinely entangled? | A witness below the lower bound for mixtures over all seven cuts, with an explicit lower bound on genuine weight | Equivalence of plaquettes for a statement about each one, or measured local expectations for a specimen |
+| Has entanglement changed? | A lower bound at one setting greater than an upper bound at another on the **same** quantity | Identification of a transition, critical exponent or mechanism |
+
+**Excluded** means the stated restricted class fails under the supplied hypotheses. **Unresolved** means the test does not settle that question. **Inconsistent** indicates that the stated constraints cannot be used together. An inconsistent calibration can produce spectacular apparent violations. Resolve it before making a claim. Passing the numerical checks cannot turn a fit uncertainty into a bound on a material.
+
+## Evidence hierarchy
+
+1. The two copper nitrate files are processed experimental tables. Their hashes, numerical replay and separate calibration sensitivities are public. The data include negative central bins. The reconstruction of the published integration convention uses ordinary floating arithmetic.
+2. Other experimental inputs are reported fit parameters, summary values and settings. Source links and locations are in [the ledger](evidence.md). The interval choices are explicit stress tests. There is no blanket confidence level.
+3. The equilibrium results are conditional mathematical implications. The upper and lower comparisons can be recomputed from spin operators. Agreement with a material requires a justified effective model, treatment of additional interactions and control of finite-size and boundary effects. The isotropic and rotated models are alternative hypotheses.
+4. Simulations are controls with known states or signals. Design files are proposed measurements. Only an actual run with bounded nuisance terms can promote them to experimental evidence.
+
+The one-per-cent family risk for [the count example](experiments.md) applies only to its specified count model and family. Reusing a window chosen after seeing the same counts requires simultaneous coverage of the selection or a separate confirmation set.
+
+## Failure tests that changed the design
+
+Six bounded AI-assisted reviews checked different parts of the argument against explicit acceptance criteria. This is internal checking. No external peer review, new beam time or independent material replication is claimed.
+
+| Challenge | Resolution in the release |
+|---|---|
+| The maximally mixed state admits ensembles with very different spatial partitions | Require a strictly positive lower bound **common to every ensemble**. [Proof](geometry.md) |
+| A short periodic ladder made from two independent four-spin rings can cross a bulk threshold | The spectral shape test is disabled unless a valid period or bulk limit is declared. The energy command requires that choice. [Counterexample](static.md) |
+| A fully separable state can fake a positive result if small wrong-channel intensity is treated as incoherent | Interference is allowed by default. Tightening its cap requires a physical justification. [Counterexample](interference.md) |
+| A field can move the ground state out of the zero-magnetization sector | The comparison kernel names its sector. Symmetry and the reflection proof justify its restricted uses. Thermal traces use all sectors. [Numerics](numerics.md) |
+| The period of the reference chain and the seam of the square trial matter | Fix the chain comparison at fourteen sites. Use square periods divisible by eight for the trial construction or take its stated limit. [Square proof](plane.md) |
+| Aliases, direction weights and rounding may erase a triangular diameter result | Require phase cancellation for every excluded displacement and check the entire true momentum box. Report the small margin for the adverse tensor. [Directional proof](directions.md) |
+| A varying measurement axis can invalidate a pooled four-spin claim | Bound the average of the individual weights when the tests differ. A statement about a pooled state needs one common observable. [Tensor proof](twists.md) |
+
+## What can be verified independently
+
+* The [linear-program verifier](../quantum_ruler/linear.py) checks signs, feasibility and equality of the two rational objective values. The spectroscopy, count and parity checks rebuild their constraints from the original input. A relaxation that admits a nonpositive completion need not admit a physical state with that spectrum.
+* A constructed [static positive control](static.md) passes a separate cross-leg marginal test. The [regression tests](../tests) also include altered certificates, incompatible measurements, classical adversaries and deliberately insufficient resolution.
+* Integer comparisons verify proposed trial states, spin matrix bounds and pressure estimates. The [reference calculation](numerics.md) distinguishes proposals obtained with floating linear algebra from the checked inequalities. Tests on smaller rings include a second full-spin construction. The checker is ordinary software and its mathematical argument is written for human review. No proof-assistant certification is claimed.
+* The [reproduction guide](reproduce.md) gives the command for each layer. The release was checked with Python 3.12 and NumPy 2.3.5. The core certificate checks also ran with Python 3.14 and package loading disabled. The installed wheel regenerated the same atlas as the source using the pinned tables.
+* Local DOM tests covered eleven views at three configured chart widths, 126 peak settings, 77 dimer cuts and four measurement tools. The generated figures and the illustrated brief were inspected separately. A full graphical browser session was unavailable for the release check. Browser-specific rendering remains to be checked.
+
+## Open problems for the next experimental update
+
+The immediate priority is a common-response odd/even DIMPY reduction including an upper bound on the missing even signal. An absolute odd first moment would enable an independent energy comparison under the exchange identity. For BPCB, measuring the static weighted leg and rung averages with magnetization would test four-site entanglement without choosing between the two fitted Hamiltonians.
+
+A new record should name its sample and uncertainty model, preserve raw signal and calibration provenance, supply a countertest and change the evidence class only when the measurement warrants it. See [how to contribute](../CONTRIBUTING.md).

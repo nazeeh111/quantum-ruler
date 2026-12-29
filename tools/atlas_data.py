@@ -1,0 +1,52 @@
+"""Build all atlas views from checked records. No raw neutron data are embedded."""
+from fractions import Fraction as Q
+from pathlib import Path
+import json
+import argparse
+from quantum_ruler.catalog import dimpy_row, copper_row, C, D
+from quantum_ruler.geometry import constants
+from quantum_ruler.plaquettes import direct as four_test
+from quantum_ruler.counts import count_report
+from quantum_ruler.spectra import read_json
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def generate():
+    ref = read_json(ROOT/"reports/atlas.json")
+    grid = list(range(70,101,10))+list(range(125,301,25))+list(range(350,3001,50))
+    views = []
+    for dm,other in [("0","0"),(".026","0"),(".026",".0045"),(".026",".010")]:
+        rows = []
+        for m in grid:
+            r = dimpy_row(Q(m,1000),Q(dm),Q(other))
+            rows.append([m,r["rectangle_columns"],r["rung_fraction_lower"],
+                         r["nominal_span_nm"],r["depth_lower"],r["crossing_run_sites"],
+                         r["rectangle_fraction_lower"],r["energy_excess_upper"],
+                         r["pair_marginals"]["mean_rung_concurrence_lower"],
+                         r["pair_marginals"]["mean_leg_concurrence_lower"],
+                         r["window_fractions"]["64"]])
+        views.append(dict(dm=dm,other=other,rows=rows))
+    for key,i in (("ideal",0),("illustrative",2)):
+        for row in ref["dimpy"][key]:
+            grid_row = views[i]["rows"][grid.index(int(Q(row["temperature_K"])*1000))]
+            if (row["rectangle_columns"],row["depth_lower"]) != (grid_row[1],grid_row[4]):
+                raise ArithmeticError("display data disagree")
+    return dict(reference=ref,ladder=views,certificate=constants(),
+                local_four=four_test(Q('0')),
+                cut_scan=[[copper_row(Q(c["absolute_error_cap"]),Q(i,20)) for i in range(10,21)]
+                          for c in ref["copper"]],
+                counted=count_report(read_json(ROOT/"examples/counts.json")))
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--write",action="store_true")
+    args=ap.parse_args()
+    file=ROOT/"atlas"/"records.js"
+    data="const RECORDS="+json.dumps(generate(),separators=(",",":"),ensure_ascii=False)+";\n"
+    if args.write:
+        file.write_text(data)
+    elif data != file.read_text():
+        raise ArithmeticError("out-of-date atlas data")
+    print("Atlas data",len(data),"characters")

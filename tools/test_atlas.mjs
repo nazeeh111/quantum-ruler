@@ -1,0 +1,171 @@
+// Local DOM integration checks. Pass the path to LinkeDOM's standalone worker
+// or install linkedom as a development dependency. No browser or network needed.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+const {parseHTML,HTMLElement} = await import(process.argv[2]?pathToFileURL(process.argv[2]).href:'linkedom');
+const dir=fileURLToPath(new URL('../atlas/', import.meta.url));
+const html=readFileSync(join(dir,'index.html'),'utf8');
+const js=readFileSync(join(dir,'records.js'),'utf8')+'\n'+readFileSync(join(dir,'app.js'),'utf8');
+const standalone=readFileSync(join(dir,'../dist/Quantum-Ruler.html'),'utf8');
+const sourceFromFile=[...standalone.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
+assert.equal(sourceFromFile,js);
+const failures=[];
+const results=[];
+for (const width of [1440,768,390]){
+  const {document}=parseHTML(html);
+  const loc={hash:'#dimpy'};
+  const window={scrollTo(){},addEventListener(name,f){this[name]=f}};
+  const obs={log(){},error(e){failures.push(e)}};
+  const ctx=vm.createContext({document,window,location:loc,console:obs,requestAnimationFrame:f=>f()});
+  HTMLElement.prototype.getBoundingClientRect=function(){return {width:width>1000?736:width>700?340:322}};
+  const el=id=>document.getElementById(id);
+  const signal=(id,event,props)=>el(id)['on'+event]({target:props});
+  const select=(id,i)=>{
+    const elm=el(id);
+    elm.selectedIndex=i;
+    Array.from(elm.options).forEach((b,k)=>b.selected=k===i);
+    if(elm.value!==String(i))Object.defineProperty(elm,'value',{configurable:true,value:String(i)});
+    elm.onchange({target:elm});
+  };
+  const run=text=>vm.runInContext(text,ctx);
+  run(js);
+  const read=()=>run('exported');
+  const go=route=>{
+    loc.hash='#'+route; window.hashchange();window.resize();
+    assert.equal(document.querySelectorAll('h1').length,1);
+    assert.ok(el('main').textContent.length>100);
+    assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+    for(const svg of el('main').querySelectorAll('svg')){
+      assert.doesNotMatch(svg.outerHTML,/NaN|undefined|Infinity/);
+      assert.equal(svg.getAttribute('role'),'img');
+      if(process.argv[3])writeFileSync(join(process.argv[3],route+'-'+svg.parentNode.id+'-'+width+'.svg'),svg.outerHTML);
+    }
+    if(failures.length)throw failures[0];
+    results.push(document.title);
+  };
+  go('dimpy');
+  assert.equal(read().depth_lower,334);
+  assert.equal(read().rectangle_columns,167);
+  signal('model','change',{value:'2'});
+  assert.equal(read().rectangle_columns,24);
+  signal('temps','click',{dataset:{temp:'1500'}});
+  assert.equal(read().rectangle_columns,1);
+  signal('temp','input',{value:''+run('record.ladder[0].rows.length-1')});
+  assert.equal(read().rectangle_columns,0);
+  assert.match(el('reading').textContent,/do not exclude/);
+  for(const material of ['kybse2','kcuf3']){
+    go(material);
+    assert.equal(read().depth_lower,material==='kybse2'?6:5);
+    for(let temper=0;temper<(material==='kybse2'?3:1);temper++){
+      signal('peakTemp','change',{value:String(temper)});
+      for(let cost=0;cost<7;cost++){
+        signal('peakCost','change',{value:String(cost)});
+        for(let i=0;i<(material==='kybse2'?5:3);i++){
+          signal('peakAxes','change',{value:String(i)});
+          const e=run('ref.'+material+'.rows['+(7*temper+cost)+'].bounds['+i+']');
+          assert.equal(read().depth_lower,e.depth_lower);
+          assert.equal(read().response,e.response);
+          assert.equal(read().density_lower,e.density_lower);
+          assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+        }
+      }
+    }
+  }
+  go('bpcb');
+  assert.equal(read().mean_concurrence_lower,'0.5007723');
+  assert.equal(read().four_spin_test,'excluded');
+  assert.equal(read().alternative_fit.field_T,read().field_T);
+  signal('runs','click',{closest(){return {dataset:{run:'6'}}}});
+  assert.equal(read().temperature_K,'5/2');
+  go('copper');
+  assert.equal(read().singlet_on_cut_lower,'3/4');
+  for(let budget=0;budget<7;budget++){
+    signal('err','change',{value:budget});
+    for(let i=10;i<=20;i++){
+      signal('cut','input',{value:i});
+      const rate=read();
+      assert.equal(rate.cut_fraction,run('record.cut_scan['+budget+']['+(i-10)+'].cut_fraction'));
+      assert.match(el('cuRead').textContent,/Bell pairs/);
+    }
+  }
+  go('cftd');
+  assert.equal(read().decision,'excluded');
+  signal('planeChoice','change',{value:'5'});
+  assert.equal(read().decision,'unresolved');
+  go('scans');
+  assert.equal(read().excluded,true);
+  assert.equal(read().sufficient_ratio_exceed,'2.14821');
+  assert.equal(run('thermalFloor(250000000n,1500000000n)'),5586048917n);
+  const edit=(id,value)=>{el(id).value=value;el(id).oninput()};
+  edit('cap','');
+  assert.equal(read(),null);
+  assert.equal(el('save').disabled,true);
+  edit('cap','200');
+  assert.equal(read().excluded,false);
+  edit('cap','20');
+  edit('eFloor','0');
+  assert.equal(read().excluded,false);
+  edit('eFloor','0.25');
+  edit('tUpper','-1');
+  assert.equal(read(),null);
+  el('example').onclick();
+  if(process.argv[3])writeFileSync(join(process.argv[3],'atlas-leg.json'),JSON.stringify(read().input));
+  select('scanMode',1);
+  assert.equal(read().excluded,true);
+  assert.match(read().result,/multiple of 6/);
+  if(process.argv[3])writeFileSync(join(process.argv[3],'atlas-comb.json'),JSON.stringify(read().input));
+  edit('period','3.1');
+  assert.equal(read(),null);
+  el('clear').onclick();
+  assert.equal(read(),null);
+  go('fisher');
+  assert.equal(read().depth_lower,6);
+  el('patch').checked=true;el('patch').onchange();
+  assert.equal(read().planar_diameter_squared_or_interlayer_lower,9);
+  edit('signal','2.82');assert.equal(read().planar_diameter_squared_or_interlayer_lower,7);
+  edit('signal','2.51');assert.equal(read().planar_diameter_squared_or_interlayer_lower,0);
+  edit('signal','3.58');assert.equal(read().depth_lower,8);
+  select('axisCount',1);assert.equal(read().depth_lower,6);
+  select('axisCount',0);assert.equal(read().depth_lower,4);
+  edit('signal','3');assert.equal(read().depth_lower,3);
+  edit('signal','-0.5');assert.equal(read(),null);
+  go('plaquette');
+  assert.equal(read().excluded,true);
+  assert.equal(read().observable_upper,'-4855760000000/1000000000000');
+  edit('legUpper','0');
+  assert.equal(read().excluded,false);
+  edit('magLower','0.8');
+  assert.equal(read(),null);
+  el('clear').onclick();
+  assert.equal(read(),null);
+  go('test');
+  assert.equal(read().excluded,true);
+  assert.equal(read().upper,'-0.50');
+  const mode=el('testMode');
+  for(const [i,limit] of [[0,'-0.25'],[1,'-0.46045'],[2,'-0.58408']]){
+    mode.selectedIndex=i;
+    [...mode.options].forEach((el,k)=>el.selected=k===i);
+    if(mode.value!==String(i))Object.defineProperty(mode,'value',{configurable:true,value:String(i)});
+    mode.onchange();
+    assert.equal(read().excluded,true);
+    el('upper').value=limit;
+    el('upper').oninput();
+    assert.equal(read().excluded,false);
+    el('upper').value=limit+'0001';
+    el('upper').oninput();
+    assert.equal(read().excluded,true);
+    el('upper').value='-4';
+    el('upper').oninput();
+    assert.equal(el('save').disabled,true);
+    el('clear').onclick();
+    assert.equal(read(),null);
+  }
+  go('guide');
+  go('bad-route');
+  assert.equal(run('route'),'dimpy');
+}
+assert.deepEqual(failures,[]);
+console.log('PASS 11 views, 126 peak sensitivities, 77 dimer cuts, four measurement tools, export data and fallback route at three figure widths');
