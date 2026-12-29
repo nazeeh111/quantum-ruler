@@ -3,28 +3,28 @@ import argparse
 from fractions import Fraction as Q
 import json
 from pathlib import Path
-from .parity import parity_report
-from .moments import moment, moment_report
-from .window_probe import window_report
+from .moments import moment
+from .tags import setting
+from .sweep import threshold
+from . import bridges
 from .diamond import assistance, analyze_register
 import sys
 from . import __version__
 from .archive import run_archive
 from .catalog import C, bpcb_row, bpcb_high, copper_row, dimpy_row, pole, reporting
-from .counts import count_report
 from .geometry import direct
 from .directions import fisher
 from .twists import anisotropic
 from .plaquettes import polarization, direct as plaquette_test
 from .plane import cftd, plane_direct
-from .spectra import analyze, read_json, verify
+from .spectra import read_json
 
 
 def parser():
     p = argparse.ArgumentParser(prog="quantum-ruler",description=__doc__)
     p.add_argument("--version",action="version",version=__version__)
     sub = p.add_subparsers(dest="action",required=True)
-    for cmd, label in (("analyze","deterministic spectral or count certificate"),
+    for cmd, label in (("analyze","deterministic certificate for a measurement contract"),
                        ("verify","check against the input without optimizing")):
         a = sub.add_parser(cmd,help=label)
         a.add_argument("input",type=Path)
@@ -39,6 +39,12 @@ def parser():
     a = sub.add_parser("assist",help="what an ideal parity measurement can recover from GHZ overlap")
     a.add_argument("--lower",type=Q,required=True,help="GHZ projector lower expectation")
     a.add_argument("--loss",type=Q,default=Q(0),help="maximum loss from ideal parity correction on the same input")
+    a=sub.add_parser("echo-archive",help="reconstruct the archived room-temperature diamond scan")
+    a.add_argument("directory",type=Path)
+    a=sub.add_parser("tag-setting",help="compile one randomized setting from fresh uniform octal digits")
+    a.add_argument("symbols",help="one digit 0 to 7 per tagged nucleus")
+    a.add_argument("--signs",required=True,help="one preselected + or - per tagged nucleus")
+    a.add_argument("--phase",type=int,default=0,help="preselected phase in quarter turns, 0 to 3")
     sub.add_parser("swaps",help="exact thresholds for an eight-spin spectral ambiguity")
     sub.add_parser("twins",help="thermal counterexamples to unique recovery from spectra")
     sub.add_parser("lattice",help="rebuild the complete diamond position and sensitivity proof")
@@ -91,6 +97,21 @@ def parser():
     a = sub.add_parser("saturation",help="high-field BPCB model upper bound")
     a.add_argument("--temperature",type=Q,required=True)
     a.add_argument("--field",type=Q,required=True)
+    for cmd,desc in (("bridges","four-spin thermal test on an array of dimers"),
+                     ("work-audit","compare a published work estimate to dimer energy floors")):
+        a=sub.add_parser(cmd,help=desc)
+        a.add_argument("--profile",choices=tuple(bridges.TABLE["scenarios"]),default="dispersion")
+        if cmd=="bridges":
+            a.add_argument("--temperature",type=Q,required=True,help="kelvin")
+            a.add_argument("--width",type=Q,default=Q(0),help="extra spectral width in meV per spin")
+        else:
+            a.add_argument("--extra",type=Q,default=Q(0),help="additional upward work allowance in meV per spin")
+    a=sub.add_parser("sweep-target",help="required normalized magnetic work on a ladder")
+    a.add_argument("--temperature",type=Q,required=True,help="isotherm or bath cap, zero for a direct heat budget")
+    a.add_argument("--debit",type=Q,default=Q(0),help="meV per spin")
+    a.add_argument("--dm",type=Q,default=Q(0),help="collinear DM cap in meV per leg bond")
+    a.add_argument("--dynamic",action="store_true",help="use the dynamic high-field energy cap")
+    a.add_argument("--rungs",type=int,default=1,help="number of consecutive complete rungs")
     a = sub.add_parser("copper",help="copper nitrate bond and distillation bounds")
     a.add_argument("--error",type=Q,required=True,help="total absolute error cap on the 0.3 K fit")
     a.add_argument("--cut",type=Q,default=Q(1),help="fraction of matching crossing the cut")
@@ -106,30 +127,17 @@ def dispatch(a):
     k = a.action
     if k in ("analyze","verify"):
         data = read_json(a.input)
-        if data['schema']=="qr-window/1":
-            if k=="analyze":
-                return window_report(data)
-            window_report(data,read_json(a.report))
-            return {"verified":True,"scope":"spatial probe, partition inequalities and supplied intervals"}
-        if data['schema']=="qr-moment/1":
-            if k=="analyze":
-                return moment_report(data)
-            moment_report(data,read_json(a.report))
-            return {"verified":True,"scope":"moment inequality under the supplied calibration hypotheses"}
-        relative = data['schema'] in ("qr-parity/1","qr-comb/1")
-        counted = data['schema']=="qr-counts/1"
+        from .contracts import analyze_input, verify_input
         if k=="analyze":
-            if relative:
-                return parity_report(data)
-            return count_report(data) if counted else analyze(data)
-        report = read_json(a.report)
-        if relative:
-            parity_report(data,report)
-        elif counted:
-            count_report(data,report)
-        else:
-            verify(data,report)
+            return analyze_input(data)
+        verify_input(data,read_json(a.report))
         return {"verified":True,"scope":"exact reduction and inequalities for this input"}
+    if k=="echo-archive":
+        from .echo_archive import reconstruct
+        from .echo import study
+        return dict(acquisition=reconstruct(a.directory),scan=study())
+    if k=="tag-setting":
+        return setting(a.symbols,a.signs,a.phase)
     if k=="register":
         return analyze_register(a.errors,a.bias,a.coordinate_errors,a.extra_angstrom,a.loss)
     if k=="assist":
@@ -179,6 +187,15 @@ def dispatch(a):
         return bpcb_high(a.field,a.temperature)
     if k=="copper":
         return copper_row(a.error,a.cut)
+    if k=="bridges":
+        return bridges.model(a.temperature,a.profile,a.width)
+    if k=="work-audit":
+        return bridges.work_audit(a.profile,a.extra)
+    if k=="sweep-target":
+        from .geometry import up
+        x,b,m=threshold(a.temperature,a.debit,a.rungs,dm=a.dm,dynamic=a.dynamic)
+        return dict(rungs=a.rungs,must_exceed=str(x),sufficient_above=up(x,9),
+                    pressure_beta=str(b),dm_multiplier=m,dynamic=a.dynamic)
     if k=="pole":
         return pole()
     if k=="archive":

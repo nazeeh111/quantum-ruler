@@ -7,6 +7,7 @@ from .archive import run_archive
 from .directions import study
 from .diamond import study as register_study, OBS
 from .moments import study as orbital_study
+from . import bridges, sweep, echo
 from .twists import anisotropic
 from .geometry import pair_bounds, DATA, dimpy, down, up, max_covered_ratio, cost_floor, at, LEFT, RIGHT
 from .matching import matching
@@ -102,6 +103,9 @@ def reporting(archive=None):
         cftd=[cftd(Q(t),Q(j),d) for t,j in planes for d in (Q(0),Q(P['dm_stress_meV']))],
         copper=[copper_row(Q(e)) for e in ("0.15","0.2","0.3","0.4","0.5","0.6","0.65")],
         cuts=[copper_row(Q('.4'),Q(s)) for s in ('1/2','3/5','3/4','9/10','1')],
+        bridges=bridges.study(),
+        magnetometry=sweep.study(D),
+        echo=echo.study(),
         diamond=register_study(),
         sr2cuo3=orbital_study(SOURCES["sr2cuo3"]),
         kcuf3=study(SOURCES['kcuf3']),
@@ -109,6 +113,9 @@ def reporting(archive=None):
         sources={k:v['sources'] for k,v in SOURCES.items() if isinstance(v,dict)})
     result['sources']['diamond']=OBS['sources']
     result['diamond']['embedding']=json.loads((DATA/'embedding.json').read_text())
+    for key in ('bridges','magnetometry'):
+        result['sources'][key]=result[key]['inputs']['sources']
+    result['sources']['echo']=result['echo']['source']['sources']
     if archive:
         result['archive'] = run_archive(Path(archive),C)
     return result

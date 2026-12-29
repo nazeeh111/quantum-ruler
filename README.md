@@ -4,7 +4,17 @@
 
 Quantum Ruler tests whether measurements can be explained by any mixture of smaller quantum groups. Each group can be arbitrarily entangled. Both the partition and the internal states can change between members of the mixture. Classical correlations are unlimited.
 
-[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Get the offline instrument](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.2.0) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Check the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
+[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Get the offline instrument](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.3.0) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Check the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
+
+## What one more measurement could settle
+
+| Start here | What the evidence says | What would change the answer |
+|---|---|---|
+| [DIMPY](https://nazeeh111.github.io/quantum-ruler/#sweep) | Two peak constraints admit independent chains. The full direct test remains open. | A matched neutron contrast or the first moment of a calibrated magnetic pickup trace |
+| [Copper nitrate](https://nazeeh111.github.io/quantum-ruler/#bridges) | Three conditional models predict genuine four-spin entanglement at 0.30 K and separability between dimers at 7 K. The published bond bands admit both a product of singlet dimers and a genuinely entangled average quartet. | Bound two local correlations together and check the polarized energy reference on one specimen |
+| [Diamond at room temperature](https://nazeeh111.github.io/quantum-ruler/#echo) | A separable mixture and a maximally entangled pair give the same ideal readout and both fit an archived detector scan. | Add an orthogonal electron axis with a bound on where the phase pulse acts |
+
+**Try to break a claim.** [Change the four-spin correlations](https://nazeeh111.github.io/quantum-ruler/#quartet) or [test a five-setting pulse sequence](https://nazeeh111.github.io/quantum-ruler/#tags). Every worked input and its matching report ship with the source.
 
 ## Can the five carbons in one preparation lie in a plane?
 
@@ -28,6 +38,22 @@ The position can vary. This is a lower bound on the spatial support of a global 
 
 **The experiment to do next.** Match the odd and even probes, bound interference and include elastic weight in the even budget. At 70 mK with a 0.25 meV true odd energy floor and unseen even weight capped at 20% of seen even weight, a corrected lower ratio strictly above 1.20001 excludes arbitrary independent legs. At 1.50 K a sufficient ratio is 2.14821, again with strict inequality. [Measurement plan](docs/experiments.md)
 
+**A second route through magnetometry.** For a complete isotherm starting at zero polarization, divide the field-weighted pickup by the full pickup. The unknown pickup gain cancels. At 1.5 K a center strictly above 19.3221028 T suffices to rule out independent legs under the stated ideal exchange and resonance calibration bounds. The published pulse conditions do not supply this integral. Dynamic pulses require heat accounting and the chronological sequence of field crossings. [Proof and measurement contract](docs/sweep.md) · [False-positive control](examples/pulse.json)
+
+## Four spins without an entangled pair between dimers
+
+A [sharp local test](docs/quartet.md) gives the least genuine four-spin weight consistent with two spin correlations over a low-triplet range. It includes physicality checks, all seven cuts and explicit attaining states. In the [design example](examples/bridge.json), the minimum is exactly 1609/9750. Under spin rotation symmetry all four cross pairs are separable.
+
+For [copper nitrate](docs/bridges.md), the three models force at least 3.61%, 3.76% and 10.65% genuine weight respectively at 0.30 K in the exchange-weighted mean quartet. At 7 K a separate expansion establishes separability across the cut between any two dimers. Neither result locates the temperature of the change. The network and exchange bounds need experimental validation.
+
+A separate audit of a published 270 mK magnetization integral finds a discrepancy of at least 2.3777 microelectronvolts per spin with the narrow exchange profile, even after removing the paper’s polarized reference. This requires transfer of the magnetic work and Zeeman calibration between specimens. A discrepancy tests the assumptions and cannot supply entanglement evidence.
+
+## What the photon counter can miss
+
+The [room-temperature diamond replay](docs/echo.md) reads 174,549 photons and 2,699,997 line identifiers from the authors’ public detector file. Both candidate states predict the same curve at all phases, even with unlimited precision. This concerns one measurement family. It leaves the preparation and other gate measurements as independent sources of information.
+
+A [phase-filter test](docs/tags.md) can require an electron and several named nuclei to belong to one factor, allowing unobserved spins in the decoder and unknown local rotation angles. The [long-schedule control](examples/long-echo.json) shows how a coherent pulse error can fake an exclusion if the wrong error budget is applied.
+
 ## When can even perfect spectra fail?
 
 Two [eight-spin Hamiltonians](docs/rungs.md) have identical spin spectra in every polarization at every temperature and in every field shared within each rung. Even three-spin time correlations agree. Yet in zero field one becomes entangled across the legs at a higher temperature than the other. A product of four spin outcomes can distinguish the models.
@@ -41,24 +67,29 @@ A complementary [probe search](docs/probes.md) chooses weights to detect a speci
 | Material | Question | Evidence in this release |
 |---|---|---|
 | [DIMPY](docs/geometry.md) | Independent legs, minimum rectangles and [missing first moment](docs/pole.md) | Exchange fits and peak summaries. Full direct leg test open |
-| [Diamond](docs/network.md) | Does one prepared group occupy three dimensions? | Measured qubit overlaps and 108 printed carbon pair frequencies, with explicit joint error assumptions |
+| [Diamond at room temperature](docs/echo.md) | Can one phase scan distinguish two possible states? | Raw photon counters, two indistinguishable explanations and a [follow-up test](docs/tags.md) |
+| [Diamond, cryogenic](docs/network.md) | Does one prepared group occupy three dimensions? | Measured qubit overlaps and 108 printed carbon pair frequencies, with explicit joint error assumptions |
 | [Sr₂CuO₃](docs/occupancy.md) | How many orbital sites are required when charge fluctuates? | Reported X-ray thresholds at 35 and 220 K, with assumptions about spin response and missing weight |
 | [BPCB](docs/plaquettes.md) | Do two neighboring rungs remain genuinely four-spin entangled after discarding the rest? | Two fitted models across 6–7 T at 0.35 K, including [opposite leg twists](docs/twists.md) |
 | [KYbSe₂](docs/directions.md) | Can every group fit inside a small triangular patch? | Reported neutron peak at three temperatures with directional sensitivity |
 | [KCuF₃](docs/evidence.md) | Group size and diameter from a neutron peak | Corrected reported Fisher density with normalization sensitivity |
-| [Copper nitrate](docs/matching.md) | Fraction of entangled dimers and attainable Bell-pair rate | Two replayed data tables and a fit with explicit error assumptions |
+| [Copper nitrate](docs/matching.md) | Pair bounds and [four-site change](docs/bridges.md) | Two replayed tables, bond fits, magnetic work estimate and conditional thermal models |
 | [CFTD](docs/plane.md) | Do arbitrarily long nonbranching groups suffice? | Conditional exchange models at 1.5, 1.9 and 8 K |
 
-A falling lower bound alone cannot establish loss of entanglement. The [source ledger](docs/evidence.md) separates published measurements, assumptions, fitted models and simulations. No facility event data were reduced here.
+A falling lower bound alone cannot establish loss of entanglement. The [source ledger](docs/evidence.md) separates published measurements, assumptions, fitted models and simulations. No neutron facility event data were reduced here.
 
 ## Run the instrument
 
-Open [atlas/index.html](atlas/index.html) from a checkout or use the single-file download. Five calculators cover parity channels, bond averages, Fisher density, four-spin marginals and a repeat of a diamond resonance. The atlas runs offline. External sources require a connection.
+Open [atlas/index.html](atlas/index.html) from a checkout or use the single-file download. Seven calculators cover parity channels, bond averages, Fisher density, two four-spin tests, a diamond resonance repeat and a phase-tag test. The atlas runs offline. External sources require a connection.
 
 From a checkout with Python 3.10 or later, these commands need no installation.
 
 ```sh
 python3 -S -m quantum_ruler verify examples/unknown.json reports/unknown.json
+python3 -S -m quantum_ruler bridges --temperature 0.30
+python3 -S -m quantum_ruler work-audit --profile narrow
+python3 -S -m quantum_ruler analyze examples/sweep.json
+python3 -S -m quantum_ruler verify examples/tags.json reports/tags.json
 python3 -S -m quantum_ruler twins
 python3 -S -m quantum_ruler swaps
 python3 -S -m quantum_ruler remeasure --lower 1.7972 --upper 3.2428
@@ -81,7 +112,7 @@ The most expensive spin comparison covers 601,080,390 central-sector states usin
 
 ## Bring a measurement
 
-Choose a [spectrum](docs/spectroscopy.md), [count or channel contrast](docs/experiments.md), [grid comparison](docs/grids.md), [orbital intensity ratio](docs/occupancy.md) or [spatial probe](docs/probes.md). Each worked input has a matching report. Store the two together.
+Choose a [spectrum](docs/spectroscopy.md), [count or channel contrast](docs/experiments.md), [grid comparison](docs/grids.md), [orbital intensity ratio](docs/occupancy.md) or [spatial probe](docs/probes.md). For other inputs see [magnetic work](docs/sweep.md), [two-dimer channels](docs/quartet.md), [electron readout](docs/echo.md) and [site-specific phase tags](docs/tags.md). Each worked input has a matching report. Store the two together.
 
 ```sh
 python3 -m quantum_ruler analyze examples/contrast.json > my-report.json
@@ -92,7 +123,7 @@ An exclusion rules out a specified class under the stated assumptions. An unreso
 
 ## Status and reuse
 
-Version 0.2.0 is an AI-assisted research release for independent scrutiny. Its new derivations and conditional reanalyses have not undergone external peer review. No claim of priority is made. [Checks and limitations](docs/checks.md) · [Contribute a material](CONTRIBUTING.md) · [Citation](CITATION.cff)
+Version 0.3.0 is an AI-assisted research release for independent scrutiny. Its new derivations and conditional reanalyses have not undergone external peer review. No claim of priority is made. [Checks and limitations](docs/checks.md) · [Contribute a material](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
 Use the verifier in 0.2.0 or later. [A correction to the 0.1.0 verifier](docs/checks.md#correction-after-010) prevents an invalid null report from triggering a new optimization. The original scientific results are unchanged.
 

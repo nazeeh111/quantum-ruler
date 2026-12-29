@@ -956,6 +956,3391 @@
       "status": "excluded"
     }
   ],
+  "bridges": {
+    "inputs": {
+      "material": "Copper nitrate",
+      "two_bond_fit": {
+        "source": "Xu et al., arXiv:cond-mat/9908201 p. 5. Joint rectangle formed from separate printed results, used for sensitivity only.",
+        "temperature_K": "0.300",
+        "strong_dot": [
+          "-1.10",
+          "-0.70"
+        ],
+        "weak_dot": [
+          "-0.12",
+          "0.04"
+        ]
+      },
+      "energy": {
+        "source": "Tennant et al., arXiv:cond-mat/0207678, p. 4, Approximate ground state energy",
+        "observable": "low-temperature integral of the longitudinal spin magnetization from Diederix et al. Fig. 3, as reduced by Tennant et al.",
+        "reported_meV_per_spin": "-0.174",
+        "printed_error": "0.004",
+        "reference_aligned_meV_per_spin": "0.0725",
+        "reference_printed_error": "0.001",
+        "temperature_K": "0.270"
+      },
+      "temperatures_K": [
+        "0",
+        "0.224",
+        "0.270",
+        "0.300",
+        "0.350",
+        "0.400",
+        "0.500",
+        "1.0",
+        "4.0",
+        "6.0",
+        "7.0",
+        "10.0"
+      ],
+      "sources": [
+        "https://arxiv.org/pdf/cond-mat/0207678#page=4",
+        "https://doi.org/10.1103/PhysRevB.19.420",
+        "https://arxiv.org/pdf/cond-mat/9908201#page=5",
+        "https://arxiv.org/pdf/1406.7596#page=5",
+        "https://arxiv.org/pdf/1406.6149#page=2",
+        "https://doi.org/10.1103/PhysRevB.67.054414",
+        "https://arxiv.org/pdf/2409.15249"
+      ],
+      "scenarios": {
+        "dispersion": {
+          "basis": "Xu et al., 0.3 K dispersion. Treat two fitted exchanges as bare bounds, with a separate assumed budget on other signed links.",
+          "strong_meV": [
+            "0.440",
+            "0.444"
+          ],
+          "along_meV": [
+            "0.104",
+            "0.108"
+          ],
+          "other_per_spin_meV": "0.054",
+          "other_single_meV": "0.027",
+          "trial": "1/8",
+          "star_debits_meV": [
+            "0.003832",
+            "0.005560",
+            "0.010438"
+          ],
+          "other_debits_meV": [
+            "0.001060",
+            "0.001540"
+          ]
+        },
+        "narrow": {
+          "basis": "Stone et al., resolution-convolved fit allowing the second direction. Assume a separate ceiling on all other links. Extrapolating a fitted bandwidth to bare couplings requires validation.",
+          "strong_meV": [
+            "0.4418",
+            "0.4430"
+          ],
+          "along_meV": [
+            "0.083",
+            "0.085"
+          ],
+          "other_per_spin_meV": "0.041",
+          "other_single_meV": "0.0205",
+          "trial": "1/10",
+          "star_debits_meV": [
+            "0.002211",
+            "0.003127",
+            "0.005525"
+          ],
+          "other_debits_meV": [
+            "0.000475",
+            "0.000626"
+          ]
+        },
+        "aggregate": {
+          "basis": "Tennant et al., single-chain approximation to thermodynamics. The two effective exchanges here include the allocation of all external links to one chain.",
+          "strong_meV": [
+            "0.453",
+            "0.457"
+          ],
+          "along_meV": [
+            "0.122",
+            "0.130"
+          ],
+          "other_per_spin_meV": "0",
+          "other_single_meV": "0",
+          "trial": "7/50",
+          "star_debits_meV": [
+            "0.004126",
+            "0.005804",
+            "0.010109"
+          ],
+          "other_debits_meV": [
+            "0",
+            "0"
+          ]
+        }
+      }
+    },
+    "two_bond_fit": {
+      "status": "unresolved",
+      "compatible": [
+        {
+          "state": "singlet dimers",
+          "q": "0",
+          "a": "0",
+          "strong_dot": "-3/4",
+          "weak_dot": "0",
+          "local_bound": {
+            "excluded": false,
+            "branch": "no exclusion",
+            "weight_lower": "0.0000000000",
+            "optimal": true,
+            "minimum_upper": "0.0000000000"
+          }
+        },
+        {
+          "state": "translated quartets",
+          "q": "3/259",
+          "a": "51/1036",
+          "strong_dot": "-765/1036",
+          "weak_dot": "-51/1036",
+          "local_bound": {
+            "excluded": true,
+            "branch": "singlet mixture",
+            "weight_lower": "0.2287644787",
+            "optimal": true,
+            "minimum_upper": "0.2287644788"
+          }
+        }
+      ]
+    },
+    "audit": {
+      "dispersion": [
+        {
+          "kind": "reported integral consistency test",
+          "profile": "dispersion",
+          "upward_allowance_meV_per_spin": "0",
+          "upper_meV_per_spin": "-17/100",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1684160000",
+            "clearance_meV_per_spin": "0.0015840000",
+            "status": "incompatible"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1695887481",
+            "clearance_meV_per_spin": "0.0004112519",
+            "status": "incompatible"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "49/800",
+              "303/4000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "open"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-483/2000",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2453387481",
+            "clearance_meV_per_spin": "-0.0038387481",
+            "status": "open"
+          },
+          "entanglement_inferred_from_integral": false
+        },
+        {
+          "kind": "reported integral consistency test",
+          "profile": "dispersion",
+          "upward_allowance_meV_per_spin": "1/1000",
+          "upper_meV_per_spin": "-169/1000",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1684160000",
+            "clearance_meV_per_spin": "0.0005840000",
+            "status": "incompatible"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1695887481",
+            "clearance_meV_per_spin": "-0.0005887481",
+            "status": "open"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "49/800",
+              "303/4000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "open"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-481/2000",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2453387481",
+            "clearance_meV_per_spin": "-0.0048387481",
+            "status": "open"
+          },
+          "entanglement_inferred_from_integral": false
+        },
+        {
+          "kind": "reported integral consistency test",
+          "profile": "dispersion",
+          "upward_allowance_meV_per_spin": "1/250",
+          "upper_meV_per_spin": "-83/500",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1684160000",
+            "clearance_meV_per_spin": "-0.0024160000",
+            "status": "open"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1695887481",
+            "clearance_meV_per_spin": "-0.0035887481",
+            "status": "open"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "49/800",
+              "303/4000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "open"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-19/80",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2453387481",
+            "clearance_meV_per_spin": "-0.0078387481",
+            "status": "open"
+          },
+          "entanglement_inferred_from_integral": false
+        }
+      ],
+      "narrow": [
+        {
+          "kind": "reported integral consistency test",
+          "profile": "narrow",
+          "upward_allowance_meV_per_spin": "0",
+          "upper_meV_per_spin": "-17/100",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1672305000",
+            "clearance_meV_per_spin": "0.0027695000",
+            "status": "incompatible"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1679972481",
+            "clearance_meV_per_spin": "0.0020027519",
+            "status": "incompatible"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "2419/40000",
+              "569/8000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "incompatible"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-483/2000",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2391222481",
+            "clearance_meV_per_spin": "0.0023777519",
+            "status": "incompatible"
+          },
+          "entanglement_inferred_from_integral": false
+        },
+        {
+          "kind": "reported integral consistency test",
+          "profile": "narrow",
+          "upward_allowance_meV_per_spin": "1/1000",
+          "upper_meV_per_spin": "-169/1000",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1672305000",
+            "clearance_meV_per_spin": "0.0017695000",
+            "status": "incompatible"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1679972481",
+            "clearance_meV_per_spin": "0.0010027519",
+            "status": "incompatible"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "2419/40000",
+              "569/8000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "incompatible"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-481/2000",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2391222481",
+            "clearance_meV_per_spin": "0.0013777519",
+            "status": "incompatible"
+          },
+          "entanglement_inferred_from_integral": false
+        },
+        {
+          "kind": "reported integral consistency test",
+          "profile": "narrow",
+          "upward_allowance_meV_per_spin": "1/250",
+          "upper_meV_per_spin": "-83/500",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1672305000",
+            "clearance_meV_per_spin": "-0.0012305000",
+            "status": "open"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1679972481",
+            "clearance_meV_per_spin": "-0.0019972481",
+            "status": "open"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "2419/40000",
+              "569/8000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "incompatible"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-19/80",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2391222481",
+            "clearance_meV_per_spin": "-0.0016222481",
+            "status": "open"
+          },
+          "entanglement_inferred_from_integral": false
+        }
+      ],
+      "aggregate": [
+        {
+          "kind": "reported integral consistency test",
+          "profile": "aggregate",
+          "upward_allowance_meV_per_spin": "0",
+          "upper_meV_per_spin": "-17/100",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1734380000",
+            "clearance_meV_per_spin": "-0.0034380000",
+            "status": "open"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1745857481",
+            "clearance_meV_per_spin": "-0.0045857481",
+            "status": "open"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "23/320",
+              "587/8000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "open"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-483/2000",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2479607481",
+            "clearance_meV_per_spin": "-0.0064607481",
+            "status": "open"
+          },
+          "entanglement_inferred_from_integral": false
+        },
+        {
+          "kind": "reported integral consistency test",
+          "profile": "aggregate",
+          "upward_allowance_meV_per_spin": "1/1000",
+          "upper_meV_per_spin": "-169/1000",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1734380000",
+            "clearance_meV_per_spin": "-0.0044380000",
+            "status": "open"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1745857481",
+            "clearance_meV_per_spin": "-0.0055857481",
+            "status": "open"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "23/320",
+              "587/8000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "open"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-481/2000",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2479607481",
+            "clearance_meV_per_spin": "-0.0074607481",
+            "status": "open"
+          },
+          "entanglement_inferred_from_integral": false
+        },
+        {
+          "kind": "reported integral consistency test",
+          "profile": "aggregate",
+          "upward_allowance_meV_per_spin": "1/250",
+          "upper_meV_per_spin": "-83/500",
+          "ground_interpretation": {
+            "floor_meV_per_spin": "-0.1734380000",
+            "clearance_meV_per_spin": "-0.0074380000",
+            "status": "open"
+          },
+          "isothermal_interpretation": {
+            "floor_meV_per_spin": "-0.1745857481",
+            "clearance_meV_per_spin": "-0.0085857481",
+            "status": "open"
+          },
+          "condition": "Ground and isothermal comparisons require a correct common polarized exchange reference.",
+          "aligned_exchange": {
+            "model_range": [
+              "23/320",
+              "587/8000"
+            ],
+            "reported_range": [
+              "143/2000",
+              "147/2000"
+            ],
+            "status": "open"
+          },
+          "relative_work": {
+            "upper_meV_per_spin": "-19/80",
+            "condition": "Transfer only the integrated magnetic term and the Zeeman conversion.",
+            "floor_meV_per_spin": "-0.2479607481",
+            "clearance_meV_per_spin": "-0.0104607481",
+            "status": "open"
+          },
+          "entanglement_inferred_from_integral": false
+        }
+      ]
+    },
+    "models": {
+      "dispersion": [
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "0",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0005099521",
+            "other_triplet_reserve_meV": "3/20",
+            "debit_upper_meV_per_dimer": "0.0010600000",
+            "test_margin_lower_meV_per_dimer": "0.0010199043",
+            "four_spin_weight_lower": "0.046906828",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.037147092",
+            "mean_strong_concurrence_lower": "0.925705816",
+            "opposite_role_singlet_upper": "0.405720638",
+            "same_role_singlet_upper": "0.416790479",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "28/125",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0004977372",
+            "other_triplet_reserve_meV": "3/20",
+            "debit_upper_meV_per_dimer": "0.0010844299",
+            "test_margin_lower_meV_per_dimer": "0.0009954744",
+            "four_spin_weight_lower": "0.045783266",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.064194745",
+            "mean_strong_concurrence_lower": "0.871610511",
+            "opposite_role_singlet_upper": "0.446292117",
+            "same_role_singlet_upper": "0.447219088",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "27/100",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0004546201",
+            "other_triplet_reserve_meV": "3/20",
+            "debit_upper_meV_per_dimer": "0.0011706640",
+            "test_margin_lower_meV_per_dimer": "0.0009092403",
+            "four_spin_weight_lower": "0.041817237",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.072899801",
+            "mean_strong_concurrence_lower": "0.854200398",
+            "opposite_role_singlet_upper": "0.459349702",
+            "same_role_singlet_upper": "0.457012276",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "3/10",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0003928083",
+            "other_triplet_reserve_meV": "3/20",
+            "debit_upper_meV_per_dimer": "0.0012942876",
+            "test_margin_lower_meV_per_dimer": "0.0007856167",
+            "four_spin_weight_lower": "0.036131616",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.079544431",
+            "mean_strong_concurrence_lower": "0.840911138",
+            "opposite_role_singlet_upper": "0.469316647",
+            "same_role_singlet_upper": "0.464487485",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "7/20",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0001968779",
+            "other_triplet_reserve_meV": "3/20",
+            "debit_upper_meV_per_dimer": "0.0016861485",
+            "test_margin_lower_meV_per_dimer": "0.0003937558",
+            "four_spin_weight_lower": "0.018109381",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.092856070",
+            "mean_strong_concurrence_lower": "0.814287860",
+            "opposite_role_singlet_upper": "0.489284105",
+            "same_role_singlet_upper": "0.479463079",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "2/5",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000611901",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.0019575240",
+            "test_margin_lower_meV_per_dimer": "0.0001223803",
+            "four_spin_weight_lower": "0.005628443",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.110015015",
+            "mean_strong_concurrence_lower": "0.779969970",
+            "opposite_role_singlet_upper": "0.515022523",
+            "same_role_singlet_upper": "0.498766892",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "1/2",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.0031116891",
+            "test_margin_lower_meV_per_dimer": "-0.0010317848",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "0.165258536",
+            "mean_strong_concurrence_lower": "0.669482928",
+            "opposite_role_singlet_upper": "0.597887804",
+            "same_role_singlet_upper": "0.560915853",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "1",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.0300467081",
+            "test_margin_lower_meV_per_dimer": "-0.0279668038",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "4",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.5974352020",
+            "test_margin_lower_meV_per_dimer": "-0.5953552977",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": "2.465371326",
+            "two_dimer_cost_upper": "4.259176241"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "6",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "1.0756704234",
+            "test_margin_lower_meV_per_dimer": "-1.0735905191",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": "1.151698788",
+            "two_dimer_cost_upper": "1.060984462"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "7",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "separable between dimers",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "1.3222352845",
+            "test_margin_lower_meV_per_dimer": "-1.3201553802",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "separable",
+            "between_dimers": "separable",
+            "all_pairs": "separable",
+            "strong_cost_upper": "0.898723530",
+            "two_dimer_cost_upper": "0.674417830"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "dispersion",
+          "temperature_K": "10",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "separable between dimers",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0010399521",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "2.0752234575",
+            "test_margin_lower_meV_per_dimer": "-2.0731435532",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "separable",
+            "between_dimers": "separable",
+            "all_pairs": "separable",
+            "strong_cost_upper": "0.536145891",
+            "two_dimer_cost_upper": "0.259441017"
+          }
+        }
+      ],
+      "narrow": [
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "0",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0004227984",
+            "other_triplet_reserve_meV": "3/20",
+            "debit_upper_meV_per_dimer": "0.0004750000",
+            "test_margin_lower_meV_per_dimer": "0.0008455968",
+            "four_spin_weight_lower": "0.049413410",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.018686237",
+            "mean_strong_concurrence_lower": "0.962627527",
+            "opposite_role_singlet_upper": "0.378029355",
+            "same_role_singlet_upper": "0.396022016",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "28/125",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0004105835",
+            "other_triplet_reserve_meV": "3/20",
+            "debit_upper_meV_per_dimer": "0.0004994299",
+            "test_margin_lower_meV_per_dimer": "0.0008211670",
+            "four_spin_weight_lower": "0.047985826",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.037811973",
+            "mean_strong_concurrence_lower": "0.924376054",
+            "opposite_role_singlet_upper": "0.406717960",
+            "same_role_singlet_upper": "0.417538470",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "27/100",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0003674664",
+            "other_triplet_reserve_meV": "3/20",
+            "debit_upper_meV_per_dimer": "0.0005856640",
+            "test_margin_lower_meV_per_dimer": "0.0007349328",
+            "four_spin_weight_lower": "0.042946637",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.043967429",
+            "mean_strong_concurrence_lower": "0.912065143",
+            "opposite_role_singlet_upper": "0.415951143",
+            "same_role_singlet_upper": "0.424463357",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "3/10",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0003223666",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.0006758637",
+            "test_margin_lower_meV_per_dimer": "0.0006447332",
+            "four_spin_weight_lower": "0.037675716",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.048665931",
+            "mean_strong_concurrence_lower": "0.902668139",
+            "opposite_role_singlet_upper": "0.422998896",
+            "same_role_singlet_upper": "0.429749172",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "7/20",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0002641838",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.0007922292",
+            "test_margin_lower_meV_per_dimer": "0.0005283677",
+            "four_spin_weight_lower": "0.030875766",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.058078759",
+            "mean_strong_concurrence_lower": "0.883842483",
+            "opposite_role_singlet_upper": "0.437118138",
+            "same_role_singlet_upper": "0.440338603",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "2/5",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0001385364",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.0010435240",
+            "test_margin_lower_meV_per_dimer": "0.0002770728",
+            "four_spin_weight_lower": "0.016191068",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.070212065",
+            "mean_strong_concurrence_lower": "0.859575870",
+            "opposite_role_singlet_upper": "0.455318098",
+            "same_role_singlet_upper": "0.453988574",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "1/2",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.0021976891",
+            "test_margin_lower_meV_per_dimer": "-0.0008770923",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "0.109275457",
+            "mean_strong_concurrence_lower": "0.781449087",
+            "opposite_role_singlet_upper": "0.513913185",
+            "same_role_singlet_upper": "0.497934889",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "1",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.0291327081",
+            "test_margin_lower_meV_per_dimer": "-0.0278121112",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "4",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "0.5965212020",
+            "test_margin_lower_meV_per_dimer": "-0.5952006052",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": "2.099153996",
+            "two_dimer_cost_upper": "2.118441972"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "6",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "separable between dimers",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "1.0747564234",
+            "test_margin_lower_meV_per_dimer": "-1.0734358265",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "separable",
+            "all_pairs": "open",
+            "strong_cost_upper": "1.045463151",
+            "two_dimer_cost_upper": "0.578287687"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "7",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "separable between dimers",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "1.3213212845",
+            "test_margin_lower_meV_per_dimer": "-1.3200006877",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "separable",
+            "between_dimers": "separable",
+            "all_pairs": "separable",
+            "strong_cost_upper": "0.829425771",
+            "two_dimer_cost_upper": "0.375069707"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "narrow",
+          "temperature_K": "10",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "separable between dimers",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0006602984",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "19/100",
+            "debit_upper_meV_per_dimer": "2.0743094575",
+            "test_margin_lower_meV_per_dimer": "-2.0729888606",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "separable",
+            "between_dimers": "separable",
+            "all_pairs": "separable",
+            "strong_cost_upper": "0.508540780",
+            "two_dimer_cost_upper": "0.169346145"
+          }
+        }
+      ],
+      "aggregate": [
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "0",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0013948411",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.0000000000",
+            "test_margin_lower_meV_per_dimer": "0.0027896822",
+            "four_spin_weight_lower": "0.106588853",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.032530301",
+            "mean_strong_concurrence_lower": "0.934939398",
+            "opposite_role_singlet_upper": "0.398795452",
+            "same_role_singlet_upper": "0.411596589",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "28/125",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0013948337",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.0000000148",
+            "test_margin_lower_meV_per_dimer": "0.0027896675",
+            "four_spin_weight_lower": "0.106588290",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.057596798",
+            "mean_strong_concurrence_lower": "0.884806405",
+            "opposite_role_singlet_upper": "0.436395196",
+            "same_role_singlet_upper": "0.439796397",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "27/100",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0013947231",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.0000002361",
+            "test_margin_lower_meV_per_dimer": "0.0027894462",
+            "four_spin_weight_lower": "0.106579836",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.065664236",
+            "mean_strong_concurrence_lower": "0.868671528",
+            "opposite_role_singlet_upper": "0.448496354",
+            "same_role_singlet_upper": "0.448872266",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "3/10",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0013943790",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.0000009243",
+            "test_margin_lower_meV_per_dimer": "0.0027887580",
+            "four_spin_weight_lower": "0.106553539",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.071822168",
+            "mean_strong_concurrence_lower": "0.856355664",
+            "opposite_role_singlet_upper": "0.457733252",
+            "same_role_singlet_upper": "0.455799939",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "7/20",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0013921177",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.0000054469",
+            "test_margin_lower_meV_per_dimer": "0.0027842354",
+            "four_spin_weight_lower": "0.106380740",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.084158771",
+            "mean_strong_concurrence_lower": "0.831682458",
+            "opposite_role_singlet_upper": "0.476238157",
+            "same_role_singlet_upper": "0.469678618",
+            "cross_pairs_if_symmetric": "separable"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "2/5",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0013843539",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.0000209744",
+            "test_margin_lower_meV_per_dimer": "0.0027687079",
+            "four_spin_weight_lower": "0.105787460",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.100060877",
+            "mean_strong_concurrence_lower": "0.799878246",
+            "opposite_role_singlet_upper": "0.500091316",
+            "same_role_singlet_upper": "0.487568487",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "1/2",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "genuine four-spin entanglement",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0013230381",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.0001436060",
+            "test_margin_lower_meV_per_dimer": "0.0026460763",
+            "four_spin_weight_lower": "0.101101923",
+            "four_spin": "genuine",
+            "mean_triplet_upper": "0.151257984",
+            "mean_strong_concurrence_lower": "0.697484033",
+            "opposite_role_singlet_upper": "0.576886975",
+            "same_role_singlet_upper": "0.545165231",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "1",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.0086168784",
+            "test_margin_lower_meV_per_dimer": "-0.0058271961",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": null,
+            "two_dimer_cost_upper": null
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "4",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "open",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.4418456787",
+            "test_margin_lower_meV_per_dimer": "-0.4390559964",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "open",
+            "all_pairs": "open",
+            "strong_cost_upper": "2.230088626",
+            "two_dimer_cost_upper": "2.373312276"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "6",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "separable between dimers",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "0.8799489954",
+            "test_margin_lower_meV_per_dimer": "-0.8771593131",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "open",
+            "between_dimers": "separable",
+            "all_pairs": "open",
+            "strong_cost_upper": "1.097553165",
+            "two_dimer_cost_upper": "0.633332267"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "7",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "separable between dimers",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "1.1132032590",
+            "test_margin_lower_meV_per_dimer": "-1.1104135767",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "separable",
+            "between_dimers": "separable",
+            "all_pairs": "separable",
+            "strong_cost_upper": "0.868129281",
+            "two_dimer_cost_upper": "0.408650216"
+          }
+        },
+        {
+          "kind": "conditional thermal model",
+          "material": "Copper nitrate",
+          "profile": "aggregate",
+          "temperature_K": "10",
+          "additional_width_meV_per_spin": "0",
+          "assumptions": "Zero field. Strong dimers with signed weak links, budgets and geometry in docs/bridges.md.",
+          "scope": "aligned along-chain quartets weighted by exchange, each quartet only with equivalence",
+          "pair_scope": "cold cross pairs need spin rotation invariance and equivalent translated pairs",
+          "verdict": "separable between dimers",
+          "low_temperature": {
+            "trial_gain_meV_per_spin": "0.0013948411",
+            "allowed_extra_width_strictly_below_meV_per_spin": "0.0000000000",
+            "other_triplet_reserve_meV": "2931/10000",
+            "debit_upper_meV_per_dimer": "1.8398514207",
+            "test_margin_lower_meV_per_dimer": "-1.8370617384",
+            "four_spin_weight_lower": "0.000000000",
+            "four_spin": "open",
+            "mean_triplet_upper": "1.000000000",
+            "mean_strong_concurrence_lower": "0.000000000",
+            "opposite_role_singlet_upper": "1.000000000",
+            "same_role_singlet_upper": "1.000000000",
+            "cross_pairs_if_symmetric": "open"
+          },
+          "high_temperature": {
+            "strong_pair": "separable",
+            "between_dimers": "separable",
+            "all_pairs": "separable",
+            "strong_cost_upper": "0.529621101",
+            "two_dimer_cost_upper": "0.203519477"
+          }
+        }
+      ]
+    }
+  },
+  "magnetometry": {
+    "kind": "field sweep design",
+    "inputs": {
+      "material": "DIMPY",
+      "pulse_a": {
+        "source": "Jeong et al., arXiv:1604.05252 Fig. 1(a,b) and methods on p. 2",
+        "temperature_K": "1.5",
+        "end_T": "52",
+        "rise_ms": "30",
+        "fall_ms": "120",
+        "reported_upper_critical_field_T": "30",
+        "printed_error_T": "1"
+      },
+      "pulse_b": {
+        "source": "White et al., Phys. Rev. B 81, 052407 and comparison in Jeong et al., pp. 2-3",
+        "cold_temperature_K": "0.48",
+        "end_T": "40"
+      },
+      "a_axis": {
+        "source": "Glazkov et al., arXiv:1507.02503 pp. 5–6, Sec. V A",
+        "esr_g": [
+          "2.125",
+          "2.135"
+        ],
+        "alternate_magnetization_g": [
+          "2.17",
+          "2.17"
+        ],
+        "mu_B_meV_per_T": [
+          "0.057883",
+          "0.057884"
+        ]
+      },
+      "temperature_caps_K": [
+        "0",
+        "0.070",
+        "0.300",
+        "0.480",
+        "1.5"
+      ],
+      "scenarios": {
+        "ideal": [
+          "0",
+          "0"
+        ],
+        "width": [
+          "0.002",
+          "0"
+        ],
+        "anisotropy": [
+          "0.0045",
+          "0.026"
+        ]
+      },
+      "sources": [
+        "https://arxiv.org/pdf/1604.05252#page=2",
+        "https://doi.org/10.1103/PhysRevB.81.052407",
+        "https://arxiv.org/pdf/1507.02503#page=6",
+        "https://arxiv.org/pdf/1306.1671#page=2",
+        "https://physics.nist.gov/cgi-bin/cuu/Value?mubev%7Ccategory=elecmag_in"
+      ]
+    },
+    "exchange_field_T": {
+      "esr_g": [
+        "28.4830340",
+        "30.8939636"
+      ],
+      "alternate_magnetization_g": [
+        "28.0236302",
+        "30.2533054"
+      ]
+    },
+    "measured_work": "unavailable",
+    "decision": "unresolved",
+    "design": [
+      {
+        "scenario": "ideal",
+        "temperature_cap_K": "0",
+        "targets": {
+          "1": {
+            "must_exceed": "0.612481915",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "18.9219940",
+              "alternate_magnetization_g": "18.5296025"
+            }
+          },
+          "2": {
+            "must_exceed": "0.626905658",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.3676006",
+              "alternate_magnetization_g": "18.9659684"
+            }
+          },
+          "10": {
+            "must_exceed": "0.627577262",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.3883491",
+              "alternate_magnetization_g": "18.9862866"
+            }
+          },
+          "16": {
+            "must_exceed": "0.630220271",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4700022",
+              "alternate_magnetization_g": "19.0662464"
+            }
+          },
+          "32": {
+            "must_exceed": "0.633001774",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5559338",
+              "alternate_magnetization_g": "19.1503960"
+            }
+          },
+          "64": {
+            "must_exceed": "0.634657638",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6070900",
+              "alternate_magnetization_g": "19.2004914"
+            }
+          },
+          "128": {
+            "must_exceed": "0.635567072",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6351860",
+              "alternate_magnetization_g": "19.2280048"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.612481915"
+      },
+      {
+        "scenario": "ideal",
+        "temperature_cap_K": "0.070",
+        "targets": {
+          "1": {
+            "must_exceed": "0.613086297",
+            "pressure_beta": "3",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "18.9406658",
+              "alternate_magnetization_g": "18.5478870"
+            }
+          },
+          "2": {
+            "must_exceed": "0.627279697",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.3791562",
+              "alternate_magnetization_g": "18.9772843"
+            }
+          },
+          "10": {
+            "must_exceed": "0.627939386",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.3995366",
+              "alternate_magnetization_g": "18.9972420"
+            }
+          },
+          "16": {
+            "must_exceed": "0.630531134",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4796060",
+              "alternate_magnetization_g": "19.0756510"
+            }
+          },
+          "32": {
+            "must_exceed": "0.633253950",
+            "pressure_beta": "5",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5637245",
+              "alternate_magnetization_g": "19.1580252"
+            }
+          },
+          "64": {
+            "must_exceed": "0.634870998",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6136815",
+              "alternate_magnetization_g": "19.2069462"
+            }
+          },
+          "128": {
+            "must_exceed": "0.635757313",
+            "pressure_beta": "6",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6410633",
+              "alternate_magnetization_g": "19.2337602"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.613086297"
+      },
+      {
+        "scenario": "ideal",
+        "temperature_cap_K": "0.300",
+        "targets": {
+          "1": {
+            "must_exceed": "0.615072122",
+            "pressure_beta": "3",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.0020158",
+              "alternate_magnetization_g": "18.6079648"
+            }
+          },
+          "2": {
+            "must_exceed": "0.628508683",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4171244",
+              "alternate_magnetization_g": "19.0144652"
+            }
+          },
+          "10": {
+            "must_exceed": "0.629129221",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4362953",
+              "alternate_magnetization_g": "19.0332385"
+            }
+          },
+          "16": {
+            "must_exceed": "0.631552542",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5111613",
+              "alternate_magnetization_g": "19.1065520"
+            }
+          },
+          "32": {
+            "must_exceed": "0.634082528",
+            "pressure_beta": "5",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5893226",
+              "alternate_magnetization_g": "19.1830924"
+            }
+          },
+          "64": {
+            "must_exceed": "0.635572038",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6353395",
+              "alternate_magnetization_g": "19.2281550"
+            }
+          },
+          "128": {
+            "must_exceed": "0.636382393",
+            "pressure_beta": "6",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6603745",
+              "alternate_magnetization_g": "19.2526709"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.615072122"
+      },
+      {
+        "scenario": "ideal",
+        "temperature_cap_K": "0.480",
+        "targets": {
+          "1": {
+            "must_exceed": "0.616626246",
+            "pressure_beta": "3",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.0500288",
+              "alternate_magnetization_g": "18.6549822"
+            }
+          },
+          "2": {
+            "must_exceed": "0.629470498",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4468387",
+              "alternate_magnetization_g": "19.0435633"
+            }
+          },
+          "10": {
+            "must_exceed": "0.630060396",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4650630",
+              "alternate_magnetization_g": "19.0614096"
+            }
+          },
+          "16": {
+            "must_exceed": "0.632351905",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5358568",
+              "alternate_magnetization_g": "19.1307353"
+            }
+          },
+          "32": {
+            "must_exceed": "0.634730981",
+            "pressure_beta": "5",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6093559",
+              "alternate_magnetization_g": "19.2027102"
+            }
+          },
+          "64": {
+            "must_exceed": "0.636120679",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6522891",
+              "alternate_magnetization_g": "19.2447532"
+            }
+          },
+          "128": {
+            "must_exceed": "0.636871586",
+            "pressure_beta": "6",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6754876",
+              "alternate_magnetization_g": "19.2674706"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.616626246"
+      },
+      {
+        "scenario": "ideal",
+        "temperature_cap_K": "1.5",
+        "targets": {
+          "1": {
+            "must_exceed": "0.625432950",
+            "pressure_beta": "3",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.3221028",
+              "alternate_magnetization_g": "18.9214141"
+            }
+          },
+          "2": {
+            "must_exceed": "0.634920783",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6152196",
+              "alternate_magnetization_g": "19.2084524"
+            }
+          },
+          "10": {
+            "must_exceed": "0.635337057",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6280800",
+              "alternate_magnetization_g": "19.2210461"
+            }
+          },
+          "16": {
+            "must_exceed": "0.636881627",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6757978",
+              "alternate_magnetization_g": "19.2677744"
+            }
+          },
+          "32": {
+            "must_exceed": "0.638405546",
+            "pressure_beta": "5",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.7228777",
+              "alternate_magnetization_g": "19.3138780"
+            }
+          },
+          "64": {
+            "must_exceed": "0.639229641",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.7483373",
+              "alternate_magnetization_g": "19.3388096"
+            }
+          },
+          "128": {
+            "must_exceed": "0.639643679",
+            "pressure_beta": "6",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.7611286",
+              "alternate_magnetization_g": "19.3513356"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.625432950"
+      },
+      {
+        "scenario": "width",
+        "temperature_cap_K": "0",
+        "targets": {
+          "1": {
+            "must_exceed": "0.613639613",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "18.9577599",
+              "alternate_magnetization_g": "18.5646266"
+            }
+          },
+          "2": {
+            "must_exceed": "0.628063355",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4033665",
+              "alternate_magnetization_g": "19.0009925"
+            }
+          },
+          "10": {
+            "must_exceed": "0.628734959",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4241150",
+              "alternate_magnetization_g": "19.0213108"
+            }
+          },
+          "16": {
+            "must_exceed": "0.631377968",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5057680",
+              "alternate_magnetization_g": "19.1012705"
+            }
+          },
+          "32": {
+            "must_exceed": "0.634159471",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5916997",
+              "alternate_magnetization_g": "19.1854202"
+            }
+          },
+          "64": {
+            "must_exceed": "0.635815335",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6428558",
+              "alternate_magnetization_g": "19.2355155"
+            }
+          },
+          "128": {
+            "must_exceed": "0.636724769",
+            "pressure_beta": "0",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6709519",
+              "alternate_magnetization_g": "19.2630289"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.613639613"
+      },
+      {
+        "scenario": "width",
+        "temperature_cap_K": "0.070",
+        "targets": {
+          "1": {
+            "must_exceed": "0.614243994",
+            "pressure_beta": "3",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "18.9764316",
+              "alternate_magnetization_g": "18.5829112"
+            }
+          },
+          "2": {
+            "must_exceed": "0.628437394",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4149220",
+              "alternate_magnetization_g": "19.0123084"
+            }
+          },
+          "10": {
+            "must_exceed": "0.629097083",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4353024",
+              "alternate_magnetization_g": "19.0322662"
+            }
+          },
+          "16": {
+            "must_exceed": "0.631688832",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5153718",
+              "alternate_magnetization_g": "19.1106752"
+            }
+          },
+          "32": {
+            "must_exceed": "0.634411647",
+            "pressure_beta": "5",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5994904",
+              "alternate_magnetization_g": "19.1930493"
+            }
+          },
+          "64": {
+            "must_exceed": "0.636028695",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6494474",
+              "alternate_magnetization_g": "19.2419704"
+            }
+          },
+          "128": {
+            "must_exceed": "0.636915010",
+            "pressure_beta": "6",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6768292",
+              "alternate_magnetization_g": "19.2687844"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.614243994"
+      },
+      {
+        "scenario": "width",
+        "temperature_cap_K": "0.300",
+        "targets": {
+          "1": {
+            "must_exceed": "0.616229819",
+            "pressure_beta": "3",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.0377816",
+              "alternate_magnetization_g": "18.6429890"
+            }
+          },
+          "2": {
+            "must_exceed": "0.629666380",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4528903",
+              "alternate_magnetization_g": "19.0494893"
+            }
+          },
+          "10": {
+            "must_exceed": "0.630286918",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4720611",
+              "alternate_magnetization_g": "19.0682627"
+            }
+          },
+          "16": {
+            "must_exceed": "0.632710239",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5469271",
+              "alternate_magnetization_g": "19.1415761"
+            }
+          },
+          "32": {
+            "must_exceed": "0.635240225",
+            "pressure_beta": "5",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6250884",
+              "alternate_magnetization_g": "19.2181166"
+            }
+          },
+          "64": {
+            "must_exceed": "0.636729735",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6711053",
+              "alternate_magnetization_g": "19.2631792"
+            }
+          },
+          "128": {
+            "must_exceed": "0.637540090",
+            "pressure_beta": "6",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6961404",
+              "alternate_magnetization_g": "19.2876951"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.616229819"
+      },
+      {
+        "scenario": "width",
+        "temperature_cap_K": "0.480",
+        "targets": {
+          "1": {
+            "must_exceed": "0.617783943",
+            "pressure_beta": "3",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.0857947",
+              "alternate_magnetization_g": "18.6900063"
+            }
+          },
+          "2": {
+            "must_exceed": "0.630628195",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.4826045",
+              "alternate_magnetization_g": "19.0785874"
+            }
+          },
+          "10": {
+            "must_exceed": "0.631218094",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5008288",
+              "alternate_magnetization_g": "19.0964338"
+            }
+          },
+          "16": {
+            "must_exceed": "0.633509602",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.5716226",
+              "alternate_magnetization_g": "19.1657595"
+            }
+          },
+          "32": {
+            "must_exceed": "0.635888678",
+            "pressure_beta": "5",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6451217",
+              "alternate_magnetization_g": "19.2377344"
+            }
+          },
+          "64": {
+            "must_exceed": "0.637278376",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6880550",
+              "alternate_magnetization_g": "19.2797774"
+            }
+          },
+          "128": {
+            "must_exceed": "0.638029283",
+            "pressure_beta": "6",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.7112535",
+              "alternate_magnetization_g": "19.3024948"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.617783943"
+      },
+      {
+        "scenario": "width",
+        "temperature_cap_K": "1.5",
+        "targets": {
+          "1": {
+            "must_exceed": "0.626590647",
+            "pressure_beta": "3",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.3578687",
+              "alternate_magnetization_g": "18.9564382"
+            }
+          },
+          "2": {
+            "must_exceed": "0.636078480",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6509855",
+              "alternate_magnetization_g": "19.2434766"
+            }
+          },
+          "10": {
+            "must_exceed": "0.636494754",
+            "pressure_beta": "4",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.6638458",
+              "alternate_magnetization_g": "19.2560702"
+            }
+          },
+          "16": {
+            "must_exceed": "0.638039324",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.7115637",
+              "alternate_magnetization_g": "19.3027986"
+            }
+          },
+          "32": {
+            "must_exceed": "0.639563243",
+            "pressure_beta": "5",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.7586436",
+              "alternate_magnetization_g": "19.3489021"
+            }
+          },
+          "64": {
+            "must_exceed": "0.640387338",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.7841031",
+              "alternate_magnetization_g": "19.3738337"
+            }
+          },
+          "128": {
+            "must_exceed": "0.640801376",
+            "pressure_beta": "6",
+            "dm_multiplier": 0,
+            "centroid_T_above": {
+              "esr_g": "19.7968944",
+              "alternate_magnetization_g": "19.3863598"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.626590647"
+      },
+      {
+        "scenario": "anisotropy",
+        "temperature_cap_K": "0",
+        "targets": {
+          "1": {
+            "must_exceed": "0.617308084",
+            "pressure_beta": "0",
+            "dm_multiplier": 20,
+            "centroid_T_above": {
+              "esr_g": "19.0710935",
+              "alternate_magnetization_g": "18.6756100"
+            }
+          },
+          "2": {
+            "must_exceed": "0.630924310",
+            "pressure_beta": "0",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.4917527",
+              "alternate_magnetization_g": "19.0875459"
+            }
+          },
+          "10": {
+            "must_exceed": "0.631539948",
+            "pressure_beta": "0",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5107722",
+              "alternate_magnetization_g": "19.1061709"
+            }
+          },
+          "16": {
+            "must_exceed": "0.633962706",
+            "pressure_beta": "0",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5856208",
+              "alternate_magnetization_g": "19.1794674"
+            }
+          },
+          "32": {
+            "must_exceed": "0.636456061",
+            "pressure_beta": "0",
+            "dm_multiplier": 8,
+            "centroid_T_above": {
+              "esr_g": "19.6626504",
+              "alternate_magnetization_g": "19.2548996"
+            }
+          },
+          "64": {
+            "must_exceed": "0.637881446",
+            "pressure_beta": "0",
+            "dm_multiplier": 6,
+            "centroid_T_above": {
+              "esr_g": "19.7066862",
+              "alternate_magnetization_g": "19.2980222"
+            }
+          },
+          "128": {
+            "must_exceed": "0.638618382",
+            "pressure_beta": "0",
+            "dm_multiplier": 4,
+            "centroid_T_above": {
+              "esr_g": "19.7294531",
+              "alternate_magnetization_g": "19.3203170"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.617380014"
+      },
+      {
+        "scenario": "anisotropy",
+        "temperature_cap_K": "0.070",
+        "targets": {
+          "1": {
+            "must_exceed": "0.617912466",
+            "pressure_beta": "3",
+            "dm_multiplier": 20,
+            "centroid_T_above": {
+              "esr_g": "19.0897653",
+              "alternate_magnetization_g": "18.6938946"
+            }
+          },
+          "2": {
+            "must_exceed": "0.631298350",
+            "pressure_beta": "4",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5033083",
+              "alternate_magnetization_g": "19.0988618"
+            }
+          },
+          "10": {
+            "must_exceed": "0.631902071",
+            "pressure_beta": "4",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5219596",
+              "alternate_magnetization_g": "19.1171264"
+            }
+          },
+          "16": {
+            "must_exceed": "0.634273569",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5952246",
+              "alternate_magnetization_g": "19.1888720"
+            }
+          },
+          "32": {
+            "must_exceed": "0.636708237",
+            "pressure_beta": "5",
+            "dm_multiplier": 8,
+            "centroid_T_above": {
+              "esr_g": "19.6704411",
+              "alternate_magnetization_g": "19.2625288"
+            }
+          },
+          "64": {
+            "must_exceed": "0.638094806",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 6,
+            "centroid_T_above": {
+              "esr_g": "19.7132778",
+              "alternate_magnetization_g": "19.3044771"
+            }
+          },
+          "128": {
+            "must_exceed": "0.638808624",
+            "pressure_beta": "6",
+            "dm_multiplier": 4,
+            "centroid_T_above": {
+              "esr_g": "19.7353304",
+              "alternate_magnetization_g": "19.3260724"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.617984396"
+      },
+      {
+        "scenario": "anisotropy",
+        "temperature_cap_K": "0.300",
+        "targets": {
+          "1": {
+            "must_exceed": "0.619898291",
+            "pressure_beta": "3",
+            "dm_multiplier": 20,
+            "centroid_T_above": {
+              "esr_g": "19.1511153",
+              "alternate_magnetization_g": "18.7539723"
+            }
+          },
+          "2": {
+            "must_exceed": "0.632527336",
+            "pressure_beta": "4",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5412765",
+              "alternate_magnetization_g": "19.1360427"
+            }
+          },
+          "10": {
+            "must_exceed": "0.633091907",
+            "pressure_beta": "4",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5587184",
+              "alternate_magnetization_g": "19.1531228"
+            }
+          },
+          "16": {
+            "must_exceed": "0.635294977",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.6267799",
+              "alternate_magnetization_g": "19.2197730"
+            }
+          },
+          "32": {
+            "must_exceed": "0.637536816",
+            "pressure_beta": "5",
+            "dm_multiplier": 8,
+            "centroid_T_above": {
+              "esr_g": "19.6960392",
+              "alternate_magnetization_g": "19.2875960"
+            }
+          },
+          "64": {
+            "must_exceed": "0.638795847",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 6,
+            "centroid_T_above": {
+              "esr_g": "19.7349357",
+              "alternate_magnetization_g": "19.3256859"
+            }
+          },
+          "128": {
+            "must_exceed": "0.639433704",
+            "pressure_beta": "6",
+            "dm_multiplier": 4,
+            "centroid_T_above": {
+              "esr_g": "19.7546416",
+              "alternate_magnetization_g": "19.3449832"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.619970221"
+      },
+      {
+        "scenario": "anisotropy",
+        "temperature_cap_K": "0.480",
+        "targets": {
+          "1": {
+            "must_exceed": "0.621452415",
+            "pressure_beta": "3",
+            "dm_multiplier": 20,
+            "centroid_T_above": {
+              "esr_g": "19.1991283",
+              "alternate_magnetization_g": "18.8009897"
+            }
+          },
+          "2": {
+            "must_exceed": "0.633489151",
+            "pressure_beta": "4",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5709908",
+              "alternate_magnetization_g": "19.1651408"
+            }
+          },
+          "10": {
+            "must_exceed": "0.634023082",
+            "pressure_beta": "4",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.5874861",
+              "alternate_magnetization_g": "19.1812940"
+            }
+          },
+          "16": {
+            "must_exceed": "0.636094340",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.6514754",
+              "alternate_magnetization_g": "19.2439564"
+            }
+          },
+          "32": {
+            "must_exceed": "0.638185268",
+            "pressure_beta": "5",
+            "dm_multiplier": 8,
+            "centroid_T_above": {
+              "esr_g": "19.7160725",
+              "alternate_magnetization_g": "19.3072139"
+            }
+          },
+          "64": {
+            "must_exceed": "0.639344487",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 6,
+            "centroid_T_above": {
+              "esr_g": "19.7518853",
+              "alternate_magnetization_g": "19.3422841"
+            }
+          },
+          "128": {
+            "must_exceed": "0.639922897",
+            "pressure_beta": "6",
+            "dm_multiplier": 4,
+            "centroid_T_above": {
+              "esr_g": "19.7697547",
+              "alternate_magnetization_g": "19.3597829"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.621524345"
+      },
+      {
+        "scenario": "anisotropy",
+        "temperature_cap_K": "1.5",
+        "targets": {
+          "1": {
+            "must_exceed": "0.630259118",
+            "pressure_beta": "3",
+            "dm_multiplier": 20,
+            "centroid_T_above": {
+              "esr_g": "19.4712023",
+              "alternate_magnetization_g": "19.0674216"
+            }
+          },
+          "2": {
+            "must_exceed": "0.638939436",
+            "pressure_beta": "4",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.7393717",
+              "alternate_magnetization_g": "19.3300299"
+            }
+          },
+          "10": {
+            "must_exceed": "0.639299743",
+            "pressure_beta": "4",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.7505030",
+              "alternate_magnetization_g": "19.3409304"
+            }
+          },
+          "16": {
+            "must_exceed": "0.640624061",
+            "pressure_beta": "9/2",
+            "dm_multiplier": 12,
+            "centroid_T_above": {
+              "esr_g": "19.7914165",
+              "alternate_magnetization_g": "19.3809954"
+            }
+          },
+          "32": {
+            "must_exceed": "0.641859833",
+            "pressure_beta": "5",
+            "dm_multiplier": 8,
+            "centroid_T_above": {
+              "esr_g": "19.8295944",
+              "alternate_magnetization_g": "19.4183816"
+            }
+          },
+          "64": {
+            "must_exceed": "0.642453449",
+            "pressure_beta": "11/2",
+            "dm_multiplier": 6,
+            "centroid_T_above": {
+              "esr_g": "19.8479335",
+              "alternate_magnetization_g": "19.4363404"
+            }
+          },
+          "128": {
+            "must_exceed": "0.642694990",
+            "pressure_beta": "6",
+            "dm_multiplier": 4,
+            "centroid_T_above": {
+              "esr_g": "19.8553957",
+              "alternate_magnetization_g": "19.4436478"
+            }
+          }
+        },
+        "dynamic_work_must_exceed": "0.630331048"
+      }
+    ]
+  },
+  "echo": {
+    "kind": "archived photon scan",
+    "source": {
+      "system": "Room-temperature diamond NV electron and one addressed carbon nuclear spin",
+      "readout": "example_data_125iMQC_L1_C0_111824.mat",
+      "repository": "https://github.com/penn-qel/parallel_entanglement.git",
+      "revision": "baa90d18de014834154d0021616ca7e7560f5692",
+      "subdirectory": "data processing",
+      "sha256": "3f7bb58bd5fe2df565578fbaea9aa099f3bf1d7ff70f93ca33a7287f4813a4b2",
+      "basis": "The authors' example notebook labels this MQC example q1. It is not the cryogenic seven-qubit register or a four-qubit trace.",
+      "sources": [
+        "https://github.com/penn-qel/parallel_entanglement/tree/baa90d18de014834154d0021616ca7e7560f5692/data%20processing",
+        "https://arxiv.org/html/2508.08465v1#A8",
+        "https://doi.org/10.1038/s41565-026-02254-6",
+        "https://doi.org/10.5281/zenodo.20969058"
+      ],
+      "counter_lines": [
+        "ctr2",
+        "ctr3"
+      ],
+      "repetitions_by_sweep": [
+        38000,
+        39000,
+        23000
+      ],
+      "lines": [
+        "bright",
+        "dark",
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48
+      ],
+      "photons_by_sweep": [
+        [
+          2824,
+          2006,
+          2256,
+          2263,
+          2446,
+          2723,
+          2814,
+          2660,
+          2541,
+          2341,
+          2218,
+          2298,
+          2480,
+          2601,
+          2761,
+          2664,
+          2536,
+          2312,
+          2191,
+          2237,
+          2453,
+          2635,
+          2669,
+          2624,
+          2540,
+          2321,
+          2207
+        ],
+        [
+          2937,
+          2103,
+          2267,
+          2353,
+          2458,
+          2665,
+          2729,
+          2695,
+          2579,
+          2378,
+          2296,
+          2301,
+          2530,
+          2739,
+          2767,
+          2769,
+          2582,
+          2359,
+          2242,
+          2324,
+          2428,
+          2726,
+          2807,
+          2777,
+          2595,
+          2331,
+          2211
+        ],
+        [
+          1691,
+          1212,
+          1353,
+          1424,
+          1418,
+          1593,
+          1680,
+          1622,
+          1513,
+          1338,
+          1345,
+          1355,
+          1467,
+          1569,
+          1621,
+          1582,
+          1501,
+          1410,
+          1347,
+          1396,
+          1537,
+          1613,
+          1595,
+          1608,
+          1487,
+          1390,
+          1313
+        ]
+      ],
+      "example_means_per_100000": {
+        "bright": 7560,
+        "dark": 5436,
+        "cosine_loss": 673,
+        "sine_loss": 76
+      }
+    },
+    "photons": 174549,
+    "available_intervals": 2699997,
+    "missing_intervals": 3,
+    "lines": [
+      {
+        "line": "bright",
+        "exposures": 100000,
+        "photons": 7452,
+        "window": [
+          7122,
+          7789
+        ],
+        "candidate_mean": [
+          "7560.000000",
+          "7560.000000"
+        ],
+        "residual_upper": "1.242119",
+        "scaled_point": "1.000000"
+      },
+      {
+        "line": "dark",
+        "exposures": 100000,
+        "photons": 5321,
+        "window": [
+          5041,
+          5608
+        ],
+        "candidate_mean": [
+          "5436.000000",
+          "5436.000000"
+        ],
+        "residual_upper": "1.559762",
+        "scaled_point": "0.000000"
+      },
+      {
+        "line": 0,
+        "exposures": 100000,
+        "photons": 5876,
+        "window": [
+          5582,
+          6177
+        ],
+        "candidate_mean": [
+          "5825.000000",
+          "5825.000000"
+        ],
+        "residual_upper": "0.668225",
+        "scaled_point": "0.260441"
+      },
+      {
+        "line": 2,
+        "exposures": 100000,
+        "photons": 6040,
+        "window": [
+          5742,
+          6345
+        ],
+        "candidate_mean": [
+          "5968.377020",
+          "5968.377021"
+        ],
+        "residual_upper": "0.927096",
+        "scaled_point": "0.337400"
+      },
+      {
+        "line": 4,
+        "exposures": 100000,
+        "photons": 6322,
+        "window": [
+          6017,
+          6634
+        ],
+        "candidate_mean": [
+          "6422.000000",
+          "6422.000000"
+        ],
+        "residual_upper": "1.247858",
+        "scaled_point": "0.469732"
+      },
+      {
+        "line": 6,
+        "exposures": 100000,
+        "photons": 6981,
+        "window": [
+          6661,
+          7308
+        ],
+        "candidate_mean": [
+          "6920.142748",
+          "6920.142749"
+        ],
+        "residual_upper": "0.731569",
+        "scaled_point": "0.778977"
+      },
+      {
+        "line": 8,
+        "exposures": 100000,
+        "photons": 7223,
+        "window": [
+          6898,
+          7555
+        ],
+        "candidate_mean": [
+          "7171.000000",
+          "7171.000000"
+        ],
+        "residual_upper": "0.614064",
+        "scaled_point": "0.892538"
+      },
+      {
+        "line": 10,
+        "exposures": 100000,
+        "photons": 6977,
+        "window": [
+          6657,
+          7304
+        ],
+        "candidate_mean": [
+          "7027.622979",
+          "7027.622980"
+        ],
+        "residual_upper": "0.603871",
+        "scaled_point": "0.777099"
+      },
+      {
+        "line": 12,
+        "exposures": 100000,
+        "photons": 6633,
+        "window": [
+          6321,
+          6952
+        ],
+        "candidate_mean": [
+          "6574.000000",
+          "6574.000000"
+        ],
+        "residual_upper": "0.727675",
+        "scaled_point": "0.615673"
+      },
+      {
+        "line": 14,
+        "exposures": 100000,
+        "photons": 6057,
+        "window": [
+          5758,
+          6363
+        ],
+        "candidate_mean": [
+          "6075.857251",
+          "6075.857252"
+        ],
+        "residual_upper": "0.241922",
+        "scaled_point": "0.345377"
+      },
+      {
+        "line": 16,
+        "exposures": 100000,
+        "photons": 5859,
+        "window": [
+          5565,
+          6160
+        ],
+        "candidate_mean": [
+          "5825.000000",
+          "5825.000000"
+        ],
+        "residual_upper": "0.445483",
+        "scaled_point": "0.252463"
+      },
+      {
+        "line": 18,
+        "exposures": 100000,
+        "photons": 5954,
+        "window": [
+          5658,
+          6257
+        ],
+        "candidate_mean": [
+          "5968.377020",
+          "5968.377021"
+        ],
+        "residual_upper": "0.186098",
+        "scaled_point": "0.297043"
+      },
+      {
+        "line": 20,
+        "exposures": 100000,
+        "photons": 6477,
+        "window": [
+          6168,
+          6793
+        ],
+        "candidate_mean": [
+          "6422.000000",
+          "6422.000000"
+        ],
+        "residual_upper": "0.686322",
+        "scaled_point": "0.542468"
+      },
+      {
+        "line": 22,
+        "exposures": 100000,
+        "photons": 6909,
+        "window": [
+          6590,
+          7235
+        ],
+        "candidate_mean": [
+          "6920.142748",
+          "6920.142749"
+        ],
+        "residual_upper": "0.133948",
+        "scaled_point": "0.745190"
+      },
+      {
+        "line": 24,
+        "exposures": 100000,
+        "photons": 7149,
+        "window": [
+          6825,
+          7480
+        ],
+        "candidate_mean": [
+          "7171.000000",
+          "7171.000000"
+        ],
+        "residual_upper": "0.259797",
+        "scaled_point": "0.857813"
+      },
+      {
+        "line": 26,
+        "exposures": 100000,
+        "photons": 7015,
+        "window": [
+          6694,
+          7343
+        ],
+        "candidate_mean": [
+          "7027.622979",
+          "7027.622980"
+        ],
+        "residual_upper": "0.150577",
+        "scaled_point": "0.794931"
+      },
+      {
+        "line": 28,
+        "exposures": 100000,
+        "photons": 6619,
+        "window": [
+          6307,
+          6938
+        ],
+        "candidate_mean": [
+          "6574.000000",
+          "6574.000000"
+        ],
+        "residual_upper": "0.555006",
+        "scaled_point": "0.609103"
+      },
+      {
+        "line": 30,
+        "exposures": 100000,
+        "photons": 6081,
+        "window": [
+          5782,
+          6387
+        ],
+        "candidate_mean": [
+          "6075.857251",
+          "6075.857252"
+        ],
+        "residual_upper": "0.065977",
+        "scaled_point": "0.356640"
+      },
+      {
+        "line": 32,
+        "exposures": 100000,
+        "photons": 5780,
+        "window": [
+          5488,
+          6079
+        ],
+        "candidate_mean": [
+          "5825.000000",
+          "5825.000000"
+        ],
+        "residual_upper": "0.589610",
+        "scaled_point": "0.215391"
+      },
+      {
+        "line": 34,
+        "exposures": 100000,
+        "photons": 5957,
+        "window": [
+          5661,
+          6260
+        ],
+        "candidate_mean": [
+          "5968.377020",
+          "5968.377021"
+        ],
+        "residual_upper": "0.147266",
+        "scaled_point": "0.298451"
+      },
+      {
+        "line": 36,
+        "exposures": 100000,
+        "photons": 6418,
+        "window": [
+          6111,
+          6732
+        ],
+        "candidate_mean": [
+          "6422.000000",
+          "6422.000000"
+        ],
+        "residual_upper": "0.049915",
+        "scaled_point": "0.514781"
+      },
+      {
+        "line": 38,
+        "exposures": 100000,
+        "photons": 6974,
+        "window": [
+          6654,
+          7301
+        ],
+        "candidate_mean": [
+          "6920.142748",
+          "6920.142749"
+        ],
+        "residual_upper": "0.647421",
+        "scaled_point": "0.775692"
+      },
+      {
+        "line": 40,
+        "exposures": 100000,
+        "photons": 7071,
+        "window": [
+          6749,
+          7400
+        ],
+        "candidate_mean": [
+          "7171.000000",
+          "7171.000000"
+        ],
+        "residual_upper": "1.180892",
+        "scaled_point": "0.821210"
+      },
+      {
+        "line": 42,
+        "exposures": 100000,
+        "photons": 7009,
+        "window": [
+          6688,
+          7337
+        ],
+        "candidate_mean": [
+          "7027.622979",
+          "7027.622980"
+        ],
+        "residual_upper": "0.222150",
+        "scaled_point": "0.792116"
+      },
+      {
+        "line": 44,
+        "exposures": 100000,
+        "photons": 6622,
+        "window": [
+          6310,
+          6941
+        ],
+        "candidate_mean": [
+          "6574.000000",
+          "6574.000000"
+        ],
+        "residual_upper": "0.592007",
+        "scaled_point": "0.610511"
+      },
+      {
+        "line": 46,
+        "exposures": 100000,
+        "photons": 6042,
+        "window": [
+          5744,
+          6347
+        ],
+        "candidate_mean": [
+          "6075.857251",
+          "6075.857252"
+        ],
+        "residual_upper": "0.434359",
+        "scaled_point": "0.338338"
+      },
+      {
+        "line": 48,
+        "exposures": 99997,
+        "photons": 5731,
+        "window": [
+          5440,
+          6029
+        ],
+        "candidate_mean": [
+          "5824.825250",
+          "5824.825250"
+        ],
+        "residual_upper": "1.229358",
+        "scaled_point": "0.192478"
+      }
+    ],
+    "max_standardized_residual_upper": "1.559762",
+    "separate_segment_residual_upper": "1.820310",
+    "pooled_tail": 7,
+    "separate_tail": 9,
+    "risk_per_family": "1/20",
+    "candidate": {
+      "YX": "673/1062",
+      "YY": "-38/531",
+      "YZ_squared": "669139/1127844",
+      "matched_states": [
+        "separable mixture",
+        "maximally entangled pure state"
+      ]
+    },
+    "scope": "Ideal controlled decoder, nuclear phase encoding and one electron analysis axis. Scan alone.",
+    "status": "unresolved",
+    "contrast": {
+      "order": [
+        "bright",
+        "dark",
+        "nominal pi",
+        "first three nominal zeros",
+        "last nominal zero"
+      ],
+      "photons": [
+        7452,
+        5321,
+        21443,
+        17515,
+        5731
+      ],
+      "exposures": [
+        100000,
+        100000,
+        300000,
+        300000,
+        99997
+      ],
+      "raw_ratio": "1603300319/2557123284",
+      "point": "0.626993750",
+      "factors": [
+        "613/625",
+        "637/625",
+        "76/75",
+        "99/100",
+        "98997/99997"
+      ],
+      "log_e_lower": "7.11056184",
+      "checked_threshold": "12/25",
+      "fixed_test_tail_upper": "1/1024",
+      "qualification": "Retrospective. Requires independent Poisson sums and positive reference gap. No selection-adjusted claim."
+    }
+  },
   "diamond": {
     "join": {
       "C1": {
@@ -12090,6 +15475,28 @@
       "https://doi.org/10.1038/s41586-019-1834-7",
       "https://arxiv.org/pdf/2307.06939",
       "https://doi.org/10.4121/aba1cc84-0aea-4cdc-93ca-68b0db38bd81.v1"
+    ],
+    "bridges": [
+      "https://arxiv.org/pdf/cond-mat/0207678#page=4",
+      "https://doi.org/10.1103/PhysRevB.19.420",
+      "https://arxiv.org/pdf/cond-mat/9908201#page=5",
+      "https://arxiv.org/pdf/1406.7596#page=5",
+      "https://arxiv.org/pdf/1406.6149#page=2",
+      "https://doi.org/10.1103/PhysRevB.67.054414",
+      "https://arxiv.org/pdf/2409.15249"
+    ],
+    "magnetometry": [
+      "https://arxiv.org/pdf/1604.05252#page=2",
+      "https://doi.org/10.1103/PhysRevB.81.052407",
+      "https://arxiv.org/pdf/1507.02503#page=6",
+      "https://arxiv.org/pdf/1306.1671#page=2",
+      "https://physics.nist.gov/cgi-bin/cuu/Value?mubev%7Ccategory=elecmag_in"
+    ],
+    "echo": [
+      "https://github.com/penn-qel/parallel_entanglement/tree/baa90d18de014834154d0021616ca7e7560f5692/data%20processing",
+      "https://arxiv.org/html/2508.08465v1#A8",
+      "https://doi.org/10.1038/s41565-026-02254-6",
+      "https://doi.org/10.5281/zenodo.20969058"
     ]
   },
   "archive": {

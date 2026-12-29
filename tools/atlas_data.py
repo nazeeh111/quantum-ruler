@@ -4,7 +4,8 @@ from pathlib import Path
 import json
 import argparse
 from quantum_ruler.catalog import dimpy_row, copper_row, C, D
-from quantum_ruler.geometry import constants
+from quantum_ruler.geometry import constants, up
+from quantum_ruler.quartet import critical, _gain
 from quantum_ruler.plaquettes import direct as four_test
 from quantum_ruler.counts import count_report
 from quantum_ruler.moments import moment
@@ -42,7 +43,13 @@ def generate():
     # A rational monotone inverse-temperature grid. The two vertical
     # thresholds are labelled by exact formulas and never rounded to decide.
     sweep=[compare(4,Q(300+i,300)) for i in range(91)]
-    return dict(reference=ref,ladder=views,certificate=constants(),
+    lo,hi=critical()
+    powers=lambda x:up(x,18).replace("0.","")
+    root=dict(tUpper=powers(hi),gainUpper=powers(_gain(lo)[1]))
+    return dict(reference=ref,ladder=views,certificate=constants(),root=root,
+                tags=read_json(ROOT/"reports"/"tags.json"),
+                sweep=read_json(ROOT/"reports"/"sweep.json"),
+                pulse=read_json(ROOT/"reports"/"pulse.json"),
                 swaps=sweep,
                 orbital_inclusive=orbital_inclusive,
                 finite_probe=read_json(ROOT/"reports"/"window.json"),

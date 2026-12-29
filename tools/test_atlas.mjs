@@ -255,9 +255,84 @@ for (const width of [1440,768,390]){
   el('published').onclick();
   assert.equal(read().status,'excluded');
   assert.equal(read().witness,'network.all_readings.width');
+
+  go('sweep');
+  assert.equal(read().published_work,'unavailable');
+  assert.equal(read().thresholds.targets['1'].must_exceed,'0.616626246');
+  for(let i=0;i<5;i++){
+    select('sweepT',i);
+    for(let j=0;j<3;j++){
+      select('sweepModel',j);
+      for(let axis=0;axis<2;axis++){
+        select('sweepG',axis);
+        const r=read();
+        assert.equal(r.axis_calibration,['esr_g','alternate_magnetization_g'][axis]);
+        assert.equal(r.thresholds.targets['1'].must_exceed,run('ref.magnetometry.design['+(5*j+i)+'].targets["1"].must_exceed'));
+        assert.doesNotMatch(el('workTable').textContent,/undefined|NaN/);
+      }
+    }
+  }
+  for(let k=0;k<12;k++){
+    signal('sweepField','input',{value:''+k});
+    assert.equal(read().independent_example.results[0].rectangle_columns,[10,9,1][k]||0);
+  }
+  go('echo');
+  assert.equal(read().photons,174549);
+  assert.equal(read().available_intervals,2699997);
+  const curve=el('photons').querySelector('polyline').getAttribute('points');
+  signal('echoCases','click',{dataset:{echo:'1'}});
+  assert.match(read().selected_candidate,/maximally entangled/);
+  assert.equal(el('photons').querySelector('polyline').getAttribute('points'),curve);
+  assert.equal(read().status,'unresolved');
+  go('bridges');
+  assert.equal(read().model.low_temperature.four_spin_weight_lower,'0.036131616');
+  for(let j=0;j<3;j++){
+    select('bridgeFit',j);
+    for(let i=0;i<12;i++){
+      signal('bridgeT','input',{value:''+i});
+      assert.equal(read().model.temperature_K,run('ref.bridges.models[Object.keys(ref.bridges.models)['+j+']]['+i+'].temperature_K'));
+      if(i===3)assert.match(el('bridgeStatus').textContent,/Genuine/);
+      if(i>=10)assert.match(el('bridgeStatus').textContent,/Separable/);
+    }
+    for(let k=0;k<3;k++){
+      select('bridgeAllowance',k);
+      const closed=j===0?k===0:j===1?k<2:false;
+      assert.equal(read().audit.isothermal_interpretation.status,closed?'incompatible':'open');
+    }
+  }
+  go('quartet');
+  assert.equal(read().weight,'0.1650256410');
+  edit('weakMin','0.017');
+  assert.equal(read().branch,'Critical cut');
+  edit('weakMin','0.015');
+  assert.equal(read().test,'unresolved');
+  edit('weakMin','0.1');
+  assert.equal(read().weight,'0.9096410256');
+  edit('weakMin','0.11');
+  assert.equal(read(),null);
+  el('quartetZero').onclick();
+  assert.equal(read().test,'unresolved');
+  edit('tripMax','0.100');edit('weakMin','0.122909539');
+  assert.equal(read().test,'excluded');
+  edit('weakMin','0.122909538');
+  assert.equal(read().test,'unresolved');
+  edit('weakMin','0.3');
+  assert.equal(read().weight,'0.9333333333');
+  el('clear').onclick();assert.equal(read(),null);
+  go('tags');
+  assert.equal(read().weight_lower,'0.0700000000');
+  assert.equal(read().independent_design.repeats.join(), '1,3,4');
+  assert.equal(read().independent_design.axis,'-X');
+  edit('tagDraw','008');assert.equal(read().independent_design,null);
+  edit('tagDraw','345');assert.equal(read().independent_design.axis,'Y');
+  el('tagOne').onclick();assert.equal(read().shared_factor_required,false);
+  edit('tagS','.000000001');assert.equal(read().shared_factor_required,true);
+  edit('tagLoss','1.1');assert.equal(read(),null);
+  el('tagDemo').onclick();assert.equal(read().weight_lower,'0.0700000000');
+  el('clear').onclick();assert.equal(read(),null);
   go('guide');
   go('bad-route');
   assert.equal(run('route'),'dimpy');
 }
 assert.deepEqual(failures,[]);
-console.log('PASS 17 views, 55 diamond placements and angles, 91 inverse temperatures, 84 occupancy cases, 17 matching poles, both probe strategies, 126 peak sensitivities, 77 dimer cuts, five measurement tools, export data and fallback route at three figure widths');
+console.log('PASS 22 views, both photon explanations, 36 thermal dimer settings, 30 sweep calibrations, 12 fields, quartet and phase-tag tools, 55 diamond placements and angles, 91 inverse temperatures, 84 occupancy cases, 17 matching poles, both probe strategies, 126 peak sensitivities, 77 dimer cuts, seven measurement tools, export data and fallback route at three figure widths');

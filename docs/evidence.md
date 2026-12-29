@@ -1,17 +1,18 @@
 # Evidence ledger
 
-This release has a replay of two processed tables, a reconstruction from measured nuclear frequencies, several reanalyses of reported scalars, conditional calculations for fitted spin models and proposed experiments. These are separate kinds of evidence. No facility event file has been reduced in this release. Statistical errors on a fit do not automatically cover model bias or missing intensity.
+This release has a replay of a raw diamond photon scan and two processed copper nitrate tables, a reconstruction from measured nuclear frequencies, several reanalyses of reported scalars, conditional calculations for fitted spin models and proposed experiments. These are separate kinds of evidence. No neutron facility event file has been reduced in this release. Statistical errors on a fit do not automatically cover model bias or missing intensity.
 
 The numbers below can be traced through [the material inputs](../quantum_ruler/data/inputs.json) and the [register](../quantum_ruler/data/diamond.json) and [frequency](../quantum_ruler/data/frequencies.json) records to [the results](../reports/atlas.json). Experimental temperatures mark the settings that motivated each calculation. A conditional result at a stated temperature requires the actual spin temperature to satisfy its hypothesis. The last source check was 29 December 2026 UTC.
 
 | Material | Strongest input used | What still needs to be established for a specimen |
 |---|---|---|
 | DIMPY | Published fits, odd-channel peak coefficients and scan settings | Common response, even tail and elastic bound for a direct exclusion. Interaction and temperature budgets for the long block |
-| Diamond | Prepared-state fidelities and two-projection dipolar frequencies | Same prepared state across bases, calibrated losses, assignment of labels and simultaneous dipolar errors |
+| Diamond at room temperature | Original photon counters and line identifiers | Interleaved second axis, pulse localization and decoder model |
+| Diamond, cryogenic | Prepared-state fidelities and two-projection dipolar frequencies | Same prepared state across bases, calibrated losses, assignment of labels and simultaneous dipolar errors |
 | Sr₂CuO₃ | Reported X-ray Fisher thresholds at two temperatures | Transfer to spin operators, directional identification and complete magnetic total |
 | KCuF₃ | Corrected reported Fisher density | Absolute scale including lost and elastic signal, directions, transverse coverage |
 | KYbSe₂ | Reported Fisher densities at three temperatures | True momentum, calibration and directional response, especially how symmetry copies were combined |
-| Copper nitrate | Two downloadable tables plus a separate fitted scalar | Total error on that scalar and scale linkage across temperatures |
+| Copper nitrate | Two tables, bond and exchange fits, a reduced work estimate | Absolute calibration, sample and isotope transfer, signed link budgets |
 | BPCB | Measured field settings, critical field and fitted exchanges | Accuracy of the spin-only model in field or new direct moment measurements |
 | CFTD | Spin-wave exchange fits and measurement settings | Effects of additional interactions, or an absolute static bond average |
 
@@ -24,6 +25,18 @@ The numbers below can be traced through [the material inputs](../quantum_ruler/d
 - [ISIS experiment 24088551](https://doi.org/10.5286/ISIS.E.24088551) is a [catalogue lead](https://b2find.eudat.eu/dataset/1899be2a-725a-53f4-b333-03a626f16ca3) for measurements targeting one- and multi-magnon signals in DIMPY. The catalogue description does not establish the runs, their calibration, or their correspondence to any figure. The [proposed reduction](experiments.md) specifies what is needed from a facility archive.
 
 **Decision.** The [thermal counterexample](limits.md) is separable across legs and satisfies the two endpoint constraints exactly within their interval interpretation. This supplies a physical alternative for that limited input, including the leftover spectral weight in the two parity channels. It predicts additional signal. Whether the full material data exclude independent legs remains open. Under the equilibrium ladder assumptions the [shape bound](geometry.md) rules out that entire class. The [peak test](pole.md) combines the equilibrium calculation and the peak fit, so it has a different status from either one on its own.
+
+### Magnetic work and additional neutron leads
+
+[Jeong et al., pp. 2–3](https://arxiv.org/pdf/1604.05252#page=2) report an a-axis pulsed-field magnetization trace to 52 T at 1.5 K. Their Fig. 1 includes the derivative. [Glazkov et al., pp. 5–6](https://arxiv.org/pdf/1507.02503#page=6) distinguish their resonance value 2.130(5) from a quoted 2.17 magnetization calibration for the same direction. The [inputs](../quantum_ruler/data/sweep.json) use the printed values in alternative design boxes. The [test](sweep.md) needs an integrated magnetic signal and a thermal account. A plotted critical field or agreement with a numerical curve does not supply either. The synthetic and pulse controls do not digitize any measurement.
+
+The [2012 ISIS catalogue entry](https://b2find.eudat.eu/dataset/6f42041e-3918-5fc7-941d-16d92b5d3ae6) and a [second entry](https://b2find.eudat.eu/dataset/d7f02fd2-894d-5ec8-83d4-e8697cee2342) list field-induced ladder investigations, with identifiers [24088619](https://doi.org/10.5286/ISIS.E.24088619) and [24089648](https://doi.org/10.5286/ISIS.E.24089648). Treat these as leads. An [impurity study](https://doi.org/10.5286/ISIS.E.60996011) concerns zinc substitution. It cannot be silently merged into the pristine material.
+
+## Diamond · room-temperature photon counters
+
+[Minnella et al.](https://arxiv.org/html/2508.08465v1) describe a phase scan and single-electron readout. We decoded [their public example](https://github.com/penn-qel/parallel_entanglement/tree/baa90d18de014834154d0021616ca7e7560f5692/data%20processing) without executing the notebook. The [ledger](../quantum_ruler/data/echo.json) names the pinned file and records every aggregate. The reader checks the raw order, including missing ends, against [the acquisition report](../reports/acquisition.json). The two candidate states in [the identifiability proof](echo.md) share an entire curve. Their compatibility concerns one detector record, with explicit assumptions on the readout and count model. No location, gate performance or entanglement of the actual preparation is assigned from this trace alone.
+
+The [phase protocol](tags.md) is a proposed measurement. The second electron quadrature is absent from this file. The examples contain hypothetical data or control states. In particular, the binary trial example is independent of the photon record.
 
 ## Diamond · a prepared spin register
 
@@ -79,6 +92,12 @@ The publicly accessible [tutorial repository at the pinned revision](https://git
 Write $l_i,h_i$ for the bounds before applying the common gain $s$. The cold anchor and the physical cap require $0.50/h_0\le s\le0.75/\max_i l_i$. At each temperature cut the resulting magnitude interval by the physical cap, and impose the cold anchor at the first point. This still forces positive entangled dimer fractions through the entry around 3 K. The lower-bound test is silent at 4 and 7 K.
 
 A separate **upper** test at the last point needs no cold anchor. Its magnitude is at most $0.75 h_{\rm warm}/\max_i l_i<0.247014$. If all strong bonds are equivalent and their two-spin state is invariant under common rotations, they are separable there. The singlet probability then determines the state and is below one half. An upward change of only about 1.21% in the warm-to-peak ratio, or an additional ±0.00219 in every tabulated magnitude, removes this inference. These are conditional endpoint statements. They neither locate a phase transition nor establish a physical absence of entanglement outside those bonds.
+
+### The second bond, work integral and four-spin predictions
+
+[Xu et al., p. 5](https://arxiv.org/pdf/cond-mat/9908201#page=5) report an additional bridge correlation of −0.04(8) when extending their fit. Two constructed chain states both match the rectangular sensitivity bands, with different four-spin answers. [The exact local theory](quartet.md) explains which improvement would resolve the choice.
+
+[Tennant et al., p. 4](https://arxiv.org/pdf/cond-mat/0207678#page=4) give the polarized reference, their 270 mK magnetic integral estimate and an effective chain reduction. [Stone et al., p. 5](https://arxiv.org/pdf/1406.7596#page=5) give a narrower dispersion fit. We compare three [parameter hypotheses](../quantum_ruler/data/bridges.json) in [the consistency and temperature analysis](bridges.md). The dispersion-to-bare-exchange interpretation, network topology, incident exchange budgets, isotope transfer, temperature and reference errors are independent assumptions. A lower free-energy floor above the work ceiling is a warning about those assumptions. None of the work numbers enter the separate entanglement theorem.
 
 ## BPCB · a field sweep
 

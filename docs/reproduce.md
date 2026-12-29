@@ -1,6 +1,6 @@
-# Reproduce Quantum Ruler 0.2.0
+# Reproduce Quantum Ruler 0.3.0
 
-For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.2.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
+For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.3.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
 
 ## Check one claim without installing anything
 
@@ -27,6 +27,13 @@ A verified report can say **unresolved**. Verification checks the arithmetic for
 | [comb](../examples/comb.json) | Alternating grid control | Some factor must span at least six steps |
 | [orbital](../examples/orbital.json) | Sr₂CuO₃ at 220 K, assumed transfer | Ratio above 36/11 forces at least six orbital sites |
 | [window](../examples/window.json) | Constructed diluted singlets | Score above 2.02140912 requires three sites and span at least four |
+| [bridge](../examples/bridge.json) | Dimer channels with a common gain | At least 16.50% genuine four-spin weight, with attaining local states |
+| [sweep](../examples/sweep.json) | Synthetic isotherm | 10, 9 and 1 consecutive rungs at 0, 3 and 6 T |
+| [pulse](../examples/pulse.json) | Aligned product control | All three visits to 20 T remain unresolved |
+| [echo](../examples/echo.json) | Two calibrated Pauli products, design | At least 6.19% entangled weight on the reduced pair |
+| [five](../examples/five.json) | Five-setting design | At least 7% weight on a factor joining the two named spins |
+| [tags](../examples/tags.json) | Randomized design with signed binary outcomes | At least 38.96% joined weight at the stated risk and bias |
+| [long echo](../examples/long-echo.json) | Coherent pulse error on a product | The appropriate error budget prevents an exclusion |
 | [ring](../examples/ring.json) | Partial thermal spectrum of an eight-spin control | Above 46.99% of adjacent positions share a factor on average |
 
 ```sh
@@ -58,25 +65,55 @@ python3 -S -m quantum_ruler moment --lower 6 --response trace
 
 ## Repeat the measured-data reduction
 
-Use a clean virtual environment. Running from source with just NumPy installed also works. The reference environment used Python 3.12, NumPy 2.3.5 and Apple Clang. Git is needed to fetch the two processed tables. A C++17 compiler with 128-bit integers is needed for the full tests and the two spin comparison kernels.
+Use a clean virtual environment. Running from source with just NumPy installed also works. The reference environment used Python 3.12, NumPy 2.3.5 and Apple Clang. Git is needed to fetch the two processed tables and the detector example. A C++17 compiler with 128-bit integers is needed for the full tests and the two spin comparison kernels.
 
 ```sh
-git clone --branch v0.2.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
+git clone --branch v0.3.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
 cd quantum-ruler
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 python -m tools.fetch_archive
 quantum-ruler archive .cache/copper
+quantum-ruler echo-archive .cache/penn
 python -m tools.replay
 python -m unittest discover -v
 ```
 
-The [fetcher](../tools/fetch_archive.py) reads two files from a pinned Git revision. It never runs the upstream notebook. It checks both SHA-256 values against [the source ledger](../quantum_ruler/data/inputs.json), reuses matching files and preserves a mismatching local file. Offline users with the same bytes can run `python -m tools.replay --archive /path/to/tables`.
+The [fetcher](../tools/fetch_archive.py) reads three files from two pinned Git revisions. It never runs the upstream notebooks or acquisition software. It checks the SHA-256 values against [the copper ledger](../quantum_ruler/data/inputs.json) and [the photon ledger](../quantum_ruler/data/echo.json), reuses matching files and preserves a mismatching local file. Offline users with the same bytes can run `python -m tools.replay --archive /path/to/tables --penn /path/to/detector`.
 
 The energy scan has 68 bins with 24 negative central intensities. Using the upstream integration convention gives 2.3445047, with 0.0190081 from independent statistical errors and 0.469286 with an illustrative additional 20% scale error in quadrature. Negative bins stay in this floating-point replay. The seven-temperature table uses rational arithmetic for the common-scale sensitivity analysis. See [the evidence ledger](evidence.md) before interpreting either output.
 
 `tools.replay` reconstructs the static control, optimizes and verifies every example, recomputes the experiment design and regenerates [the material table](../reports/atlas.json) **in memory**. It exits with an error if the saved text differs. `--write` replaces those files and is for deliberate updates. `quantum-ruler atlas --archive .cache/copper` prints the material table alone. Without an archive directory it omits the two-table reduction.
+
+### Check the detector reconstruction
+
+The [independent reader](../quantum_ruler/echo_archive.py) expects the [pinned MATLAB file](../quantum_ruler/data/echo.json). The first two lines give the bright and dark calibrations on the photon channel. A second hardware channel supplies acquisition indices. The [reconstruction](../reports/acquisition.json) must have 2,699,997 intervals and 174,549 photons. The final phase line has three fewer exposures than the other lines. The paper's overall preparation claim is outside this single-scan comparison.
+
+```sh
+python3 -m tools.fetch_archive --only echo
+python3 -m quantum_ruler echo-archive .cache/penn
+python3 -m unittest tests.test_echo -v
+python3 -S -m quantum_ruler tag-setting 257 --signs=++- --phase 0
+```
+
+The setting compiler should return repeats 1, 3, 4 and the negative X analyzer. The actual randomized protocol requires independent uniform symbols for each shot. [The measurement contract](tags.md) gives the unknown-angle proof and distinguishes the longer schedule's larger error budget. The CLI atlas uses the small verified photon ledger. `tools.replay` additionally requires the pinned counters, even for an otherwise offline run.
+
+### Recheck the four spins and the field trajectory
+
+```sh
+python3 -S -m quantum_ruler bridges --temperature .30
+python3 -S -m quantum_ruler bridges --temperature 7
+python3 -S -m quantum_ruler work-audit --profile narrow
+python3 -S -m quantum_ruler sweep-target --temperature 1.5
+python3 -S -m quantum_ruler sweep-target --temperature .48 --rungs 10
+python3 -S -m quantum_ruler analyze examples/pulse.json
+python3 -m tools.verify bridges
+```
+
+* The dispersion model gives at least 0.036131616 genuine four-spin weight in the exchange-weighted quartet at 0.30 K. At 7 K the proof gives separability between dimers. See [the model and magnetic work comparison](bridges.md). The narrow-model magnetic work floor clears the proposed upper endpoint by 0.0023777519 meV per spin when the printed reference is subtracted.
+* The sweep targets require more than 0.625432950 and 0.63006040 in the two ideal isothermal examples. The [chronological pulse test](sweep.md) gives three open answers at 20 T. None of these numbers is a direct DIMPY work measurement.
+* The [quartet contract](quartet.md) accepts simultaneous intervals on corrected full spin traces sharing a common gain. A chain translation hypothesis triggers a separate necessary compatibility test. Chain extendibility is unverified even if this test passes.
 
 ## Interrogate the assumptions
 
@@ -122,6 +159,7 @@ This is the expensive independent reconstruction. Use a 64-bit machine with seve
 | `triangle` | Six caps over triangular patches, including all 329 translated representatives of size at least four below diameter three |
 | `twists` | The rotated plaquette bound, 4,096 field and direction vertices, 192 pressure comparisons |
 | `periodic` | Four couplings on 16 periodic rungs. Each uses 4,714,154 representatives covering 601,080,390 central-sector configurations |
+| `bridges` | All 172 signed stars, local cuts and both translated pair tests, with exact integer or rational acceptance |
 | `lattice` | Every stage of the 27-carbon geometry, the uncertainty stress tests and 216 one-reading deletions |
 | `thermal` | All sectors of the finite reference partition functions, including the square-net comparison |
 

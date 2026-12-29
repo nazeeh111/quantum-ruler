@@ -40,7 +40,7 @@ LIGHT='#EAF3F9'
 TINT='#E2F2EF'
 PAPER='#FAFBFB'
 SNOW='#FFFFFF'
-TOTAL=20
+TOTAL=27
 
 for name,file in [(REG,'Regular'),(BOLD,'SemiBold')]:
     fm.registerFont(TTFont(name,str(ROOT/'atlas/fonts'/f'PublicSans-{file}.ttf')))
@@ -221,13 +221,15 @@ def cover(p):
     p.para(473,'The blue segment illustrates a minimum shared block in the fitted equilibrium ladder. Its position can vary. The calculation requires a particular spin model. It does not locate 334 individually identified spins in a real crystal.',bottom=523)
     p.h(548,'What the neutron summaries establish')
     p.para(573,'A physical state with separable legs fits both selected DIMPY peak constraints. The published maps leave the question open. A matched experiment could rule out all such states. In a diamond register, two published data sets already give a conditional test of three-dimensional extent.',bottom=621)
-    p.ln(L,638,RX,638)
-    p.tx(L,658,'IN THIS BRIEF',8.9,BOLD,SEA)
-    for x,y,label,page in [(L,677,'02   Meaning and proof',2),(L,694,'04   Measurements and controls',4),
-                           (L,711,'06   Distance, temperature and field',6),
-                           (319,677,'12   One register in three dimensions',12),
-                           (319,694,'16   Fluctuating sites and new probes',16),
-                           (319,711,'18   Spectral ambiguity and tests',18)]:
+    p.ln(L,633,RX,633)
+    p.tx(L,650,'IN THIS BRIEF',8.9,BOLD,SEA)
+    for x,y,label,page in [(L,667,'02   Meaning and proof',2),(L,682,'04   Measurements and controls',4),
+                           (L,697,'06   Distance, temperature and field',6),
+                           (L,712,'12   One register in three dimensions',12),
+                           (319,667,'16   Site occupancy and hidden states',16),
+                           (319,682,'20   Four spins in copper nitrate',20),
+                           (319,697,'23   Magnetic work and field sweeps',23),
+                           (319,712,'25   A diamond phase scan and its test',25)]:
         span=p.tx(x,y,label,10.1,BOLD,INK)
         p.c.linkRect('',f'p{page}',(x,H-y-2,x+span,H-y+12),relative=0,thickness=0)
     p.sources(('Instrument and code',GH),('Evidence ledger',doc('evidence')),('Shape proof',doc('geometry')),
@@ -754,12 +756,227 @@ def hidden(p):
               ('Matrix tests',BASE+'tests/test_rungs.py'),('Interactive view','https://nazeeh111.github.io/quantum-ruler/#swaps'))
 
 
+
+def dimer_weight(p):
+    from quantum_ruler.quartet import critical
+    t=float(critical()[1])
+    p.start('Two dimers   /   Exact local test','New analysis   /   Two measured correlations',
+            'What two correlations can force')
+    p.para(150,'Trace out the rest of a material and keep four spins in order A, B, C, D. A biseparable state mixes products across any of seven cuts. Can two numbers rule out all those mixtures and tell us the minimum weight that must remain genuinely four-partite?',bottom=193)
+    p.rect(L,211,FULL,219,SNOW)
+    x=lambda q:89+243*q*6
+    y=lambda a:392-364*a
+    p.tx(63,231,'BRIDGE ALIGNMENT    a',8.4,BOLD,GRAY)
+    for v in (0,.1,.2,.3,.4):
+        p.ln(x(0),y(v),x(1/6),y(v))
+        p.tx(78,y(v)+3,f"{v:.1f}",8.5,REG,GRAY,'right')
+    for v in (0,.05,.1,.15):
+        p.tx(x(v),406,f"{v:.2f}",8.4,REG,GRAY,'center')
+    p.tx(207,422,'Mean triplet probability q',8.5,BOLD,GRAY,'center')
+    for i in range(241):
+        q=i/1440
+        a=q/2+sqrt(.75*q*(1-q))
+        p.ln(x(q),y(2*t*q),x(q),y(a),'#D3E7F5',1.7)
+        if i:
+            p.ln(px,py,x(q),y(a),BLUE,1.15)
+        px,py=x(q),y(a)
+    p.ln(x(0),y(0),x(1/6),y(t/3),COPPER,1.6)
+    p.dot(x(.013),y(.045),4,SEA)
+    p.tx(355,256,'Physically allowed',10.8,BOLD,BLUE)
+    p.para(273,'The upper curve is attainable in the spin-zero sector. Points above it are impossible.',x=355,w=193,size=9.8,lead=13.1,bottom=315)
+    p.tx(355,333,'Genuine weight required',10.8,BOLD,COPPER)
+    p.para(350,'The blue region excludes all biseparable mixtures. On the brown boundary, mixtures of products still suffice.',x=355,w=193,size=9.8,lead=13.1,bottom=410)
+    p.h(462,'Two strong bonds and one weak bridge')
+    p.para(486,'The number q is 0.75 plus the mean spin dot product inside AB and CD. The number a is minus the spin dot product across BC. For q up to 1/6 and nonnegative a, genuine weight is necessary exactly when a exceeds 2t q. Here t is the positive root of 32t³ − 4t² − 8t − 1 = 0.',bottom=542)
+    p.eq(559,'Design point     q at most 0.013     |     a at least 0.045     |     16.50% required',
+         'The green point is the least favorable allowed pair of values. The exact minimum is 1609 / 9750.')
+    p.para(645,'The proof constructs states that attain the minimum over these local data. A longer chain with overlapping quartets imposes further compatibility conditions. Three complete spin channels with common gain can supply the two numbers.',bottom=705)
+    p.sources(('Weight proof',doc('quartet')),('Test input',BASE+'examples/bridge.json'),('Prior energy tests','https://arxiv.org/abs/1206.4928'),('Interactive test','https://nazeeh111.github.io/quantum-ruler/#quartet'))
+
+
+def dimer_change(p):
+    p.start('Copper nitrate   /   Conditional prediction','Temperature   /   Zero field','A four-spin state changes on warming')
+    p.para(150,'Choose two consecutive dimers and ask about their reduced state. Three exchange hypotheses give a positive four-spin lower bound at 0.30 K. A separate proof establishes separability across the cut between dimers at 7 K.',bottom=193)
+    p.rect(L,211,FULL,131,INK)
+    for j,(temp,caption,col) in enumerate([('0.30 K','Genuine four-spin state','#8ECCF5'),('7 K','Separable across the cut','#89D4B5')]):
+        u=64+j*261
+        p.tx(u,234,temp,11.6,BOLD,col)
+        if j:
+            p.ln(u+106,243,u+106,302,col,1)
+        else:
+            p.ln(u+11,251,u+201,251,col,1.7)
+            for a in (11,201):p.ln(u+a,251,u+a,259,col,1.7)
+        for a in (11,145):
+            p.ln(u+a,276,u+a+56,276,'#879EA9',2)
+        for k,off in enumerate((11,67,145,201)):
+            p.dot(u+off,276,7,col)
+            p.tx(u+off,300,'ABCD'[k],8.9,BOLD,SNOW,'center')
+        p.tx(u,324,caption,10.3,BOLD,SNOW)
+    rows=[]
+    for k,profile in enumerate(R['bridges']['models'].values()):
+        cold=profile[3]['low_temperature']
+        hot=profile[10]['high_temperature']
+        rows.append([('Dispersion','Narrow bandwidth','Effective chain')[k],pct(cold['four_spin_weight_lower'],2),
+                     cold['mean_triplet_upper'],hot['two_dimer_cost_upper']])
+    p.table(367,['Model','Cold weight floor','Triplet ceiling','Separation cost, hot'],rows,
+            [136,139,109,136],ht=24,emphasis=0,fs=9.7)
+    p.h(494,'The cold state can hide from every cross pair')
+    p.para(518,'With equivalent dimers and spin rotation symmetry, each of the four pairs across the cut is separable at 0.30 K. The joint four-spin state still needs genuine entanglement. Without equivalence, the four-spin prediction concerns the exchange-weighted mean.',bottom=578)
+    p.h(604,'A direct proof of separability at 7 K')
+    p.para(628,'After a local filter, a convergent expansion charges the nonidentity terms against an identity contribution. A total cost at most one gives a separable decomposition between dimers. This brackets a change in the model, without locating a critical temperature or proving a bulk phase transition.',bottom=695)
+    p.sources(('Expansion and cold bounds',doc('bridges')),('Exchange boxes',BASE+'quantum_ruler/data/bridges.json'),('Local checks',BASE+'tools/bridge_bounds.py'),('Atlas','https://nazeeh111.github.io/quantum-ruler/#bridges'))
+
+
+def energy_audit(p):
+    p.start('Copper nitrate   /   Consistency','Published estimate   /   Conditional transfer','When an energy estimate conflicts')
+    p.para(150,'A 270 mK magnetic work integral led to a reported energy estimate of −0.174 ± 0.004 meV per spin. Treat the upper end, −0.170, as a hard ceiling for a consistency test. This transfer requires a correct reference for the fully polarized exchange energy.',bottom=196)
+    p.rect(L,216,FULL,172,LIGHT)
+    x=lambda v:211+321*(v+.175)/.009
+    floor=-.170
+    p.tx(63,237,'FREE ENERGY PER SPIN AT 270 mK    /    meV',8.8,BOLD,BLUE)
+    for v in (-.175,-.173,-.171,-.169,-.167):
+        p.tx(x(v),372,('%.3f'%v).replace('-','−'),8.7,REG,GRAY,'center')
+        p.ln(x(v),254,x(v),352,GRID,.6)
+    for j,rows in enumerate(R['bridges']['audit'].values()):
+        b=rows[0]['isothermal_interpretation']
+        y=270+34*j
+        val=float(b['floor_meV_per_spin'])
+        color=COPPER if val>floor else SEA
+        p.tx(63,y+3.3,['Dispersion','Narrow bandwidth','Effective chain'][j],10,BOLD,INK)
+        p.ln(x(floor),y,x(val),y,color,5.5)
+        p.dot(x(val),y,4.1,color)
+    p.ln(x(floor),249,x(floor),353,INK,1.35)
+    p.tx(x(floor)+6,256,'Ceiling',8.7,BOLD,INK)
+    p.para(411,'Dots mark rigorous lower floors. A brown dot to the right of the ceiling means the proposed bounds are incompatible. A green dot leaves agreement possible.',size=10.3,lead=14.5,col=GRAY,bottom=444)
+    p.h(480,'Which input needs checking?')
+    p.para(504,'An isothermal integral with the correct reference bounds the free energy from above. For the dispersion hypothesis the calculated lower floor is −0.1695887481. The difference is just 0.411 microelectronvolts per spin. An upward allowance of one microelectronvolt removes this contradiction.',bottom=565)
+    p.para(589,'Subtract the authors’ own polarized reference and transfer only the magnetic work. The dispersion conflict then disappears. The narrow model still misses by at least 2.3777 microelectronvolts per spin, assuming valid work bounds and transfer between samples.',bottom=644)
+    p.para(676,'No entanglement conclusion uses this conflict. The thermal calculation stands on its own assumptions.',size=10.6,lead=14.2,col=SEA,font=BOLD,bottom=703)
+    src=S['bridges']
+    p.sources(('Work estimate',src[0]),('Proton resonance',src[1]),('First fit',src[2]),('Second fit',src[3]),('Consistency proof',doc('bridges')))
+
+
+def magnetometry(p):
+    p.start('DIMPY   /   Measurement design','Magnetometry   /   Independent legs','Weigh the pickup by magnetic field')
+    p.para(149,'A differential magnetometer records how much the spins turn as the field changes. Multiply each change by its field and add. Dividing by the full change cancels one unknown gain. For an isotherm starting at zero polarization, the upper field need never fully polarize the spins.',bottom=196)
+    p.rect(L,216,FULL,170,INK)
+    p.tx(64,239,'SYNTHETIC DESIGN     /     0.48 K     /     PICKUP MASS BY FIELD INTERVAL',8.6,BOLD,'#B4D6E9')
+    data=json.loads((ROOT/'examples/sweep.json').read_text())
+    x=lambda field:67+11.8*field
+    for row in data['bins']:
+        a,b=map(float,row['field_T'])
+        density=sum(map(float,row['positive']))/2/(b-a)
+        p.rect(x(a)+1,341-density*1.45,x(b)-x(a)-2,density*1.45,'#80BBEE')
+    for h in (0,6,12,18,24,30,36,40):
+        p.tx(x(h),360,str(h),8.8,REG,SNOW,'center')
+    p.tx(551,360,'T',8.8,BOLD,SNOW,'right')
+    p.ln(x(19),250,x(19),346,'#FBD0AA',1.7)
+    p.tx(x(19)-6,264,'Center near 19 T',9.5,BOLD,'#FBD0AA','right')
+    p.tx(64,378,'Bar area is proportional to the midpoint pickup mass. The calculation uses interval limits.',8.9,REG,SNOW)
+    p.h(416,'Center required to rule out independent legs')
+    rows=[]
+    for row in R['magnetometry']['design'][1:5]:
+        a=row['targets']['1']
+        z=a['centroid_T_above']
+        rows.append([row['temperature_cap_K']+' K',a['must_exceed'],z['esr_g'],z['alternate_magnetization_g']])
+    p.table(432,['Temperature','Work fraction','Resonance (T)','Magnetic fit (T)'],rows,[125,133,131,131],fs=10,ht=22,emphasis=3)
+    p.para(570,'Strict thresholds use ideal exchange and two reported conversions for the a axis. The 1.5 K threshold moves by about 0.40 T. The scale is the sum of two leg exchanges and one rung exchange divided by the Zeeman coefficient.',bottom=629)
+    p.para(650,'The published 1.5 K pulse reached 52 T. Its 30(1) T critical field alone does not establish the center or the thermal history. A direct DIMPY result remains open.',font=BOLD,col=SEA,size=10.5,lead=14.6,bottom=702)
+    src=S['magnetometry']
+    p.sources(('Pulse data',src[0]),('Resonance',src[2]),('Exchange',src[3]),('Work bound',doc('sweep')),('Design input',BASE+'examples/sweep.json'))
+
+
+def trajectory(p):
+    p.start('DIMPY   /   Measurement design','A control against false positives   /   Product spins','Keep the pulse in time order')
+    p.para(149,'The same magnetic field can correspond to different states in one pulse. For a dynamic experiment, use the work between each chosen time and the high-field endpoint. Record signed variations, their field moments, and bounds on heat and omitted interactions for that interval.',bottom=194)
+    p.rect(L,210,FULL,165,LIGHT)
+    p.tx(63,231,'ONE PULSE    /    THREE VISITS TO 20 T    /    SCHEMATIC FIELD PATH',8.7,BOLD,BLUE)
+    xs=(70,157,227,302,370,440,543)
+    ys=(331,287,260,287,313,287,248)
+    p.ln(68,287,546,287,'#A4BAC8',.8)
+    for j in range(1,len(xs)):
+        p.ln(xs[j-1],ys[j-1],xs[j],ys[j],BLUE,2)
+    for j,tag in enumerate(('0 T','1','21 T','2','19.9 T','3','40 T')):
+        c=COPPER if j in (1,3,5) else BLUE
+        p.dot(xs[j],ys[j],4.1,c)
+        dy=17 if j in (0,1,4,5,6) else -11
+        p.tx(xs[j],ys[j]+dy,tag,9.5,BOLD,c,'center')
+    p.tx(64,365,'All spins stay aligned. The path reverses briefly between the first and third crossings.',9.3,REG,GRAY)
+    p.h(405,'A wrong integral can manufacture entanglement')
+    p.para(429,'Selecting every increment above 20 T gives a normalized work of 0.623, enough for a false exclusion. Chronological integration gives signed work of −0.215, −18.905 and 0 tesla in polarization units at the three visits. All three correct answers stay open.',bottom=480)
+    p.h(509,'A separate equilibrium design')
+    p.para(533,'On the preceding page’s synthetic isotherm, use an exchange field cap of 30.05 T and an energy allowance of 0.002 meV per spin. The result at each field is a lower bound on a shared block in every product decomposition.',bottom=585)
+    results=json.loads((ROOT/'reports/sweep.json').read_text())['results']
+    for i,r in enumerate(results[:4]):
+        x=L+130*i
+        p.rect(x,603,125,57,TINT if i<3 else LIGHT)
+        p.tx(x+10,621,r['field_T']+' T',9.3,BOLD,GRAY)
+        length=r['rectangle_columns']
+        p.tx(x+10,646,(str(length)+(' rung' if length==1 else ' rungs')) if length else 'Open',14.2,BOLD,SEA if i<3 else BLUE)
+    p.para(685,'Discard the mean field within each bin and even zero field becomes unresolved.',size=10.5,col=GRAY,bottom=703)
+    p.sources(('Trajectory proof',doc('sweep')),('Three-crossing test',BASE+'examples/pulse.json'),('Design result',BASE+'reports/sweep.json'),('Checks',BASE+'tests/test_sweep.py'))
+
+
+def echo_curve(p):
+    from math import cos, sin, pi
+    e=R['echo']
+    p.start('Diamond   /   Room temperature','Raw photon counters   /   Single electron axis','One curve, two opposite answers')
+    p.para(149,'An archived phase scan addresses one electron and one carbon nucleus. A separable mixture and a maximally entangled pure state give identical predictions for every phase of an ideal controlled decoder. Both pass the count checks.',bottom=195)
+    p.rect(L,211,FULL,225,SNOW)
+    x=lambda j:96+j*18.6
+    y=lambda n:394-(n-5300)*.066
+    p.tx(62,230,'MEASURED PHOTONS PER 100,000 EXPOSURES',8.8,BOLD,BLUE)
+    for f in (5400,6000,6600,7200):
+        p.ln(x(0),y(f),x(24),y(f))
+        p.tx(87,y(f)+3,str(f),8.8,REG,GRAY,'right')
+    for j in range(0,25,4):
+        p.tx(x(j),409,str(2*j),8.5,REG,GRAY,'center')
+    p.tx(317,426,'Nuclear pulse repeats',9.1,BOLD,GRAY,'center')
+    for j,line in enumerate(e['lines'][2:]):
+        a,b=line['window']
+        s=100000/line['exposures']
+        p.ln(x(j),y(s*a),x(j),y(s*b),'#829AA7',1)
+    for k in range(241):
+        t=pi*k/40
+        u,v=x(k/10),y(6498-673*cos(t)-76*sin(t))
+        if k:p.ln(oldx,oldy,u,v,BLUE,1.55)
+        oldx,oldy=u,v
+    for j,line in enumerate(e['lines'][2:]):
+        p.dot(x(j),y(line['photons']*100000/line['exposures']),3.1,COPPER)
+    p.para(458,'Brown dots show observed rates. Bars use simultaneous Poisson bands for the pooled lines. The shared blue prediction fits every point within 1.56 Poisson standard deviations.',size=10.2,lead=14,col=GRAY,bottom=500)
+    p.h(531,'The blind spot is in the measurement')
+    p.para(554,'One electron analysis axis is insensitive to the difference between certain coherent superpositions and random choices of the same two products. Even their one-spin states can match. Counting longer with the same settings cannot separate those alternatives.',bottom=609)
+    p.para(633,'The file records 174,549 photons. Three missing end intervals reduce the exposure for the last setting. This test concerns one readout family. The full state-preparation and gate-calibration evidence of the original work requires a separate analysis.',bottom=702)
+    p.sources(('Detector record',S['echo'][0]),('Paper',S['echo'][2]),('Acquisition check',BASE+'reports/acquisition.json'),('Two states',doc('echo')),('Phase test',doc('tags')))
+
+
+def echo_protocol(p):
+    p.start('Diamond   /   Experimental design','Named spins   /   Proposed control','Change the axis, keep the target')
+    p.para(149,'Repeat the same nuclear rotation zero to four times on copies of the same input. Then apply a fixed decoder controlled by the electron. Read the electron along alternating transverse axes. The angle of the nuclear rotation can be unknown.',bottom=193)
+    p.rect(L,210,FULL,135,INK)
+    p.tx(64,233,'FIVE SETTINGS     /     REPEAT COUNT AND ELECTRON AXIS',8.7,BOLD,'#B1D2E9')
+    for i in range(5):
+        x=97+104*i
+        c='#89D4B5' if i%2 else '#8ECCF5'
+        p.tx(x,262,str(i)+' repeats' if i!=1 else '1 repeat',9.7,REG,SNOW,'center')
+        p.dot(x,300,19,c)
+        p.tx(x,305,'XY'[i%2],14.1,BOLD,INK,'center')
+    p.h(378,'Two differences expose one shared factor')
+    p.para(402,'C compares the middle X reading with the mean of the two outer readings, then divides the difference by two. S is half the difference of the Y readings. If their absolute values sum to more than one, the spins must share a factor in some components of every pure ensemble.',bottom=460)
+    p.eq(472,'Joined weight at least    |C| + |S| − 1 − 2 × score bias',
+         'The factor can also contain unobserved spins. Pair entanglement after tracing them out is a separate test.')
+    p.para(556,'The archived first-axis contrast is about 0.627. In a stable repeat of that longer scan, add the other axis at 20 and 28 physical pulses. Its long sequence accumulates twelve times the worst-case per-use bias of the short filter. A small coherent error can mimic a positive result.',bottom=617)
+    p.h(641,'Several sites at once')
+    p.para(664,'For each chosen nucleus draw three independent bits. They set a pulse count and a phase for the final readout. Local addressing must be independently checked. A pulse on the wrong site can give the maximum score for an entirely different pair.',size=10.5,lead=14.3,bottom=710)
+    p.sources(('Filter proof',doc('tags')),('Five settings',BASE+'examples/five.json'),('Error control',BASE+'examples/long-echo.json'),('Sampling',BASE+'examples/tags.json'),('Tests',BASE+'tests/test_echo.py'))
+
+
 def reproduce(p):
     p.start('Reproduction   /   Version '+__version__,'Independent checks   /   Release contents','How to challenge a result')
     p.para(148,'Start from the reported measurement and try to keep the forbidden structure alive. A negative result leaves the question open. A positive one is only as reliable as its bounds on noise, calibration and the physical response.',bottom=194)
     blocks=[
-        ('01','Inspect the evidence','The ledger links each setting and scalar to the primary paper. For copper nitrate, the release verifies the two processed tables against a pinned upstream revision. The 68-bin replay keeps all 24 negative bins.'),
-        ('02','Check the inequalities','For interval data the solver exports rational numbers. A separate verification path checks a feasible completion and lower-bound multipliers, or a contradiction. It does not need to rerun the optimizer.'),
+        ('01','Inspect the evidence','The source ledger links to the measurements. The release verifies two processed copper nitrate tables and a diamond detector file against specific revisions. The latter retains 2,699,997 measured counter differences.'),
+        ('02','Check the inequalities','For spectral data the solver exports rational numbers. The verifier checks a feasible completion and lower-bound multipliers, or a contradiction. It does not rerun the optimizer.'),
         ('03','Challenge the physics','Try the short-ring example and the separable interference control. Both must remain unresolved. Recheck the actual scattering conventions before reusing any signal. Scientific priority and experimental validation require further scrutiny.')]
     y=227
     for num,head,body in blocks:
@@ -784,7 +1001,8 @@ def main():
     target=parser.parse_args().output
     p=Pages(target)
     for make in (cover,logic,thermal,experiment,controls,directions,triangular,copper,field,four,square,register,network,deletion,assisted,
-                 orbital,probe,spectra_limits,hidden,reproduce):
+                 orbital,probe,spectra_limits,hidden,dimer_weight,dimer_change,energy_audit,
+                 magnetometry,trajectory,echo_curve,echo_protocol,reproduce):
         make(p)
     p.finish()
     print('Typeset',p.i,'pages',target.stat().st_size,'bytes')

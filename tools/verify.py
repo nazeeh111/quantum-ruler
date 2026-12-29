@@ -100,7 +100,7 @@ def thermodynamic():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("part",choices=("simple","periodic","thermal","triangle","twists","lattice","all"),default="all",nargs="?")
+    parser.add_argument("part",choices=("simple","periodic","thermal","triangle","twists","bridges","lattice","all"),default="all",nargs="?")
     parser.add_argument("--build",type=Path,default=ROOT/"build")
     args = parser.parse_args()
     if args.part in ("all","simple"):
@@ -111,6 +111,9 @@ def main():
     if args.part in ("all","twists"):
         from tools.twists import verify_twists
         verify_twists()
+    if args.part in ("all","bridges"):
+        from tools.bridge_bounds import verify
+        verify()
     if args.part in ("all","lattice"):
         from quantum_ruler.lattice import reconstruct
         exact=reconstruct()
