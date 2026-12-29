@@ -4,7 +4,7 @@
 
 Quantum Ruler is an open research instrument for spin-half magnets. Supply measurement intervals, detector response bounds and a proposed spatial restriction. It can exclude that restriction, leave it open or identify inconsistent inputs. A separate set of calculations predicts what particular equilibrium models require at measured temperatures and fields.
 
-[Download the offline atlas](https://github.com/nazeeh111/quantum-ruler/releases/download/v0.1.0/Quantum-Ruler.html) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Inspect the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
+[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Download the offline edition](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.1.0) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Inspect the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
 
 ## Can two independent quantum chains explain DIMPY?
 
