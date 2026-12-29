@@ -44,6 +44,12 @@ Six bounded AI-assisted reviews checked different parts of the argument against 
 * The [reproduction guide](reproduce.md) gives the command for each layer. The release was checked with Python 3.12 and NumPy 2.3.5. The core certificate checks also ran with Python 3.14 and package loading disabled. The installed wheel regenerated the same atlas as the source using the pinned tables.
 * Local DOM tests covered eleven views at three configured chart widths, 126 peak settings, 77 dimer cuts and four measurement tools. The generated figures and the illustrated brief were inspected separately. A full graphical browser session was unavailable for the release check. Browser-specific rendering remains to be checked.
 
+## Correction after 0.1.0
+
+The 0.1.0 command line accepted a JSON null in place of a report for count, relative parity and alternating-grid inputs. Null triggered the new-analysis path. The corrected code distinguishes an omitted argument from a supplied JSON value, requires a nonempty evidence object, enforces typed rational proof fields and compares the complete output with JSON type sensitivity. All eight original reports pass with the optimizer disabled. The [contract tests](../tests/test_contract.py) reject malformed reports before any search. The supplied scientific results did not change.
+
+The reproduction guide also clarifies that the same calibrated triangular-lattice statistic can exclude a mixture of two different spatial restrictions. The proof in the first release already used this joint statement.
+
 ## Open problems for the next experimental update
 
 The immediate priority is a common-response odd/even DIMPY reduction including an upper bound on the missing even signal. An absolute odd first moment would enable an independent energy comparison under the exchange identity. For BPCB, measuring the static weighted leg and rung averages with magnetization would test four-site entanglement without choosing between the two fitted Hamiltonians.

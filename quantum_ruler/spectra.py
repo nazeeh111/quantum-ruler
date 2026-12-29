@@ -5,6 +5,21 @@ import json
 from hashlib import sha256
 from . import linear
 
+_MISSING = object()
+
+
+def require_report(value):
+    if not isinstance(value,dict) or not value:
+        raise ValueError("expected a nonempty JSON object as the report")
+
+
+def same_json(left,right):
+    # Python equality treats true, 1 and 1.0 alike. JSON evidence is typed.
+    def canonical(x):
+        return json.dumps(x,sort_keys=True,separators=(',',':'),allow_nan=False)
+    return canonical(left)==canonical(right)
+
+
 SCALE = 10**10
 KB_UP = Q("0.086174")  # meV/K, rounded upward
 
@@ -235,12 +250,14 @@ def compile_input(data):
     return a, b, objectives, {'variables':ids+['1+'+t for t in names], 'constraints':labels}
 
 
-def _report(data, supplied=None):
+def _report(data, supplied=_MISSING):
+    if supplied is not _MISSING:
+        require_report(supplied)
     a,b,objectives,order = compile_input(data)
     certs, scores, energy = {}, {}, {}
     fingerprint = sha256(json.dumps(data,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     for key, c in objectives.items():
-        proof = linear.solve(a,b,c) if supplied is None else supplied['certificates'][key]
+        proof = linear.solve(a,b,c) if supplied is _MISSING else supplied['certificates'][key]
         val = linear.verify(a,b,c,proof)
         certs[key] = proof
         if val is None:
@@ -282,6 +299,7 @@ def analyze(data):
 
 def verify(data, report):
     """Check the exact inequalities against source data without running search."""
-    if _report(data, report) != report:
+    require_report(report)
+    if not same_json(_report(data, report),report):
         raise ValueError("report does not follow from its certificates")
     return True

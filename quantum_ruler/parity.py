@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 
 from . import linear
+from .spectra import _MISSING, require_report, same_json
 from .spectra import (_keys, _names, bounds, number, thermal_floor,
                       coherence, response_rows)
 
@@ -55,11 +56,13 @@ def _compile(data):
     return rows,caps,objective,f,labels
 
 
-def parity_report(data, supplied=None):
+def parity_report(data, supplied=_MISSING):
+    if supplied is not _MISSING:
+        require_report(supplied)
     rows,caps,objective,f,labels = _compile(data)
     tail = data['even_tail_ratio_cap']
-    adverse = supplied is not None and supplied.get('test')=='adverse completion'
-    if supplied is None:
+    adverse = supplied is not _MISSING and supplied.get('test')=='adverse completion'
+    if supplied is _MISSING:
         try:
             cert = linear.solve(rows,caps,objective)
         except linear.Unbounded:
@@ -72,7 +75,7 @@ def parity_report(data, supplied=None):
         caps.append(Q(0))
         labels.append('contrast:nonpositive')
         objective = [Q(0),Q(0)]
-        if supplied is None:
+        if supplied is _MISSING:
             cert = linear.solve(rows,caps,objective)
     lower = linear.verify(rows,caps,objective,cert)
     if adverse and lower is None:
@@ -91,6 +94,6 @@ def parity_report(data, supplied=None):
                       coordinate=data["coordinate"],period=m,
                       odd_q_pi=f"(2j+1)/{m}",even_q_pi=f"2j/{m}",points_per_grid=m,
                       span_lower=m if status=="excluded" else None)
-    if supplied is not None and result!=supplied:
+    if supplied is not _MISSING and not same_json(result,supplied):
         raise ValueError("relative parity proof mismatch")
     return result

@@ -2,6 +2,8 @@
 
 An open instrument for testing how quantum entanglement must be arranged in spin-half magnets. This first research release includes a six-material atlas, an illustrated research brief, measurement tools, mathematical arguments, controls and executable numerical comparisons.
 
+**Verification correction.** Use the [current verifier](https://github.com/nazeeh111/quantum-ruler) when checking reports. The 0.1.0 CLI can accept a JSON null report for count, parity and alternating-grid inputs because it reruns the computation. All eight published reports contain evidence and pass the corrected verifier with optimization disabled. The archived files are preserved unchanged.
+
 ## Start here
 
 [Open the interactive atlas](https://nazeeh111.github.io/quantum-ruler/) · [Browse the five files on GitHub](https://github.com/nazeeh111/quantum-ruler/tree/6768ed07f8db2c2f2ef5ad04886dfe7bb52772f1/v0.1.0)

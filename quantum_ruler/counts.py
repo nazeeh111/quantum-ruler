@@ -3,6 +3,7 @@ from fractions import Fraction as Q
 from math import isqrt
 from hashlib import sha256
 import json
+from .spectra import _MISSING, require_report, same_json
 from .spectra import _keys, bounds, number, analyze, verify
 
 
@@ -55,9 +56,11 @@ def reduce_counts(raw):
     return out, t
 
 
-def count_report(raw, supplied=None):
+def count_report(raw, supplied=_MISSING):
+    if supplied is not _MISSING:
+        require_report(supplied)
     data, t = reduce_counts(raw)
-    if supplied is None:
+    if supplied is _MISSING:
         report = analyze(data)
     else:
         report = supplied['spectrum_report']
@@ -65,6 +68,6 @@ def count_report(raw, supplied=None):
     result = dict(analysis='Poisson envelope',family_risk=str(number(raw['family_risk'])),
                   input_sha256=sha256(json.dumps(raw,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
                   tail_parameter=t, intervals=data, spectrum_report=report)
-    if supplied is not None and supplied != result:
+    if supplied is not _MISSING and not same_json(result,supplied):
         raise ValueError("count reduction differs")
     return result

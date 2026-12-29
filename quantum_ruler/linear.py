@@ -18,7 +18,22 @@ def verify(a, b, c, record):
     m, n = len(b), len(c)
     if len(a) != m or not m or not n or any(len(row) != n for row in a):
         raise ValueError("invalid dimensions")
-    y = [Q(t) for t in record['multipliers']]
+    if not isinstance(record,dict):
+        raise ValueError("certificate must be an object")
+    fields = {"status","multipliers"}
+    if record.get("status") == "optimal":
+        fields.update(("lower","masses_and_offsets"))
+        if not isinstance(record.get("lower"),str):
+            raise ValueError("certificate objectives must be rational strings")
+    if set(record)!=fields:
+        raise ValueError("unexpected certificate fields")
+
+    def vector(seq):
+        if not isinstance(seq,list) or any(type(t) is not str for t in seq):
+            raise ValueError("expected a list of rational strings")
+        return list(map(Q,seq))
+
+    y = vector(record['multipliers'])
     if len(y) != m or min(y) < 0:
         raise ValueError("invalid multipliers")
     coef = [dot(col, y) for col in zip(*a)]
@@ -29,7 +44,7 @@ def verify(a, b, c, record):
         return None
     if record['status'] != 'optimal' or min(u+v for u,v in zip(c,coef)) < 0:
         raise ValueError("invalid dual inequality")
-    x = [Q(t) for t in record['masses_and_offsets']]
+    x = vector(record['masses_and_offsets'])
     if len(x) != n or min(x) < 0 or any(dot(row,x) > rhs for row,rhs in zip(a,b)):
         raise ValueError("invalid primal point")
     if bound != Q(record['lower']) or bound != dot(c,x):

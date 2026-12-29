@@ -74,7 +74,7 @@ quantum-ruler fisher --lower 3.20 --response trace --triangle
 
 * The DIMPY bulk calculation gives 167 and 24 consecutive complete rungs in the two cases. `window_fractions` lower-bounds the mean fraction of windows sharing a factor in **every** pure product ensemble. `--columns` changes the system to a finite even periodic ladder. A finite open crystal needs a boundary analysis.
 * At 7 T the isotropic BPCB model gives 0.3927934 for the mean rung concurrence lower bound and 0.1597991 for the genuine four-spin weight. In the alternative tensor model the latter lower bound is just over 0.00732, then zero with the 0.003 K per spin debit. Calling this loss of physical entanglement would misinterpret a one-sided test.
-* The triangular test assumes a calibrated three-axis average in the specified true momentum box. It forces some factor to contain six or more spins. Separately, some factor must cross layers or have in-plane diameter at least three steps. These two existential conclusions need not pick out the same factor.
+* The triangular test assumes a calibrated three-axis average in the specified true momentum box. It forces some factor to contain six or more spins and either cross layers or have in-plane diameter at least three steps. The same statistic clears both ceilings, so a mixture of factors that each evade one of the two conditions is also excluded.
 
 The following are inputs for direct tests, independent of the material-fit commands. Negative numbers in exponential notation can confuse some command-line parsers. Use `--upper=-0.47` with an equals sign.
 
