@@ -4,10 +4,10 @@ title: "Quantum Ruler"
 type: software
 authors:
   - name: Quantum Ruler contributors
-version: 0.4.1
+version: 0.5.0
 date-released: 2026-12-30
 repository-code: "https://github.com/nazeeh111/quantum-ruler"
-url: "https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.1"
+url: "https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.5.0"
 license: MIT
 abstract: "Open tools for testing spatial restrictions on spin entanglement using bounded measurement responses, static correlations and explicitly conditional equilibrium models."
 keywords:
@@ -15,4 +15,6 @@ keywords:
   - neutron spectroscopy
   - condensed matter
   - quantum magnetism
+  - spin qubits
+  - quantum measurements
   - reproducible research

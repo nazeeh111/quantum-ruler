@@ -40,7 +40,7 @@ LIGHT='#EAF3F9'
 TINT='#E2F2EF'
 PAPER='#FAFBFB'
 SNOW='#FFFFFF'
-TOTAL=31
+TOTAL=36
 
 for name,file in [(REG,'Regular'),(BOLD,'SemiBold')]:
     fm.registerFont(TTFont(name,str(ROOT/'atlas/fonts'/f'PublicSans-{file}.ttf')))
@@ -194,7 +194,7 @@ class Pages:
 
 
 def cover(p):
-    p.start('Spatial entanglement in matter','Open instrument   /   Eight material studies',
+    p.start('Spatial entanglement in matter','Open instrument   /   Nine material studies',
             'Where must entanglement reach?')
     p.para(151,'A neutron experiment averages over many spins. It can still rule out entire ways of dividing a crystal into independent quantum groups, even when the groups change from one component of the state to another.',
            size=13.1,lead=18.3,bottom=194)
@@ -226,10 +226,11 @@ def cover(p):
     for x,y,label,page in [(L,667,'02   Meaning and proof',2),(L,682,'04   Measurements and controls',4),
                            (L,697,'06   Distance, temperature and field',6),
                            (L,712,'12   One register in three dimensions',12),
-                           (319,667,'16   Site occupancy and hidden states',16),
-                           (319,682,'20   Four spins in copper nitrate',20),
-                           (319,697,'23   Magnetic work and field sweeps',23),
-                           (319,712,'25   Diamond phase scans and field tests',25)]:
+                           (319,662,'16   Site occupancy and hidden states',16),
+                           (319,675,'20   Four spins in copper nitrate',20),
+                           (319,688,'23   Magnetic work and field sweeps',23),
+                           (319,701,'25   Diamond phase scans and field tests',25),
+                           (319,714,'31   Germanium and spin cycles',31)]:
         span=p.tx(x,y,label,10.1,BOLD,INK)
         p.c.linkRect('',f'p{page}',(x,H-y-2,x+span,H-y+12),relative=0,thickness=0)
     p.sources(('Instrument and code',GH),('Evidence ledger',doc('evidence')),('Shape proof',doc('geometry')),
@@ -1091,13 +1092,143 @@ def hidden_pattern(p):
               ('Verifier',BASE+'quantum_ruler/blind.py'),('Local measurements',BASE+'tests/test_blind.py'))
 
 
+def ge_square(p,x,y,r,active):
+    points=[(x-r,y-r),(x+r,y-r),(x+r,y+r),(x-r,y+r)]
+    for a,b,t in ((0,2,'d'),(1,3,'d'),(0,1,'h'),(3,2,'h'),(1,2,'v'),(0,3,'v')):
+        if t in active:
+            p.ln(*points[a],*points[b],BLUE,2.6)
+        else:
+            p.c.setDash(3,4)
+            p.ln(*points[a],*points[b],GRID,1.0)
+            p.c.setDash()
+    for i,(u,v) in enumerate(points):
+        p.dot(u,v,9.5,INK)
+        p.tx(u,v+3.4,str(i+1),9,BOLD,SNOW,'center')
+
+
+def ge_input(p):
+    g=R['germanium']
+    p.start('Germanium   /   Four hole spins','Printed probabilities   /   Conditional reanalysis','How much must all four share?')
+    p.para(149,'A square of four quantum dots offers two ways to test all four sites. One shot asks whether both horizontal pairs read singlet. Another copy is measured vertically. Inferring joint four-spin structure requires a common input before readout.',bottom=194)
+    p.rect(L,210,FULL,160,SNOW)
+    for i,(name,code,mean) in enumerate(zip(['Horizontal','Vertical'],['h','v'],g['source']['preparations'][0]['values'])):
+        x=169+267*i
+        p.tx(x,231,name.upper()+'    /    '+mean+'    REPORTED MEAN',8.4,BOLD,BLUE,'center')
+        ge_square(p,x,300,43,code)
+    p.para(393,'Horizontal start, roughly 140 ns ramp at 1 mT. The means use the pair labels from the figure caption. A line of the supplement uses overlapping indices. The assignment must be checked.',size=10.2,lead=14.4,col=GRAY,bottom=428)
+    rows=[]
+    for j in [0,4,10]:
+        row=g['grid'][j]
+        rows.append([f'{float(Q(row["error"])):.2f}']+[pct(t['weight_lower'],2) for t in row['from-x']['profiles']])
+    p.table(445,['Error per mean','Four joined','Rank 3 or more','Both full, third 3 or more'],rows,[119,101,128,172],emphasis=1)
+    p.h(575,'Each column counts a different requirement')
+    p.para(598,'For a pure component, rank counts the independent terms needed across a cut. The middle rank condition applies to every split into two pairs. The last asks for rank four across the row and column cuts at once and at least three across the diagonals.',bottom=644)
+    p.para(666,'Each percentage is a lower bound in every pure-state decomposition. The error must include statistics, readout, calibration and transfer. No simultaneous bound was established by the printed means alone.',size=10.25,lead=14.1,col=GRAY,bottom=710)
+    p.sources(('Wang et al.',S['germanium'][0]),('Supplement S7 and S9',S['germanium'][1]),('Assumptions',doc('valence')),('Weight proof',doc('cover')),('Example',BASE+'reports/cover.json'))
+
+
+def ge_order(p):
+    a=R['pair_order']['inputs']['from-x']
+    p.start('Germanium   /   Individual pairs','Two settings   /   Sharp worst case','A ceiling on the unmeasured pairs')
+    p.para(149,'Discard two spins and ask how entangled the remaining two can be. The horizontal and vertical rates constrain the two diagonals even though neither diagonal was measured. Concurrence runs from zero for separable pairs to one for maximally entangled pairs.',bottom=194)
+    p.rect(L,211,FULL,226,LIGHT)
+    sx=lambda e:88+446*e/.08
+    sy=lambda c:396-142*c/.5
+    for i in range(6):
+        t=i/10
+        p.ln(88,sy(t),534,sy(t))
+        p.tx(79,sy(t)+3,f'{t:.1f}',8.9,REG,GRAY,'right')
+    for i in range(0,9,2):
+        p.tx(sx(i/100),411,str(i),8.6,REG,GRAY,'center')
+    p.tx(310,427,'Total error per mean, percentage points',9.0,REG,GRAY,'center')
+    p.tx(63,232,'CONCURRENCE',8.6,BOLD,GRAY)
+    for co,field,lab,k in [(BLUE,'vertical_lower_each','Weakest side floor',223),(COPPER,'diagonal_upper_each','Diagonal ceiling',385)]:
+        p.ln(k,229,k+15,229,co,1.9)
+        p.tx(k+21,232,lab,9.3,BOLD,co)
+        line=[(sx(i/200),sy(float(row[field]))) for i,row in enumerate(a['grid'][:17])]
+        for x,y in zip(line,line[1:]):
+            p.ln(*x,*y,co,1.9)
+        p.dot(*line[6],3.2,co)
+    edge=float(a['debit_boundary']['sufficient'])
+    p.c.setDash(3,3)
+    p.ln(sx(edge),252,sx(edge),396,GRAY,.8)
+    p.c.setDash()
+    p.tx(sx(edge)+5,266,'3.6853 points',9.3,BOLD,INK)
+    p.h(470,'When every side must beat both diagonals')
+    p.para(494,'Subtract 0.03 from each reported mean. Every horizontal pair then has concurrence at least 0.50. Every vertical pair has at least 0.26. Neither diagonal can exceed 0.21401. A single state attains all six extremes at once.',bottom=545)
+    p.eq(561,'Equal probability floors force a strict order when both exceed 2/3',
+         'Unequal floors have a different threshold. Check the signs before comparing rational squares.')
+    p.para(647,'These conclusions require one common input. Each detector can use its own maximally entangled pair target. The proof controls nonunitary local filters as well as rotations. An upper limit on one Bell overlap alone would not bound concurrence.',size=10.5,lead=14.8,bottom=705)
+    p.sources(('Proof and attaining states',doc('order')),('Matrix checks',BASE+'tests/test_order.py'),('Vary the error','https://nazeeh111.github.io/quantum-ruler/#germanium'))
+
+
+def ge_drift(p):
+    g=R['germanium']['grid'][10]
+    p.start('Germanium   /   Drift','Two preparation programs   /   Transfer sensitivity','If the two readouts change the input')
+    p.para(149,'Different analyzer sequences need not see the same state. In fact, two mixtures of dimer products can reproduce 0.78 and 0.66 separately, with no genuine four-spin entanglement in either. How closely must the preparations agree?',bottom=194)
+    p.eq(214,'Minimum distance for two split states    =    2 (p + q − 1.25) / √3',
+         'Clip negative results at zero. The two floors p and q refer to matching tests in consistent local spin axes.')
+    p.para(299,'Trace distance ranges from zero to one. It is the largest probability difference a measurement can reveal. With floors 0.76 and 0.64, two split states need distance at least 0.17320. An independently validated cap of 0.10 would force at least 20% genuine weight on each input separately and 25.35% on their equal mixture.',bottom=358)
+    p.h(397,'One comparison survives arbitrary preparation changes')
+    p.para(422,'Choose a readout direction fairly. From its input pick a random pair in that direction, align its spin axes, rotate both spins together at random and forget the labels. Compare that output with the one from an exchange pulse on 23. Allow 0.05 error on each reported mean.',bottom=476)
+    rows=[]
+    for name,k in [('Horizontal start','from-x'),('Vertical start','from-y')]:
+        v=g[k]['separate']
+        rows.append([name,v['before']['concurrence'][0][:4],v['after']['concurrence'][1][:4],v['decrease_lower'][:4]])
+    p.table(493,['Ramp preparation','Ramp floor','Pulse ceiling','Decrease at least'],rows,[165,105,116,134],emphasis=0)
+    p.para(598,'The pulse means are about 0.13 and 0.21. Either ramp would give a more entangled randomized output. This comparison allows the horizontal and vertical measurements to involve different inputs. It still requires reliable joint probabilities.',bottom=647)
+    p.para(676,'The operation defines a mathematical output state. The experiment did not collect that output or establish the assumed errors. No monotonic loss in the original four-spin state follows.',size=10.2,lead=14.2,col=GRAY,bottom=709)
+    p.sources(('Separate preparations',doc('valence')),('Worked transfer',BASE+'examples/transfer.json'),('Twirl by orientation',doc('routing')),('Pulse means',S['germanium'][1]))
+
+
+def ge_run(p):
+    design=R['order_plan']
+    out=json.loads((ROOT/'reports/order-counts.json').read_text())
+    if out['trials']!=design['trials'] or not design['optimality_proven_across_slopes']:
+        raise ArithmeticError('wrong batch plan')
+    p.start('Germanium   /   New experiment','Three batches   /   Proposed counts','A test for a complete reversal')
+    p.para(149,'Use two initial coincidence tests and one later test of the diagonals. A corrected later diagonal probability above 0.75 forces both diagonals to be more entangled than any side. A new preparation is needed to test this prospect.',bottom=194)
+    p.rect(L,211,FULL,155,SNOW)
+    for x,name,edges in [(176,'INITIAL    /    SIDES LEAD','hv'),(437,'LATER    /    DIAGONALS LEAD','d')]:
+        p.tx(x,232,name,8.8,BOLD,BLUE,'center')
+        ge_square(p,x,299,43,edges)
+    p.h(395,'One possible allocation of 20,418 independent trials')
+    rows=[[name,f"{float(Q(design['target_detected'][i])):.2f}",f'{out["trials"][i]:,}',f'{out["joint"][i]:,}'] for i,name in enumerate(['Initial horizontal','Initial vertical','Later diagonal'])]
+    p.table(415,['Readout','Rate target','Fixed trials','Example hits'],rows,[165,107,120,128],emphasis=2)
+    p.para(541,'All counts are illustrative. Set the joint false positive limit to 0.01, the effect error to 0.003 and the probability drift to 0.005. At the target detected rates, the chance of missing the reversal is at most 5%. The false claim risk for this single decision is at most 1%.',bottom=596)
+    p.para(626,'Five inequalities must pass together. A further check can withhold the claim if the initial rates conflict. The trial total minimizes the specified sufficient conditions across all slopes of this test. Three equal batches at the chosen slope would require 2,169 more trials. Freeze the plan before acquisition and establish the calibration separately.',bottom=699)
+    p.sources(('Count plan and proof',doc('shots')),('Trial input',BASE+'examples/order-counts.json'),('Decision code',BASE+'quantum_ruler/order_counts.py'),('Test counts','https://nazeeh111.github.io/quantum-ruler/#shots'))
+
+
+def cycles(p):
+    from math import cos,sin,pi
+    p.start('Theory   /   Two complete matchings','Beyond four spins   /   Proposed tests','Two ways to pair an entire ring')
+    p.para(149,'Pair all sites in two different ways so that the alternating bonds form one cycle. Each measurement asks if every pair of its color passed on a single copy. The two probabilities can suffice to exclude every mixture of split states, even if the split changes each time.',bottom=196)
+    p.rect(L,211,FULL,194,INK)
+    for j,m in enumerate((2,4,6)):
+        x=136+170*j
+        pts=[(x+59*sin((2*i+1)*pi/(2*m)),305-59*cos((2*i+1)*pi/(2*m))) for i in range(2*m)]
+        for i,pt in enumerate(pts):
+            p.ln(*pt,*pts[(i+1)%(2*m)],'#8ECCF5' if not i%2 else '#F7C184',2.5)
+        for pt in pts:
+            p.dot(*pt,5.3,SNOW)
+        p.tx(x,386,str(2*m)+' spins',9.7,BOLD,SNOW,'center')
+    p.tx(64,232,'ONE CLOSED CYCLE     /     TWO MEASUREMENT SETTINGS',8.6,BOLD,'#B1D2E9')
+    p.h(436,'An eight-spin target')
+    p.para(460,'Two probability floors of 0.55 each would force more than 76.12% genuine eight-site weight. On a ring this size the maximum sum on any split mixture is below 1.020285. The largest sum attainable without restriction is 1.125.',bottom=512)
+    p.eq(531,'Four spins    /    0.995 and 0.312 reveal what an equal sum misses',
+         'The optimized test forces more than 92.63% weight with rank at least three across all pair cuts.')
+    p.para(617,'The calculator searches over unequal weights. An independent arithmetic check verifies the best lower bound against a constructed mixture meeting the two floors. The sharp result requires complete matching tests on one common input. These numbers are designs and simulations.',bottom=687)
+    p.sources(('Cycle proof',doc('cover')),('Eight spins',BASE+'reports/eight.json'),('Unequal weights',BASE+'reports/skew.json'),('Try a new ring','https://nazeeh111.github.io/quantum-ruler/#cycle'))
+
+
 def reproduce(p):
     p.start('Reproduction   /   Version '+__version__,'Independent checks   /   Release contents','How to challenge a result')
     p.para(148,'Start from the reported measurement and try to keep the forbidden structure alive. A negative result leaves the question open. A positive one is only as reliable as its bounds on noise, calibration and the physical response.',bottom=194)
     blocks=[
         ('01','Inspect the evidence','The source ledger links to the measurements. The release verifies two processed copper nitrate tables and a diamond detector file against specific revisions. The latter retains 2,699,997 measured counter differences.'),
         ('02','Check the inequalities','For spectral data the solver exports rational numbers. The verifier checks a feasible completion and lower-bound multipliers, or a contradiction. It does not rerun the optimizer.'),
-        ('03','Challenge the physics','Try the short-ring example and the separable interference control. Both must remain unresolved. Recheck the actual scattering conventions before reusing any signal. Scientific priority and experimental validation require further scrutiny.')]
+        ('03','Challenge the physics','Run unknown.json and interference.json. Both must remain unresolved. Recheck the actual scattering conventions before reusing any signal. Scientific priority and experimental validation require further scrutiny.')]
     y=227
     for num,head,body in blocks:
         p.ln(L,y-14,RX,y-14)
@@ -1122,7 +1253,8 @@ def main():
     p=Pages(target)
     for make in (cover,logic,thermal,experiment,controls,directions,triangular,copper,field,four,square,register,network,deletion,assisted,
                  orbital,probe,spectra_limits,hidden,dimer_weight,dimer_change,energy_audit,
-                 magnetometry,trajectory,echo_curve,echo_protocol,nitrogen,withheld,signed_field,hidden_pattern,reproduce):
+                 magnetometry,trajectory,echo_curve,echo_protocol,nitrogen,withheld,signed_field,hidden_pattern,
+                 ge_input,ge_order,ge_drift,ge_run,cycles,reproduce):
         make(p)
     p.finish()
     print('Typeset',p.i,'pages',target.stat().st_size,'bytes')

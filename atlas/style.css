@@ -273,3 +273,24 @@ button[aria-pressed=true]{color:white}
  .legendLine{gap:8px 16px}
 }
 @media(max-width:370px){.metrics.compact{grid-template-columns:1fr 1fr}}
+
+#geInit,#cyPairs{width:100%}
+#shChoices,#geRanks,#ordTable,#cyTable,#rtTable{margin-bottom:16px}
+#geRead dd,#geRead>div:first-child dd{font-variant-numeric:tabular-nums}
+#rtFloor+.seg{margin-bottom:16px}
+.compact+.small{margin-top:16px}
+#shChoices td,#ordTable td,#rtTable td,#cyTable td{font-variant-numeric:tabular-nums}
+#cyDiagram{margin:0 0 12px}
+@media(max-width:960px){
+ .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+ .tabs a,.tabs a:nth-child(6){text-align:center;white-space:normal;font-size:13px;padding:8px 0}
+}
+@media(min-width:961px) and (max-width:1100px){.tabs{gap:21px}}
+@media(max-width:480px){
+ #geRead>div:first-child dd,#geRead dd{font-size:18px}
+ #shChoices td,#shChoices th{white-space:normal}
+ #geRanks td,#ordTable td,#rtTable td,#cyTable td{white-space:normal}
+ #geRanks th,#ordTable th,#rtTable th,#cyTable th{white-space:normal}
+ .tabs{grid-template-columns:1.2fr 1fr 1fr;gap:0 6px}
+ .tabs a,.tabs a:nth-child(6){font-size:12px}
+}

@@ -36,6 +36,36 @@ def blind_constants():
                 radius_squared=[str(rad.numerator),str(rad.denominator)])
 
 
+def shot_thresholds():
+    """Compile the fixed three-batch test into exact integer inequalities."""
+    from quantum_ruler import order_counts as oc
+    from quantum_ruler.extent import sqrt_ceiling
+    from math import isqrt
+    source=read_json(ROOT/"examples/order-counts.json")
+    out=oc.count_report(source)
+    config=tuple(map(Q,(source[key] for key in
+        ("tangent","decision_risk","miss_risk","false_positive","operator_error","drift"))))
+    meta,scores,unit,cost=oc._design(*config)
+    a=oc._scale(Q(meta["decision_risk"]))
+    g=oc._scale(Q(meta["guard_tail"]))
+    n=out["trials"]
+    plan=oc.plan()
+    if n!=plan["trials"] or meta!={k:plan[k] for k in meta}:
+        raise ArithmeticError("the atlas requires the predeclared shot plan")
+    tests=[]
+    for name,w,u in scores:
+        co=[v/m for v,m in zip(w,n,strict=True)]
+        d=lcm(u.denominator,*(v.denominator for v in co))
+        radius2=(d*a)**2*sum(v*v/m for v,m in zip(w,n,strict=True))
+        need=int(d*u)+isqrt(radius2.numerator//radius2.denominator)+1
+        tests.append(dict(name=name,weights=[str(int(d*v)) for v in co],minimum=str(need)))
+    co=[1/(unit*j) for j in n[:2]]
+    shift=[(cost+sqrt_ceiling(g*g/j,20))/unit for j in n[:2]]
+    d=lcm(*(v.denominator for v in co+shift))
+    return dict(input=source,tests=tests,unit=str(d),multipliers=[str(int(v*d)) for v in co],
+                offsets=[str(int(v*d)) for v in shift])
+
+
 def generate():
     ref = read_json(ROOT/"reports/atlas.json")
     grid = list(range(70,101,10))+list(range(125,301,25))+list(range(350,3001,50))
@@ -68,7 +98,7 @@ def generate():
     powers=lambda x:up(x,18).replace("0.","")
     root=dict(tUpper=powers(hi),gainUpper=powers(_gain(lo)[1]))
     return dict(reference=ref,ladder=views,certificate=constants(),root=root,
-                tuples=position_rows(),blind_constants=blind_constants(),
+                tuples=position_rows(),blind_constants=blind_constants(),shots=shot_thresholds(),
                 tags=read_json(ROOT/"reports"/"tags.json"),
                 sweep=read_json(ROOT/"reports"/"sweep.json"),
                 pulse=read_json(ROOT/"reports"/"pulse.json"),

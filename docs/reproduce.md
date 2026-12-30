@@ -1,6 +1,6 @@
-# Reproduce Quantum Ruler 0.4.1
+# Reproduce Quantum Ruler 0.5.0
 
-For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.1). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
+For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.5.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
 
 ## Check one claim without installing anything
 
@@ -38,6 +38,14 @@ A verified report can say **unresolved**. Verification checks the arithmetic for
 | [resolve](../examples/resolve.json) | Two proposed finer repeats | Tuple 46 alone |
 | [challenge](../examples/challenge.json) | Known-pairing phase game, synthetic scores | All three batches clear the separate and trusted-parity ceilings |
 | [blind](../examples/blind.json) | Hidden pairing and sign, synthetic score | Joined factor weight at least 22.00%, allowing other systems in the factor |
+| [cover](../examples/cover.json) | Printed Ge means with a 0.02 debit | At least 60% genuine four-site weight under a common input |
+| [skew](../examples/skew.json) | Synthetic unequal floors | Rank at least three across all pair cuts in more than 92.63% of every ensemble |
+| [eight](../examples/eight.json) | Proposed eight-site coincidence test | Over 76.12% genuine weight |
+| [order](../examples/order.json) | Ge ramp with a prospective diagonal readout | A conditional reversal, with later advantage over 0.08109 |
+| [order-counts](../examples/order-counts.json) | Hypothetical three-batch counts | All five tests pass, with no calibration conflict |
+| [transfer](../examples/transfer.json) | Ge means, separate ensembles, ±0.05 | Randomized output concurrence decreases by at least 0.12 |
+| [pair-counts](../examples/pair-counts.json) | Four hypothetical counts, aligned input per program | Exported concurrence decreases by at least 0.28176 |
+| [routing](../examples/routing.json) | Side intervals and a proposed third measurement | Entangled randomized outputs change from sides to diagonals |
 | [ring](../examples/ring.json) | Partial thermal spectrum of an eight-spin control | Above 46.99% of adjacent positions share a factor on average |
 
 ```sh
@@ -48,6 +56,23 @@ done
 ```
 
 A nonzero exit signals a malformed input, failed verification or other error. The status of the physical test is a field in the report. For a new input use `python3 -m quantum_ruler analyze input.json > my-report.json` followed by `python3 -m quantum_ruler verify input.json my-report.json`. Keep the original and the report together.
+
+## Pair order, complete cycles and experimental design
+
+```sh
+python3 -S -m quantum_ruler order --horizontal .78 --vertical .66
+python3 -S -m quantum_ruler order --horizontal .75 --vertical .63 --after-diagonal .77
+python3 -S -m quantum_ruler cycle --pairs 2 --first .995 --second .312
+python3 -S -m quantum_ruler cycle --pairs 4 --first .55 --second .55
+python3 -S -m quantum_ruler valence --error .02 --distance .10
+python3 -S -m quantum_ruler order-plan
+python3 -S -m quantum_ruler verify examples/order-counts.json reports/order-counts.json
+python3 -m unittest tests.test_order tests.test_order_counts tests.test_cover tests.test_valence tests.test_routing -v
+```
+
+The first run puts the diagonal maximum between 0.041205654471 and 0.041205654472. These are endpoints for the **maximum**, not a lower bound on the actual pair. The second run uses a hypothetical new measurement. The asymmetric example shows why an optimized witness can be stronger than the sum. The [cycle verifier](cover.md) reads the proposed mixture and support direction from a report. It checks both without optimizing. The `valence` command applies the separate distance allowance only to the mismatch fields. The example forces at least 0.20 genuine weight in each input under those assumptions.
+
+The [fixed-sample design](shots.md) uses 5,641, 8,746 and 6,031 independent trials. When comparing to a run, preserve the predeclared direction, risk, error allowances, site labels, counts and trial totals. The [source summary](../quantum_ruler/data/valence.json) is separate. The new diagonal inputs and all worked germanium counts are hypothetical.
 
 ## Diamond, counterexamples and orbital sites
 
@@ -79,7 +104,7 @@ python3 -S -m quantum_ruler moment --lower 6 --response trace
 Use a clean virtual environment. Running from source with just NumPy installed also works. The reference environment used Python 3.12, NumPy 2.3.5 and Apple Clang. Git is needed to fetch the two processed tables and the detector example. A C++17 compiler with 128-bit integers is needed for the full tests and the two spin comparison kernels.
 
 ```sh
-git clone --branch v0.4.1 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
+git clone --branch v0.5.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
 cd quantum-ruler
 python3 -m venv .venv
 . .venv/bin/activate

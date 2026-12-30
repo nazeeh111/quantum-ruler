@@ -40,6 +40,27 @@ def parser():
     a.add_argument("--lower",type=Q,required=True,help="GHZ projector lower expectation")
     a.add_argument("--loss",type=Q,default=Q(0),help="maximum loss from ideal parity correction on the same input")
     from .isotope import SCENARIOS
+    a=sub.add_parser("valence",help="replay the Ge square with a joint probability error budget")
+    a.add_argument("--error",type=Q,required=True,help="absolute error per mean, including transfer")
+    a.add_argument("--distance",type=Q,default=Q(0),help="upper trace distance in the separate mismatch test only")
+    a=sub.add_parser("order-plan",help="allocate three batches to test a reversal of pair order")
+    a.add_argument("--target",type=Q,nargs=3,metavar=("H","V","D"),default=list(map(Q,(".78",".66",".8"))),
+                   help="target detected rates for two initial settings and one later setting")
+    a.add_argument("--tangent",type=Q,default=Q(".915"),help="fixed tangent parameter in (2/3, 3/2)")
+    a.add_argument("--risk",type=Q,default=Q(".01"))
+    a.add_argument("--miss",type=Q,default=Q(".05"))
+    a.add_argument("--false-positive",type=Q,default=Q(".01"))
+    a.add_argument("--operator-error",type=Q,default=Q(".003"))
+    a.add_argument("--drift",type=Q,default=Q(".005"))
+    a=sub.add_parser("order",help="bound all six original pair concurrences from joint tests on four qubits")
+    a.add_argument("--horizontal",type=Q,required=True,help="joint probability floor for pairs 12 and 34")
+    a.add_argument("--vertical",type=Q,required=True,help="joint probability floor for pairs 23 and 14")
+    a.add_argument("--after-diagonal",type=Q,help="joint floor for pairs 13 and 24 on a later preparation")
+    a=sub.add_parser("cycle",help="minimum ensemble weight required by two ideal covering probability floors")
+    a.add_argument("--pairs",type=int,required=True,help="number of pairs per matching on one alternating cycle")
+    a.add_argument("--dimension",type=int,default=2,help="local Hilbert dimension")
+    a.add_argument("--first",type=Q,required=True)
+    a.add_argument("--second",type=Q,required=True)
     a=sub.add_parser("isotope",help="diamond geometry with the nitrogen included")
     a.add_argument("--profile",choices=SCENARIOS,default="wide")
     a.add_argument("--errors",type=Q,default=Q(2))
@@ -179,6 +200,21 @@ def dispatch(a):
     if k=="lattice":
         from .lattice import reconstruct
         return reconstruct()
+    if k=="valence":
+        from .valence import sensitivity, OBS
+        return dict(source=OBS,kind="printed summaries with a hypothetical joint error bound",
+                    bounds=sensitivity(a.error,a.distance))
+    if k=="order-plan":
+        from .order_counts import plan
+        return plan(a.target,(a.tangent,a.risk,a.miss,a.false_positive,a.operator_error,a.drift))
+    if k=="order":
+        from .order import first, compare
+        if a.after_diagonal is None:
+            return first(a.horizontal,a.vertical)
+        return compare(a.horizontal,a.vertical,a.after_diagonal)
+    if k=="cycle":
+        from .cover import compute
+        return compute(a.dimension,a.pairs,a.first,a.second)
     if k=="isotope":
         from .isotope import profile
         return profile(a.profile,a.errors,a.bias)

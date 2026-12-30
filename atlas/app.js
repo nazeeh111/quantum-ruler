@@ -4,14 +4,14 @@ const save = document.getElementById('save');
 const $ = s=>document.getElementById(s);
 const n = x=>(''+x).split('/').map(Number).reduce((a,b)=>a/b);
 const agentRoot = 'https://github.com/nazeeh111/quantum-ruler';
-const version='0.4.1';
+const version='0.5.0';
 const record = typeof RECORDS === 'undefined' ? null : RECORDS;
 const ref = record?.reference;
 let route = '', exported = null;
 const pick = { temp:0, assumptions:0, b:2, c:3, net:0, cut:10, placement:5, tilt:22, chill:50, overlap:2,
   oxideTemp:0, response:2, retention:4, strict:true, wave:8, probe:1 };
 const dash='—';
-const materialRoutes = ['dimpy','diamond','kybse2','kcuf3','bpcb','copper','cftd','sr2cuo3','echo','sweep','bridges','nuclei','gradient'];
+const materialRoutes = ['dimpy','diamond','kybse2','kcuf3','bpcb','copper','cftd','sr2cuo3','germanium','routing','echo','sweep','bridges','nuclei','gradient'];
 const flo = (x,d=2)=>(Math.floor(n(x)*10**d)/10**d).toFixed(d);
 const pc = (x,d=1)=>flo(100*n(x),d)+'%';
 const join = items=>items.join('');
@@ -378,8 +378,8 @@ function peak(key){
   update();return update;
 }
 
-const testRoutes=['scans','test','fisher','plaquette','repeat','quartet','tags','nitrogen','blind'];
-const testNav=()=>`<nav class="subtabs" aria-label="Measurement type">${join([['scans','Channel contrast'],['test','Bond averages'],['fisher','Fisher density'],['plaquette','Four spins'],['repeat','Carbon pair'],['nitrogen','Nitrogen'],['quartet','Dimer pair'],['tags','Pulse tags'],['blind','Hidden sign']].map(([id,name])=>`<a href="#${id}" ${route===id?'aria-current="page"':''}>${name}</a>`))}</nav>`;
+const testRoutes=['scans','test','fisher','plaquette','repeat','quartet','tags','nitrogen','blind','order','cycle','shots'];
+const testNav=()=>`<nav class="subtabs" aria-label="Measurement type">${join([['scans','Channel contrast'],['test','Bond averages'],['fisher','Fisher density'],['plaquette','Four spins'],['repeat','Carbon pair'],['nitrogen','Nitrogen'],['quartet','Dimer pair'],['tags','Pulse tags'],['blind','Hidden sign'],['order','Pair order'],['cycle','Spin cycle'],['shots','Three batches']].map(([id,name])=>`<a href="#${id}" ${route===id?'aria-current="page"':''}>${name}</a>`))}</nav>`;
 const unit=1000000000n;
 const filterUnit=10000000000n;
 function decimal(raw) {
@@ -1015,9 +1015,10 @@ function probeView(){
 const studyPairs = {
   dimpy:[['dimpy','Ladder length'],['sweep','Magnetic sweep']],
   diamond:[['diamond','Five carbons'],['nuclei','With nitrogen'],['gradient','Field challenge'],['echo','Room-temperature echo']],
+  germanium:[['germanium','Pair order and rank'],['routing','Diagonal experiment']],
   copper:[['copper','Individual bonds'],['bridges','Two dimers']]
 };
-const related={sweep:'dimpy',nuclei:'diamond',gradient:'diamond',echo:'diamond',bridges:'copper'};
+const related={routing:'germanium',sweep:'dimpy',nuclei:'diamond',gradient:'diamond',echo:'diamond',bridges:'copper'};
 function studyLinks(){
   const parent=related[route]||route,pair=studyPairs[parent];
   if(!pair)return '';
@@ -1594,12 +1595,409 @@ function blind(){
   return binder(draw,Object.fromEntries(ids.map(id=>[id,()=>sample=false])));
 }
 
+// Lower and upper limits in these panels are directional, including at
+// display precision. Keep the integer comparisons separate from graphics.
+function shortBound(value,places=3,upper=false){
+  const [whole,rest='']=String(value).split('.');
+  return fmt(BigInt(whole+rest),10n**BigInt(rest.length),places,upper);
+}
+function geSquare(cx,cy,r,mode){
+  const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[cx+r*x,cy+r*y]);
+  let g='';
+  for(const [i,j,k] of [[0,2,'diagonal'],[1,3,'diagonal'],[0,1,'horizontal'],[2,3,'horizontal'],[1,2,'vertical'],[3,0,'vertical']]){
+    const [x1,y1]=pts[i],[x2,y2]=pts[j],diagonal=k==='diagonal';
+    const hi=mode==='sides'?!diagonal:mode==='diagonal'?diagonal:mode===k;
+    const ink=hi?'var(--data)':mode==='open'?'var(--muted)':'var(--warn)';
+    g+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${ink}" stroke-width="${hi?4:1.6}" ${hi?'':'stroke-dasharray="4 5"'}/>`;
+  }
+  pts.forEach(([x,y],i)=>g+=dot(x,y,12,'var(--control)')+dot(x,y,11,'var(--surface)')+text(x,y+4,i+1,'middle','blue'));
+  return g;
+}
+function geDiagram(width,row){
+  const w=Math.max(250,Math.floor(width)),wide=w>475,xx=wide?Math.min(128,w*.18):w/2;
+  const a=wide?2*xx+12:9,b=w-12,t=wide?22:184;
+  const strong=row.status==='sides stronger';
+  let g=geSquare(xx,wide?88:80,wide?59:54,strong?'sides':'open');
+  for(const [i,name,key] of [[0,'Horizontal','horizontal_lower_each'],[1,'Vertical','vertical_lower_each'],[2,'Diagonals','diagonal_upper_each']]){
+    const y=t+i*53,end=a+(b-a)*n(row[key]),ceiling=i===2;
+    g+=text(a,y,name,'start')+text(b,y,(ceiling?'≤ ':'≥ ')+shortBound(row[key],4,ceiling),'end');
+    g+=line(a,y+15,b,y+15,'var(--rule)',4)+line(ceiling?a:end,y+15,ceiling?end:b,y+15,ceiling?'var(--warn)':'var(--data)',4)+dot(end,y+15,4.7,ceiling?'var(--warn)':'var(--data)');
+  }
+  g+=text(a,t+148,0,'start')+text((a+b)/2,t+148,'Concurrence')+text(b,t+148,1,'end');
+  return svg(w,t+158,g,'Sites 1 to 4 clockwise. Blue intervals are allowed side concurrences from the lower bounds. Amber is the diagonal interval from the upper bound. '+(strong?'All sides beat both diagonals.':'Their order is open.'));
+}
+function germanium(){
+  const m=ref.germanium,r=ref.pair_order;
+  let init=0,error=4;
+  view.innerHTML=title('Germanium','Can two measurements rank all six pairs in a square of spin qubits?',label('Printed means · conditional','amber'))+`<div class="layout">
+    ${panel('Which pairs are stronger?',`<dl class="metrics" id="geRead" aria-live="polite"></dl>
+      <figure class="art" id="geBounds"></figure><p class="decision" id="geDecision"></p>
+      <p id="geMeaning"></p><p class="small">Concurrence measures the entanglement left in two spins after discarding the other two. The intervals run from 0 to 1. Each applies to both pairs of that type. The diagram highlights a forced ordering in blue.</p>`,label('Individual pairs'),'major')}
+    ${panel('Experimental assumptions',`${select('geInit','Starting dimers',['Horizontal','Vertical'],init)}
+      <div class="range-label"><label for="geErr">Error per mean</label><output id="geValue" for="geErr"></output></div>
+      <input id="geErr" type="range" min="0" max="30" step="1" value="4">
+      <dl class="facts" id="geInput"></dl>
+      <p class="small">The error in percentage points (pp) must cover statistics, rounding, pair labels and transfer to a common input. The published means alone do not establish these limits.</p>
+      <div class="links"><a class="external" href="#order">Test new probabilities</a>${note('order','Sharp bound')}</div>`)}
+    ${panel('What four spins must share',`<div id="geRanks"></div>
+      <p>Each row is a separate lower bound on the share of every pure-state decomposition with the named property. Even the split can vary between components. Rank counts the number of independent terms required across a cut.</p>
+      <p class="small">The last row requires rank four on both matching cuts and at least three on the diagonal cut, in the same components. The three minima need not describe one decomposition.</p>
+      <div class="links"><a class="external" href="#cycle">Test a longer cycle</a>${note('cover','Two-covering proof')}</div>`)}
+    ${panel('If the inputs differ',`<p id="geDrift"></p><p>Two mixtures of split states fit 0.78 and 0.66 separately. A common input must be established independently. The distance test also assumes consistent measurement axes.</p>${note('valence','Construction and drift')}`)}
+    ${panel('What changes after a pulse?',`<p id="gePulse"></p><dl class="facts" id="geExport"></dl>
+      <p class="small">Choose a setting fairly, keep one random pair from it, align it locally, randomize its common spin orientation and forget the labels. This defines an output even if the settings see different inputs. No such output was physically collected here.</p>
+      <div class="links"><a class="external" href="#routing">Try the proposed diagonal test</a>${note('routing','Output protocol')}</div>`)}
+    ${panel('Where the numbers came from',`<p>Wang and colleagues reported joint singlet readouts after roughly 140 ns ramps on four Ge/SiGe hole spins at 1 mT. A separate preparation used an exchange pulse on sites 2 and 3.</p>
+      <p>The vertical indices in the S7 prose overlap. We use 23 and 14 following the S9 caption and Methods. Confirm that assignment before drawing an experimental conclusion. We used printed summaries, without the underlying shots.</p>
+      <div class="links">${source(ref.sources.germanium[0],'Article')}${source(ref.sources.germanium[1],'Supplement')}${note('valence','Assumptions')}</div>`)}
+    </div>`;
+  function draw(){
+    const prep=m.source.preparations[init],v=m.grid[error][prep.id],o=r.inputs[prep.id],before=o.grid[error],strict=before.status==='sides stronger';
+    const err=(error/2).toFixed(1),span=(Number(o.debit_boundary.sufficient)*100).toFixed(3);
+    const [h,y]=prep.values,sep=v.separate,align=v.aligned;
+    $('geValue').value=err+' pp';
+    $('geErr').setAttribute('aria-valuetext',err+' percentage points per mean');
+    $('geInput').innerHTML=keyval('Horizontal mean',h)+keyval('Vertical mean',y)+
+      keyval('Corrected floors',n(before.horizontal_floor).toFixed(3)+' · '+n(before.vertical_floor).toFixed(3))+keyval('Order lost near',span+' pp');
+    $('geRead').innerHTML=metric('All sides ≥',shortBound(n(before.vertical_lower_each)<n(before.horizontal_lower_each)?before.vertical_lower_each:before.horizontal_lower_each,3))+metric('Each diagonal ≤',shortBound(before.diagonal_upper_each,4,true))+
+      metric('Gap ≥',strict?shortBound(before.advantage_lower,4):dash);
+    $('geDecision').textContent=strict?'Every side beats both diagonals':'The measurements allow a tie or a reversal';
+    $('geMeaning').textContent=strict?'The diagonal pairs were never tested directly. Even the most entangled diagonals compatible with both floors fall short of the weakest side.':'Some four-spin states meet both lower limits while at least one diagonal matches or beats a side. The actual order is unknown.';
+    scene('geBounds',w=>geDiagram(w,before));
+    const names=['All four joined','Rank ≥ 3 on all pair cuts','Full on rows and columns, third ≥ 3'];
+    $('geRanks').innerHTML=table(['Required in one component','Weight ≥'],v.profiles.map((p,i)=>[names[i],fmt(BigInt(p.weight_lower.replace('.','')),10000000000n,2)+'%']));
+    $('geDrift').textContent='With the selected error, two split preparations would need trace distance of at least '+shortBound(v.mismatch.minimum_distance[0],4)+' on a scale from 0 to 1.';
+    $('gePulse').textContent=sep.status==='decrease'?'The ramp would export more entanglement than the pulse program even if readout settings select different ensembles. The decrease in concurrence is at least '+shortBound(sep.decrease_lower,4)+'.':'The separate-ensemble intervals overlap. The comparison no longer forces a decrease.';
+    $('geExport').innerHTML=keyval('Ramp output ≥',shortBound(sep.before.concurrence[0],3))+keyval('Pulse output ≤',shortBound(sep.after.concurrence[1],3,true))+
+      keyval('Decrease with common axes and state ≥',align.status==='decrease'?shortBound(align.decrease_lower,4):dash);
+    exported={material:'Ge/SiGe square',kind:m.kind,preparation:prep,exchange:m.source.preparations[2],error_per_mean:m.grid[error].error,
+      pairs:before,threshold:o.debit_boundary,profiles:v.profiles,comparisons:v,caveat:m.source.combination_caveat,labels:m.source.label_caveat,
+      assumptions:'Side ordering and rank need two joint projections on one four-qubit ensemble. Other statements use the separate models indicated.',sources:m.source.sources};
+  }
+  return binder(draw,{geInit:v=>init=+v,geErr:v=>error=+v});
+}
+
+function routing(){
+  const d=ref.diagonal,keys=['horizontal','vertical','diagonal'];
+  let j=28;
+  view.innerHTML=title('A third measurement','Which choice of pairs could supply entanglement after an exchange pulse?',label('Proposed experiment','amber'))+`<div class="layout">
+    ${panel('Output after a random choice of edge',`<p id="rtCall" class="decision" aria-live="polite"></p>
+       <div id="rtTable"></div><p id="rtWhy"></p><p class="small">A zero proves separability of this randomized output. Individual pairs could still be entangled. Each positive lower limit also applies to both original pairs in that row.</p>`,label('Concurrence'),'major')}
+    ${panel('Proposed joint readout',`<div class="range-label"><label for="rtFloor">Diagonal floor after pulse</label><output id="rtValue" for="rtFloor"></output></div>
+      <input type="range" min="0" max="50" value="28" step="1" id="rtFloor">
+      <div class="seg"><button id="rtNone">Unknown</button><button id="rtOK">0.56</button><button id="rtBad">0.88</button></div>
+      <p class="small">All side probabilities have ±0.05 total error. The diagonal floor is a proposed corrected result. The first preparation needs no diagonal readout.</p><dl class="facts">${keyval('Ramp side means','0.78 · 0.66')}${keyval('Pulse side means','0.13 · 0.21')}</dl>`)}
+    ${panel('One output per copy',`<p>Choose an orientation, retain a random pair in it, rotate the two spins together at random and discard the pair label. One common four-qubit input per program and consistent measurement axes are required.</p>
+      <p>This calculation checks every probability interval against the triangle formed by the square roots of the three joint probabilities. Its total squared length cannot exceed 1.5. Even an extremely high measured floor can fail this check.</p>
+      <div class="links">${note('routing','Construction and proof')}<a href="#order" class="external">Compare the original pairs</a></div>`)}
+    ${panel('One way to measure it',`<p>Apply a calibrated exchange of sites 2 and 3 before a horizontal assay. Verify the entire operation against independent control states. Reusing a preparation pulse to define the readout can fake the effect.</p>
+      <div class="links">${source(ref.sources.germanium[0],'Side measurements')}${note('valence','Calibration requirements')}</div>`)}
+    </div>`;
+  function draw(){
+    const a=d.grid[j],b=a.result,valid=a.status!=='inconsistent';
+    const out=v=>v.verdict==='separable'?'0':shortBound(v.exported_lower)+' – '+shortBound(v.exported_upper,3,true);
+    const names=['Horizontal','Vertical','Diagonal'];
+    $('rtFloor').value=j;
+    $('rtValue').value=n(a.diagonal_lower).toFixed(2);
+    $('rtFloor').setAttribute('aria-valuetext',n(a.diagonal_lower).toFixed(2));
+    $('rtTable').innerHTML=table(['Pairing','Ramp','Pulse'],keys.map((k,i)=>[names[i],out(d.first.edges[k]),valid?out(b.edges[k]):dash]));
+    $('rtCall').textContent=!valid?'These intervals cannot come from one pulse state':a.status==='unresolved'?'The change is unresolved':'Entangled outputs switch from sides to diagonals';
+    $('rtWhy').textContent=!valid?'Check pulse timing, qubit assignment and the joint calibration. No pulse result follows from conflicting inputs.':a.status==='unresolved'?'A compatible floor strictly above one half would establish both an entangled diagonal output and separable side outputs after the pulse.':'The table describes what this hypothetical measurement would certify. The published side means alone leave the diagonal result open.';
+    exported={kind:d.kind,before:d.first,after:b,status:a.status,after_diagonal_min:a.diagonal_lower,side_error:d.error,
+      sources:ref.germanium.source,assumptions:'Aligned axes and one common state per preparation. Concurrence after twirling and a fair choice of edge.'};
+  }
+  for(const [id,k] of [['rtNone',0],['rtOK',28],['rtBad',44]])$(id).onclick=()=>{j=k;draw()};
+  return binder(draw,{rtFloor:v=>j=+v});
+}
+
+// Integer arithmetic. An entered probability is an integer divided by
+// 10^9. Radical upper bounds carry 36 decimal places until display.
+const highUnit=10n**36n;
+const upperRoot=x=>{const a=integerRoot(x);return a*a===x?a:a+1n};
+function twoFloors(p,q,d,scale=unit){
+  const x=p>q?p:q,y=p>q?q:p;
+  const b=d*d-1n,r=d*d*y-x-b*(scale-x);
+  return 2n*d*x<=(d+1n)*scale||r<=0n||r*r<=4n*b*x*(scale-x);
+}
+function originalCap(a,b){
+  const u=highUnit,p=(a>b?a:b)*(u/unit),q=(a>b?b:a)*(u/unit);
+  if(4n*p<=u)return u;
+  const k=12n*q-2n*p-u;
+  if(k<0n||k*k<12n*p*(u-p)){
+    const z=u/2n-p+upperRoot(3n*p*(u-p));
+    return z<0n?0n:z;
+  }
+  const e=6n*u-8n*(p+q-upperRoot(p*q));
+  if(e<0n)throw Error('Incompatible projections');
+  const r=upperRoot(p*u)+upperRoot(q*u)+upperRoot(e*u);
+  const z=(2n*r*r+9n*u-1n)/(9n*u)-u;
+  return z<0n?0n:z>u?u:z;
+}
+function orderVerdict(h,v,z){
+  if(!twoFloors(h,v,2n))return {status:'inconsistent'};
+  const p=h>v?h:v,q=h>v?v:h,a=3n*p+4n*q-2n*unit;
+  const initial=2n*q>unit&&a>0n&&a*a>16n*p*q,later=4n*z>3n*unit;
+  const s=x=>(2n*x>unit?2n*x-unit:0n)*(highUnit/unit),d=originalCap(p,q),w=originalCap(z,0n);
+  const ub=x=>fmt(x,highUnit,12,true).replace('−','-'),lb=x=>fmt(x,highUnit,12).replace('−','-');
+  return {status:initial&&later?'strict reversal':'unresolved',sides_before:initial,diagonals_after:later,
+    initial_horizontal_min:lb(s(h)),initial_vertical_min:lb(s(v)),initial_diagonal_max:ub(d),
+    later_diagonal_min:lb(s(z)),later_side_max:ub(w),initial_margin_lower:lb(s(q)-d),later_margin_lower:lb(s(z)-w),
+    diagonal_change_lower_each:lb(s(z)-d),horizontal_change_upper_each:ub(w-s(h)),vertical_change_upper_each:ub(w-s(v))};
+}
+function orderDiagram(width,v){
+  const w=Math.max(246,Math.floor(width)),r=Math.floor(Math.min(54,(w-80)/5)),cx=w/4;
+  const one=(mid,label,strong,choice)=>geSquare(mid,r+49,r,strong?choice:'open')+text(mid,16,label)+text(mid,2*r+94,strong?(choice==='sides'?'Sides lead':'Diagonals lead'):'Order open','middle',strong?'blue':'');
+  return svg(w,2*r+106,one(cx,'Initial',v.sides_before,'sides')+one(3*cx,'Later',v.diagonals_after,'diagonal')+line(2*cx,16,2*cx,2*r+94),
+    'Blue lines show a guaranteed ordering on the original pairs. Initial '+(v.sides_before?'sides lead':'order unresolved')+'. Later '+(v.diagonals_after?'diagonals lead':'order unresolved')+'.');
+}
+const chanceInput=raw=>{const v=decimal(raw);return v===null||v<0n||v>unit?null:v};
+function orderView(){
+  const ids=['ordH','ordV','ordZ'];
+  let demo=true;
+  view.innerHTML=title('Test a measurement','Do all four sides and both diagonals exchange places in the pair ranking?',label('Four spins'))+testNav()+`<div class="layout">
+    ${panel('Three joint probability floors',`<div class="inputs">${inputBox('ordH','Initial · 12 and 34','0.75')}${inputBox('ordV','Initial · 23 and 14','0.63')}${inputBox('ordZ','Later · 13 and 24','0.77')}</div>
+      <div class="links"><button id="ordPlan">Proposed run</button><button id="ordTie">Equality case</button><button id="ordBad">Conflict</button><button id="clear">Clear</button></div>
+      <p class="decision" id="ordCall" aria-live="polite"></p>
+      <div id="ordTable"></div><p class="small" id="ordWhy"></p>`,'','major')}
+    ${panel('Six individual pair states',`<figure id="ordDiagram" class="art"></figure>
+      <p>Blue marks a set of pairs whose weakest member must beat every dashed pair. An open order leaves ties or other rankings possible.</p>
+      <p class="small">The figures compare the original two-spin concurrences, on a scale from zero to one. They do not use a random choice of pair.</p>`)}
+    ${panel('What to enter',`<p>Number the sites clockwise starting at the top left. Each number must lower-bound the probability that both pairs in one matching pass their maximally entangled state tests on the same trial. Never multiply separate marginal probabilities.</p>
+      <p>Charge statistical uncertainty, imperfect effects, losses and drift before entry. The first two tests must see a common four-qubit state. No alignment of the different analyzers is assumed. The third test concerns a new preparation.</p>
+      <div class="links">${note('order','Bound and attaining states')}<a href="#germanium" class="external">Germanium source</a><a href="#shots" class="external">Design the run</a></div>`)}
+    ${panel('Why three readings suffice',`<p>A high joint probability puts a floor on the entanglement in each tested pair. It also caps what can remain in the other pairings. The first two settings tighten that cap together.</p><p>The later reading must strictly exceed 0.75 for the diagonals to lead every side. The example is a proposal. No diagonal measurement is claimed.</p>`)}
+    </div>`;
+  function draw(){
+    const raw=ids.map(id=>$(id).value.trim()),a=raw.map(chanceInput);
+    $('ordTable').innerHTML='';$('ordDiagram').innerHTML='';
+    if(a.includes(null)){
+      $('ordCall').textContent='Enter three lower bounds between 0 and 1';
+      $('ordWhy').textContent='Use up to nine decimal places. Zero means no constraint on that probability.';
+      exported=null;save.disabled=true;return;
+    }
+    save.disabled=false;
+    const v=orderVerdict(...a);
+    const event=reported_lower=>({reported_lower,false_positive_cap:'0',additional_debit:'0'});
+    const input={schema:'qr-order/1',kind:'design',sites:['1','2','3','4'],normalization:'joint-two-maximally-entangled-pairs',
+      source:demo?'Atlas illustration with hypothetical later preparation':'User-provided sensitivity in the atlas',
+      assumptions:'Calibrated joint projections. One initial four-qubit state across both settings, separate later program. Floors after all corrections.',
+      before_horizontal:event(raw[0]),before_vertical:event(raw[1]),after_diagonal:event(raw[2])};
+    exported={input,...v};
+    if(v.status==='inconsistent'){
+      $('ordCall').textContent='The first two floors are incompatible';
+      $('ordWhy').textContent='Even a fully entangled state cannot meet these constraints. Check sampling, the common input and calibration. No order follows.';
+      return;
+    }
+    const ge=x=>'≥ '+shortBound(x,4),le=x=>'≤ '+shortBound(x,4,true);
+    $('ordCall').textContent=v.status==='strict reversal'?'Every side leads first. Both diagonals lead later.':'A full reversal is unresolved';
+    $('ordTable').innerHTML=table(['Each pair','Initial','Later'],[
+      ['Horizontal',ge(v.initial_horizontal_min),le(v.later_side_max)],['Vertical',ge(v.initial_vertical_min),le(v.later_side_max)],
+      ['Diagonal',le(v.initial_diagonal_max),ge(v.later_diagonal_min)]]);
+    $('ordWhy').textContent=(demo?'Illustrative inputs. ':'Entered limits. ')+(n(v.diagonal_change_lower_each)>0?'Each diagonal must gain at least '+shortBound(v.diagonal_change_lower_each,5)+' concurrence. ':'No increase is guaranteed on both diagonals. ')+
+      (v.status==='strict reversal'?'A change in rank alone does not imply that every side lost entanglement.':'An unresolved result leaves more than one order possible or permits a tie.');
+    scene('ordDiagram',w=>orderDiagram(w,v));
+  }
+  const set=values=>{demo=true;ids.forEach((id,i)=>$(id).value=values[i]);draw()};
+  $('ordPlan').onclick=()=>set(['.75','.63','.77']);$('ordTie').onclick=()=>set(['.75','.63','.75']);
+  $('ordBad').onclick=()=>set(['.82','.8','.9']);$('clear').onclick=()=>set(['','','']);
+  return binder(draw,Object.fromEntries(ids.map(id=>[id,()=>demo=false])));
+}
+
+// The search only proposes directions. Each lower bound uses both
+// support ceilings rounded upward with integer square roots.
+function cycleEstimate(first,second,pairs){
+  const H=highUnit,d=2n**BigInt(pairs-1),x=first>second?first:second,y=first>second?second:first;
+  if(!twoFloors(x,y,d))return {status:'inconsistent',profiles:[]};
+  function support(a,t){
+    return 4n*H+a*t+upperRoot((4n*H-a*t)**2n+64n*(H/(d*d))*t);
+  }
+  function one(a){
+    const evalAt=t=>{
+      const h=support(a,t),q=support(4n,t),v=8n*(x*H+y*t)-unit*h;
+      if(v<=0n)return 0n;
+      if(q<=h||v>unit*(q-h))throw Error('Inconsistent witness');
+      return v*H/(unit*(q-h));
+    };
+    const base=evalAt(H);
+    let best=base,at=H;
+    const tryAt=t=>{
+      const score=evalAt(t);
+      if(score>best){best=score;at=t}
+      return score;
+    };
+    // A uniform scan in the fourth root of t retains near-axis directions.
+    const scale=100n**4n;
+    for(let j=1n;j<100n;j++)tryAt(j**4n*H/scale);
+    if(best>0n&&at<H){
+      let low=0n,high=H;
+      for(let j=0;j<87;j++){
+        const a=(2n*low+high)/3n,b=(low+2n*high)/3n;
+        if(tryAt(a)<tryAt(b))low=a;else high=b;
+      }
+    }
+    return {profile:Number(a),sum_cap:fmt(support(a,H),8n*H,12,true),
+      equal_weight_lower:fmt(base,H,12),weight_lower:fmt(best,H,12),
+      excluded:best>0n,direction_numerator:String(at),direction_denominator:String(H)};
+  }
+  const profiles=(pairs===2?[1n,2n,3n]:[1n]).map(one);
+  return {status:profiles[0].excluded?'excluded':'unresolved',profiles,larger_first:first>=second,
+          quantum_sum_cap:fmt(d+1n,d,12,true)};
+}
+function cycleDiagram(width,pairs){
+  const w=Math.max(246,Math.floor(width)),r=Math.min(91,(w-35)/2),h=2*r+40;
+  let g='';
+  const pts=Array.from({length:2*pairs},(_,j)=>{
+    const a=Math.PI*(j+.5)/pairs-Math.PI/2;
+    return [w/2+r*Math.sin(a),r+20-r*Math.cos(a)];
+  });
+  pts.forEach(([x,y],i)=>{
+    const [a,b]=pts[(i+1)%pts.length];
+    g+=`<path d="M${x} ${y}L${a} ${b}" stroke="${i%2?'var(--warn)':'var(--data)'}" stroke-width="3" ${i%2?'stroke-dasharray="6 4"':''}/>`;
+  });
+  pts.forEach(([x,y],i)=>g+=dot(x,y,12,'var(--control)')+dot(x,y,11,'var(--surface)')+text(x,y+4,i+1,'middle','blue'));
+  return svg(w,h,g,'One cycle of '+2*pairs+' sites. The first test pairs odd labels with the next site. The second pairs even labels with the next, including the last with site 1.');
+}
+function cycleView(){
+  const ids=['cyFirst','cySecond'];
+  let index=0,demo=true;
+  view.innerHTML=title('Test a measurement','Can two ways of pairing a ring force all the spins to belong together?',label('4 to 16 qubits'))+testNav()+`<div class="layout">
+    ${panel('Two all-pair probabilities',`<div class="inputs">${select('cyPairs','Sites on one cycle',ref.germanium.cycles.map(c=>c.sites+' spins'),0)}
+      ${inputBox('cyFirst','First floor','0.76')}${inputBox('cySecond','Second floor','0.64')}</div>
+      <div class="links"><button id="cyGe">Ge example</button><button id="cyRing">Eight spins</button><button id="cySkew">Unequal inputs</button><button id="cyFail">Conflict</button><button id="clear">Clear</button></div>
+      <p class="decision" id="cyCall" aria-live="polite"></p>
+      <div id="cyTable"></div><p class="small" id="cyWhy"></p>`,'','major')}
+    ${panel('One alternating cycle',`<figure id="cyDiagram"></figure>
+      <div class="legendLine"><span>First pairing</span><span>Second pairing</span></div>
+      <dl id="cyBounds" class="facts"></dl>
+      <p class="small">Each setting tests every pair of one color together. The same qubit appears once in each setting.</p>`)}
+    ${panel('How to read the result',`<p>Each weight is the minimum share we can guarantee in every pure-state decomposition. The split can vary from term to term. Any unmeasured spins have already been discarded.</p>
+      <p>For four spins, the middle row demands rank at least three on all three pair cuts at once. The last requires full rank on the two matching cuts and at least three on the remaining cut. Each row stands on its own.</p>
+      <div class="links">${note('cover','Theorem and verifier')}<a href="#germanium" class="external">Germanium source</a></div>`)}
+    ${panel('What counts as a hit?',`<p>All pairs must pass maximally entangled state tests in one shot. Multiplying single-pair probabilities is unsafe. Both measurements must sample one common state and refer to the same sites.</p>
+      <p>Enter lower limits after paying for all uncertainty. The browser compares verified lower bounds at different weights. The Python instrument can also construct a matching state and check optimality.</p>`)}
+    </div>`;
+  function draw(){
+    const pairs=2+index,sites=2*pairs,raw=ids.map(id=>$(id).value.trim()),floors=raw.map(chanceInput),d=ref.germanium.cycles[index];
+    scene('cyDiagram',w=>cycleDiagram(w,pairs));
+    $('cyTable').innerHTML='';
+    $('cyBounds').innerHTML=keyval('Split sum ≤',shortBound(d.split_sum_cap,6,true))+keyval('Any input sum ≤',n(d.best_sum).toFixed(7).replace(/0+$/,''));
+    if(floors.includes(null)){
+      $('cyCall').textContent='Enter two floors between 0 and 1';
+      $('cyWhy').textContent='Use at most nine decimal places.';
+      exported=null;save.disabled=true;return;
+    }
+    save.disabled=false;
+    const result=cycleEstimate(...floors,pairs);
+    const matchings=[0,1].map(j=>Array.from({length:pairs},(_,i)=>[String(2*i+1+j),String((2*i+1+j)%sites+1)]));
+    const input={schema:'qr-cover/1',normalization:'joint-all-pairs-maximally-entangled',kind:'design',dimension:2,matchings,
+      source:demo?'Atlas illustration':'User-provided sensitivity in the atlas',
+      assumptions:'Calibrated joint projections of a common input. Both floors after all corrections.',
+      directions:raw.map(reported_lower=>({reported_lower,false_positive_cap:'0',additional_debit:'0'}))};
+    exported={input,...result};
+    if(result.status==='inconsistent'){
+      $('cyCall').textContent='No quantum state meets both floors';
+      $('cyWhy').textContent='The sum limit alone can miss an inconsistency. Check joint calibration and common preparation.';return;
+    }
+    const name=['All '+sites+' joined','Rank ≥ 3 on all pair cuts','Full rank on both, third ≥ 3'];
+    const asPct=v=>fmt(BigInt(v.replace('.','')),10000000000n,3)+'%';
+    $('cyTable').innerHTML=table(['Condition','Equal weights','Best tested'],result.profiles.map((r,i)=>[name[i],asPct(r.equal_weight_lower),r.excluded&&n(r.weight_lower)<.00001?'Positive at finer precision':asPct(r.weight_lower)]));
+    $('cyCall').textContent=result.status==='excluded'?'Some weight must join all '+sites+' spins':'No exclusion for these tested directions';
+    $('cyWhy').textContent=(demo?'Illustrative inputs. ':'Entered floors. ')+'All percentages are lower bounds. Giving one observation more weight can uncover a constraint that the simple sum misses. A zero leaves the corresponding property open.';
+  }
+  const set=(i,a,b)=>{
+    index=i;demo=true;
+    for(const [j,opt] of Array.from($('cyPairs').options).entries())opt.selected=j===i;
+    $('cyPairs').selectedIndex=i;
+    $('cyFirst').value=a;$('cySecond').value=b;draw();
+  };
+  $('cyGe').onclick=()=>set(0,'.76','.64');$('cySkew').onclick=()=>set(0,'.995','.312');
+  $('cyRing').onclick=()=>set(2,'.55','.55');$('cyFail').onclick=()=>set(0,'.99','.4');
+  $('clear').onclick=()=>set(index,'','');
+  return binder(draw,{cyPairs:v=>{index=+v;demo=false},cyFirst:()=>demo=false,cySecond:()=>demo=false});
+}
+
+// The five cutoffs are exact after clearing the denominators of each
+// score. Their strict radii were rounded to the next attainable integer.
+function shotDecision(counts){
+  const c=record.shots,weights=c.multipliers.map(BigInt),offsets=c.offsets.map(BigInt);
+  const x=counts.map(BigInt);
+  const pass=c.tests.map(t=>t.weights.reduce((a,w,i)=>a+x[i]*BigInt(w),0n)>=BigInt(t.minimum));
+  const guard=(i,v)=>{const a=v*weights[i]-offsets[i];return a<0n?0n:a};
+  const fits=y=>twoFloors(guard(0,y[0]),guard(1,y[1]),2n,BigInt(c.unit));
+  const ok=fits(x);
+  const windows=ref.order_plan.trials.map((total,i)=>{
+    let low=0n,high=BigInt(total);
+    for(const t of c.tests){
+      const need=BigInt(t.minimum)-t.weights.reduce((s,w,j)=>i===j?s:s+BigInt(w)*x[j],0n);
+      if(need>0n){
+        const w=BigInt(t.weights[i]);
+        if(!w)return null;
+        const v=(need+w-1n)/w;
+        if(v>low)low=v;
+      }
+    }
+    const test=v=>fits(x.map((k,j)=>j===i?v:k));
+    if(low>high||!test(low))return null;
+    let a=low;
+    while(a<high){
+      const m=(a+high+1n)/2n;
+      if(test(m))a=m;else high=m-1n;
+    }
+    return [Number(low),Number(high)];
+  });
+  return {status:!ok?'check calibration':pass.every(Boolean)?'strict reversal':'unresolved',
+    compatible_guard:ok,passing_scores:pass,one_at_a_time:windows};
+}
+function shotView(){
+  const config=record.shots.input,p=ref.order_plan,labels=['Horizontal','Vertical','Diagonal'],ids=['shH','shV','shD'];
+  const names=labels.map(s=>s.toLowerCase()),start=names.map(k=>config[k].joint);
+  let demo=true;
+  view.innerHTML=title('Test a measurement','Could three fixed batches demonstrate a reversal across six physical pairs?',label('Proposed run','amber'))+testNav()+`<div class="layout">
+    ${panel('Hits on both pairs in a single trial',`<div class="inputs">${join(ids.map((id,i)=>inputBox(id,labels[i]+' / '+p.trials[i].toLocaleString('en-US'),String(start[i]))))}</div>
+      <div class="links"><button id="shPlan">Example</button><button id="shEdge">One short</button><button id="shBad">Conflict</button><button id="clear">Clear</button></div>
+      <p id="shCall" class="decision" aria-live="polite"></p><div id="shChoices"></div><p id="shText"></p>
+      <p class="small">Each window changes just that row, holding the other two counts fixed. Never combine the three minima or continue sampling until the test passes.</p>`,'','major')}
+    ${panel('Why these numbers?',`<dl class="metrics compact">${metric('Total trials',p.total.toLocaleString('en-US'))}${metric('False claim','≤ 1%')}${metric('Miss','≤ 5%')}</dl>
+      <p class="small">The two risks assume the fixed protocol and independently established detector limits. The miss bound needs mean detected rates of at least 0.78, 0.66 and 0.80.</p>
+      <dl class="facts">${keyval('Equal batches',p.total_if_all_equal.toLocaleString('en-US'))}${keyval('Trials saved',(p.total_if_all_equal-p.total).toLocaleString('en-US'))}${keyval('Direction parameter',n(p.tangent).toFixed(3))}</dl>
+      <p>The allocation minimizes the specified Hoeffding sample-size inequalities. Different statistical methods can need different totals.</p>${note('shots','Power calculation')}`)}
+    ${panel('One decision',`<p>The first state must have every side pair stronger than both diagonals. The later state must have both diagonals stronger than every side. Count independent trials in the three fixed settings, keeping all losses. The reported risk applies to the combined reversal only.</p>
+      <p>Five linear tests must pass together. A separate check withholds the claim if the two initial rates conflict with any common four-qubit state under the stated intervals.</p>
+      <div class="links"><a href="#order" class="external">Test probability limits</a><a href="#germanium" class="external">Read the side data</a>${note('order','Pair proof')}</div>`)}
+    ${panel('Required calibration',`<p>Joint false positive limit 1%, effect error 0.003 and probability drift 0.005. The first batches use one common input. The diagonal test uses a new preparation. These assumptions require independent controls.</p>
+      <p>The count targets are hypothetical. The published germanium experiment supplied the motivation for the first two rates.</p>${note('valence','Readout assumptions')}`)}
+    </div>`;
+  function draw(){
+    const values=ids.map(id=>$(id).value.trim());
+    $('shChoices').innerHTML='';
+    if(!values.every((s,i)=>/^\d{1,9}$/.test(s)&&Number(s)<=p.trials[i])){
+      $('shCall').textContent='Enter whole hit counts within each batch';
+      $('shText').textContent='The trial totals are fixed. Use the source instrument to design other batch sizes.';
+      exported=null;save.disabled=true;return;
+    }
+    const counts=values.map(Number),r=shotDecision(counts);
+    $('shCall').textContent=r.status==='strict reversal'?'The counts pass the reversal test':r.status==='unresolved'?'No reversal established':'Check the initial rates and calibration';
+    const words=['Initial · 12 and 34','Initial · 23 and 14','Later · 13 and 24'];
+    $('shChoices').innerHTML=table(['Pairing','Hits','Passing window'],words.map((s,i)=>[s,counts[i].toLocaleString('en-US'),r.one_at_a_time[i]?.map(v=>v.toLocaleString('en-US')).join(' – ')||'None']));
+    $('shText').textContent=(demo?'Proposed counts. ':'Entered counts. ')+(r.compatible_guard?
+      r.passing_scores.filter(Boolean).length+' of 5 inequalities pass. All are needed for the one predeclared decision.':'Even after allowances the side readouts conflict. No ranking follows.');
+    save.disabled=false;
+    const input={...config,source:demo?'Atlas count illustration':'User-entered counts under the fixed atlas design'};
+    names.forEach((k,i)=>input[k]={trials:p.trials[i],joint:counts[i]});
+    exported={input,...r};
+  }
+  const set=values=>{demo=true;ids.forEach((id,i)=>$(id).value=String(values[i]));draw()};
+  $('shPlan').onclick=()=>set(start);$('shEdge').onclick=()=>set([start[0],start[1],4704]);
+  $('shBad').onclick=()=>set(p.trials);$('clear').onclick=()=>set(['','','']);
+  return binder(draw,Object.fromEntries(ids.map(id=>[id,()=>demo=false])));
+}
+
 function guide(){
   exported={...ref};
   view.innerHTML=title('Reading the evidence','The same experiment can constrain a model while leaving a direct test open.')+`<div class="layout">
     ${panel('What “required” means',`<p>Imagine writing the state of a crystal as a random choice of products of smaller quantum states. Within one product, each independent group of spins is a <strong>factor</strong>. The groups can change with every choice.</p>
       <p>A positive lower bound means every such explanation needs some weight on the specified structure. It need not occur at the same location each time. The length is a minimum span of one group, not a correlation decay length.</p>${note('geometry')}<div class="readNav"><a href="#swaps">Two hidden thresholds <span>Change the temperature</span></a><a href="#limits">Identical spectra <span>What a probe can miss</span></a><a href="#probe">Optimize a probe <span>Constructed control</span></a></div>`)}
-    ${panel('Eight materials',`<div class="readNav"><a href="#dimpy">DIMPY <span>Ladder length and magnetic work</span></a><a href="#nuclei">Diamond <span>Nuclear geometry and field tests</span></a><a href="#kybse2">KYbSe₂ <span>Diameter on a triangular layer</span></a><a href="#kcuf3">KCuF₃ <span>Size from a neutron peak</span></a><a href="#bpcb">BPCB <span>Four spins in a field</span></a><a href="#copper">Copper nitrate <span>Dimer pairs across temperature</span></a><a href="#cftd">CFTD <span>Branching in two dimensions</span></a><a href="#sr2cuo3">Sr₂CuO₃ <span>Fluctuating spin occupancy</span></a></div>`)}
+    ${panel('Nine materials',`<div class="readNav"><a href="#dimpy">DIMPY <span>Ladder length and magnetic work</span></a><a href="#nuclei">Diamond <span>Nuclear geometry and field tests</span></a><a href="#germanium">Germanium <span>Side pairs and diagonals</span></a><a href="#kybse2">KYbSe₂ <span>Diameter on a triangular layer</span></a><a href="#kcuf3">KCuF₃ <span>Size from a neutron peak</span></a><a href="#bpcb">BPCB <span>Four spins in a field</span></a><a href="#copper">Copper nitrate <span>Dimer pairs across temperature</span></a><a href="#cftd">CFTD <span>Branching in two dimensions</span></a><a href="#sr2cuo3">Sr₂CuO₃ <span>Fluctuating spin occupancy</span></a></div>`)}
     ${panel('Kinds of evidence',`<p><strong>Model bound</strong> uses measured parameter ranges and the stated equilibrium spin Hamiltonian. A real crystal may have omitted interactions.</p>
       <p><strong>Fit sensitivity</strong> uses an experimentally fitted observable with a specified total error cap. That cap is a hypothesis unless independently calibrated.</p>
       <p><strong>Direct test</strong> takes a measured interval as input. An unresolved result does not demonstrate separability. Temperature samples between published conditions are model calculations.</p>`)}
@@ -1622,7 +2020,7 @@ function navigate(){
   }
   try{
     if(!ref)throw new Error('No local records');
-    redraw=({dimpy,diamond,nuclei,nitrogen,gradient,blind,echo,sweep,bridges,quartet,tags,sr2cuo3,swaps,repeat,limits:limitView,probe:probeView,kybse2:()=>peak("kybse2"),kcuf3:()=>peak("kcuf3"),bpcb,copper,cftd:net,scans,test,fisher,plaquette,guide})[route]();
+    redraw=({dimpy,diamond,germanium,routing,order:orderView,cycle:cycleView,shots:shotView,nuclei,nitrogen,gradient,blind,echo,sweep,bridges,quartet,tags,sr2cuo3,swaps,repeat,limits:limitView,probe:probeView,kybse2:()=>peak("kybse2"),kcuf3:()=>peak("kcuf3"),bpcb,copper,cftd:net,scans,test,fisher,plaquette,guide})[route]();
     document.title='Quantum Ruler · '+view.querySelector('h1').textContent;
   }catch(err){
     save.disabled=true;redraw=()=>{};

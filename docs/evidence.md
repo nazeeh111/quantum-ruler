@@ -7,6 +7,7 @@ The numbers below can be traced through [the material inputs](../quantum_ruler/d
 | Material | Strongest input used | What still needs to be established for a specimen |
 |---|---|---|
 | DIMPY | Published fits, odd-channel peak coefficients and scan settings | Common response, even tail and elastic bound for a direct exclusion. Interaction and temperature budgets for the long block |
+| Germanium | Joint probabilities from printed text around Fig. 5 and supplemental Fig. S9 | Vertical labels, common input, trial statistics, effective two-pair operators and the proposed later diagonal signal |
 | Diamond at room temperature | Original photon counters and line identifiers | Interleaved second axis, pulse localization and decoder model |
 | Diamond, cryogenic | Prepared-state fidelities and two-projection dipolar frequencies | Same prepared state across bases, calibrated losses, assignment of labels and simultaneous dipolar errors |
 | Sr₂CuO₃ | Reported X-ray Fisher thresholds at two temperatures | Transfer to spin operators, directional identification and complete magnetic total |
@@ -31,6 +32,12 @@ The numbers below can be traced through [the material inputs](../quantum_ruler/d
 [Jeong et al., pp. 2–3](https://arxiv.org/pdf/1604.05252#page=2) report an a-axis pulsed-field magnetization trace to 52 T at 1.5 K. Their Fig. 1 includes the derivative. [Glazkov et al., pp. 5–6](https://arxiv.org/pdf/1507.02503#page=6) distinguish their resonance value 2.130(5) from a quoted 2.17 magnetization calibration for the same direction. The [inputs](../quantum_ruler/data/sweep.json) use the printed values in alternative design boxes. The [test](sweep.md) needs an integrated magnetic signal and a thermal account. A plotted critical field or agreement with a numerical curve does not supply either. The synthetic and pulse controls do not digitize any measurement.
 
 The [2012 ISIS catalogue entry](https://b2find.eudat.eu/dataset/6f42041e-3918-5fc7-941d-16d92b5d3ae6) and a [second entry](https://b2find.eudat.eu/dataset/d7f02fd2-894d-5ec8-83d4-e8697cee2342) list field-induced ladder investigations, with identifiers [24088619](https://doi.org/10.5286/ISIS.E.24088619) and [24089648](https://doi.org/10.5286/ISIS.E.24089648). Treat these as leads. An [impurity study](https://doi.org/10.5286/ISIS.E.60996011) concerns zinc substitution. It cannot be silently merged into the pristine material.
+
+## Germanium · four spin qubits in a square
+
+* [Wang et al., npj Quantum Information 9, 58 (2023)](https://doi.org/10.1038/s41534-023-00727-3) describe a 2 by 2 array of Ge/SiGe hole spins at 1 mT. [Supplement S7, Fig. S9 and Methods](https://arxiv.org/html/2208.11505) separate the ramp starts and describe sequential detection. The [transcription](../quantum_ruler/data/valence.json) gives horizontal and vertical joint probabilities of (0.78, 0.66) and (0.72, 0.66). The pulse means near Fig. 5 are about (0.13, 0.21). The programs and starts are never pooled.
+* The prose in S7 gives overlapping indices for the vertical joint events. The calculation uses 23 and 14 following the caption and Methods. Confirm that interpretation. A 141 ns setting among nominally 140 ns settings and the two readout orders preclude assuming identical states from those labels alone. All claimed transfer or simultaneous noise budgets are assumptions. The [data record](https://doi.org/10.5281/zenodo.7016327) identifies the separate deposit. No germanium shot file was analyzed.
+* The [order bound](order.md) and [rank weights](cover.md) require a common four-qubit input. The [random-edge comparison](valence.md) has a version for distinct ensembles. The [diagonal test](routing.md) refers to outputs after randomized operations. The [three-batch experiment](shots.md) instead compares the original two-spin states. The latter new observations are designs. The 0.80 diagonal hit target concerns a future program. It is not a reading from the reported pulse.
 
 ## Diamond · room-temperature photon counters
 

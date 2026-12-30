@@ -4,7 +4,29 @@
 
 Quantum Ruler tests whether measurements can be explained by any mixture of smaller quantum groups. Each group can be arbitrarily entangled. Both the partition and the internal states can change between members of the mixture. Classical correlations are unlimited.
 
-[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Get the offline instrument](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.1) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Check the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
+[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Get the offline instrument](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.5.0) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Check the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
+
+## Can two measurements rank six pairs?
+
+The [germanium square](https://nazeeh111.github.io/quantum-ruler/#germanium) has four spin qubits. On one set of copies, test whether **both horizontal pairs** read singlet. On another set, test both vertical pairs. [Wang et al.](https://arxiv.org/html/2208.11505) report mean probabilities 0.78 and 0.66 after a horizontal-start ramp. Neither test directly measures a diagonal.
+
+Under a common-input assumption and a total error of at most 0.03 per mean, **every side pair must be more entangled than either diagonal**. The quantity is concurrence after discarding the two other spins.
+
+| Original pair | Concurrence required |
+|---|---:|
+| Each horizontal | At least 0.50 |
+| Each vertical | At least 0.26 |
+| Each diagonal | At most 0.21401 |
+
+The [upper bound](docs/order.md) accounts for arbitrary mixed inputs and independently oriented maximally entangled bond analyzers. A constructed state attains all six worst cases at once. The order holds up to a common debit just below 0.036854. Above the exact boundary the two lower floors alone allow a tie or a reversal.
+
+The [readout analysis](docs/valence.md) treats the assignment of the vertical pair labels, sequential measurement and preparation drift explicitly. The simultaneous error cap is a sensitivity assumption. The printed means also admit two entirely split preparations when the input depends on the measurement. We did not reduce the original germanium shots.
+
+Three related tests are available.
+
+* [Change the pair order](https://nazeeh111.github.io/quantum-ruler/#order). A later diagonal coincidence floor strictly above 0.75 forces the opposite order on that later state. A [proposed run](docs/shots.md) needs 20,418 trials under the stated power prescription. [Try the count test](https://nazeeh111.github.io/quantum-ruler/#shots). No diagonal result is claimed.
+* [Compare an output from each preparation](docs/valence.md#one-operational-change-that-needs-no-common-input). Even with different readout ensembles and ±0.05 on each mean, the horizontal-start program would supply at least 0.12 more concurrence than a separate exchange-pulse program after a specified random choice of edge and spin rotation. A [third matching](docs/routing.md) could test which orientations can supply entanglement.
+* [Test the whole ring](docs/cover.md). Two complete pairings forming one alternating cycle give a sharp bound on the share of any pure ensemble that must join every site. On four spins, floors of 0.76 and 0.64 require **60% genuine four-spin weight**. The two-setting test also places a lower limit on the weight with high rank across several cuts simultaneously. [Explore 4 to 16 spins](https://nazeeh111.github.io/quantum-ruler/#cycle).
 
 ## What the nitrogen reveals in diamond
 
@@ -85,6 +107,7 @@ A complementary [probe search](docs/probes.md) chooses weights to detect a speci
 | Material | Question | Evidence in this release |
 |---|---|---|
 | [DIMPY](docs/geometry.md) | Independent legs, minimum rectangles and [missing first moment](docs/pole.md) | Exchange fits and peak summaries. Full direct leg test open |
+| [Germanium](docs/valence.md) | Can side tests bound both unmeasured diagonals? | Six reported joint means, independent-frame pair bounds, drift analysis and a proposed reversal |
 | [Diamond at room temperature](docs/echo.md) | Can one phase scan distinguish two possible states? | Raw photon counters, two indistinguishable explanations and a [follow-up test](docs/tags.md) |
 | [Diamond, cryogenic](docs/network.md) | Does one prepared group occupy three dimensions? | Measured overlaps and [113 nuclear frequencies](docs/isotope.md), with conditional spatial bounds and a proposed [four-site challenge](docs/blind.md) |
 | [Sr₂CuO₃](docs/occupancy.md) | How many orbital sites are required when charge fluctuates? | Reported X-ray thresholds at 35 and 220 K, with assumptions about spin response and missing weight |
@@ -98,12 +121,17 @@ A falling lower bound alone cannot establish loss of entanglement. The [source l
 
 ## Run the instrument
 
-Open [atlas/index.html](atlas/index.html) from a checkout or use the single-file download. Nine calculators cover parity channels, bond averages, Fisher density, two four-spin tests, carbon and nitrogen repeats, phase tags and a hidden-pattern sign score. The atlas runs offline. External sources require a connection.
+Open [atlas/index.html](atlas/index.html) from a checkout or use the single-file download. Twelve calculators cover parity channels, bond averages, Fisher density, two four-spin tests, carbon and nitrogen repeats, phase tags, a hidden-pattern sign score, original pair order, joint counts and cycles. The atlas runs offline. External sources require a connection.
 
 From a checkout with Python 3.10 or later, these commands need no installation.
 
 ```sh
 python3 -S -m quantum_ruler verify examples/unknown.json reports/unknown.json
+python3 -S -m quantum_ruler order --horizontal .75 --vertical .63
+python3 -S -m quantum_ruler valence --error .02 --distance .10
+python3 -S -m quantum_ruler cycle --pairs 4 --first .55 --second .55
+python3 -S -m quantum_ruler order-plan
+python3 -S -m quantum_ruler verify examples/order-counts.json reports/order-counts.json
 python3 -S -m quantum_ruler isotope --profile wide
 python3 -S -m quantum_ruler verify examples/resolve.json reports/resolve.json
 python3 -S -m quantum_ruler blind --tan-half 3/11
@@ -134,7 +162,7 @@ The most expensive spin comparison covers 601,080,390 central-sector states usin
 
 ## Bring a measurement
 
-Choose a [spectrum](docs/spectroscopy.md), [count or channel contrast](docs/experiments.md), [grid comparison](docs/grids.md), [orbital intensity ratio](docs/occupancy.md) or [spatial probe](docs/probes.md). For other inputs see [magnetic work](docs/sweep.md), [two-dimer channels](docs/quartet.md), [electron readout](docs/echo.md) and [site-specific phase tags](docs/tags.md). Each worked input has a matching report. Store the two together.
+Choose a [spectrum](docs/spectroscopy.md), [count or channel contrast](docs/experiments.md), [grid comparison](docs/grids.md), [orbital intensity ratio](docs/occupancy.md) or [spatial probe](docs/probes.md). For other inputs see [magnetic work](docs/sweep.md), [two-dimer channels](docs/quartet.md), [electron readout](docs/echo.md) and [site-specific phase tags](docs/tags.md). For joint readouts see [pair order](docs/order.md), [count-based decisions](docs/shots.md), [two coverings](docs/cover.md) and [three singlet probabilities](docs/routing.md). Each worked input has a matching report. Store the two together.
 
 ```sh
 python3 -m quantum_ruler analyze examples/contrast.json > my-report.json
@@ -145,7 +173,7 @@ An exclusion rules out a specified class under the stated assumptions. An unreso
 
 ## Status and reuse
 
-Version 0.4.1 is an AI-assisted research release for independent scrutiny. Its new derivations and conditional reanalyses have not undergone external peer review. No claim of priority is made. [Checks and limitations](docs/checks.md) · [Contribute a material](CONTRIBUTING.md) · [Citation](CITATION.cff)
+Version 0.5.0 is an AI-assisted research release for independent scrutiny. Its new derivations and conditional reanalyses have not undergone external peer review. No claim of priority is made. [Checks and limitations](docs/checks.md) · [Contribute a material](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
 Use the 0.4.1 atlas or later for the nitrogen view. [One label in the archived 0.4.0 HTML](docs/checks.md#correction-after-040) named the wrong contacts. The correct pair is 6 and 9. Use the verifier in 0.2.0 or later. [A correction to the 0.1.0 verifier](docs/checks.md#correction-after-010) prevents an invalid null report from triggering a new optimization. The original scientific results are unchanged.
 

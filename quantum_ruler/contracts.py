@@ -1,5 +1,10 @@
 """One entry point for the command line and the independent source replay."""
 from .counts import count_report
+from .cover import cover_report
+from .valence import transfer_report
+from .routing import routing_report
+from .order import order_report
+from .order_counts import count_report as order_count_report
 from .blind import blind_report
 from .isotope import isotope_report
 from .gradient import challenge_report
@@ -13,6 +18,11 @@ from .tags import tag_report
 from .window_probe import window_report
 
 _REPORTERS={
+    "qr-cover/1":cover_report,
+    "qr-transfer/1":transfer_report,
+    "qr-routing/1":routing_report,
+    "qr-order/1":order_report,
+    "qr-order-counts/1":order_count_report,
     "qr-blind/1":blind_report,
     "qr-isotope/1":isotope_report,
     "qr-challenge/1":challenge_report,

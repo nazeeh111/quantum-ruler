@@ -7,7 +7,7 @@ from .archive import run_archive
 from .directions import study
 from .diamond import study as register_study, OBS
 from .moments import study as orbital_study
-from . import bridges, sweep, echo, isotope, gradient, blind
+from . import bridges, sweep, echo, isotope, gradient, blind, valence, routing, order, order_counts
 from .twists import anisotropic
 from .geometry import pair_bounds, DATA, dimpy, down, up, max_covered_ratio, cost_floor, at, LEFT, RIGHT
 from .matching import matching
@@ -110,11 +110,16 @@ def reporting(archive=None):
         isotope=isotope.study(),
         gradient=gradient.study(),
         blind=blind.study(),
+        germanium=valence.study(),
+        diagonal=routing.design(),
+        pair_order=order.study(),
+        order_plan=order_counts.plan(),
         sr2cuo3=orbital_study(SOURCES["sr2cuo3"]),
         kcuf3=study(SOURCES['kcuf3']),
         kybse2=study(SOURCES['kybse2'],patch=True),
         sources={k:v['sources'] for k,v in SOURCES.items() if isinstance(v,dict)})
     result['sources']['diamond']=OBS['sources']
+    result['sources']['germanium']=valence.OBS['sources']
     result['diamond']['embedding']=json.loads((DATA/'embedding.json').read_text())
     for key in ('bridges','magnetometry'):
         result['sources'][key]=result[key]['inputs']['sources']
