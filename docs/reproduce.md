@@ -1,6 +1,6 @@
-# Reproduce Quantum Ruler 0.4.0
+# Reproduce Quantum Ruler 0.4.1
 
-For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
+For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.1). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
 
 ## Check one claim without installing anything
 
@@ -79,7 +79,7 @@ python3 -S -m quantum_ruler moment --lower 6 --response trace
 Use a clean virtual environment. Running from source with just NumPy installed also works. The reference environment used Python 3.12, NumPy 2.3.5 and Apple Clang. Git is needed to fetch the two processed tables and the detector example. A C++17 compiler with 128-bit integers is needed for the full tests and the two spin comparison kernels.
 
 ```sh
-git clone --branch v0.4.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
+git clone --branch v0.4.1 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
 cd quantum-ruler
 python3 -m venv .venv
 . .venv/bin/activate

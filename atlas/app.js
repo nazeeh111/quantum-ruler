@@ -4,7 +4,7 @@ const save = document.getElementById('save');
 const $ = s=>document.getElementById(s);
 const n = x=>(''+x).split('/').map(Number).reduce((a,b)=>a/b);
 const agentRoot = 'https://github.com/nazeeh111/quantum-ruler';
-const version='0.4.0';
+const version='0.4.1';
 const record = typeof RECORDS === 'undefined' ? null : RECORDS;
 const ref = record?.reference;
 let route = '', exported = null;
@@ -1292,7 +1292,11 @@ function nuclearSites(row,count){
 }
 function nuclei(){
   const d=ref.isotope,profs=Object.values(d.profiles);
-  const pair=d.contact_pairs.find(x=>!x.flat_possible);
+  const winners=d.contact_pairs.filter(x=>x.flat_admitted===false);
+  if(winners.length!==1||d.contact_pairs.length!==10||d.contact_pairs.some(x=>typeof x.flat_admitted!=='boolean')){
+    throw Error('Rebuild the nitrogen contact tests');
+  }
+  const pair=winners[0];
   let prep=2,method=1,tilt=24,drift=0;
   view.innerHTML=title('Diamond with nitrogen','How much space must one entangled register occupy at 3.7 K?',label('Conditional on errors','amber'))+`<div class="layout">
    ${panel('Thinnest allowed placement',`<dl class="metrics compact" id="nMetrics" aria-live="polite"></dl>
@@ -1406,7 +1410,7 @@ function nitrogen(){
     const matches=[];
     record.tuples.forEach((row,i)=>{if(limits.every(args=>contactFits(row.points,...args)))matches.push(i)});
     const widths=matches.length?[0,1,2].map(j=>matches.map(i=>record.tuples[i].widths[j]).sort()[0]):null;
-    $('nDecision').textContent=matches.length?matches.length+' of 176 placements survive':'No joint placement';
+    $('nDecision').textContent=matches.length?matches.length+' of 176 placements survive'+(matches.length===1?'s':''):'No joint placement';
     $('nCase').textContent=(sample?'Design example. ':'User limits. ')+(matches.length?
       'Each width is minimized independently. A unique tuple still leaves the laboratory frame and other spins open.':'Audit the labels, model and calibration before making any physical claim.');
     if(matches.length){

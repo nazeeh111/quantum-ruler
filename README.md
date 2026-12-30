@@ -4,7 +4,7 @@
 
 Quantum Ruler tests whether measurements can be explained by any mixture of smaller quantum groups. Each group can be arbitrarily entangled. Both the partition and the internal states can change between members of the mixture. Classical correlations are unlimited.
 
-[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Get the offline instrument](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.0) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Check the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
+[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Get the offline instrument](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.1) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Check the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
 
 ## What the nitrogen reveals in diamond
 
@@ -145,8 +145,8 @@ An exclusion rules out a specified class under the stated assumptions. An unreso
 
 ## Status and reuse
 
-Version 0.4.0 is an AI-assisted research release for independent scrutiny. Its new derivations and conditional reanalyses have not undergone external peer review. No claim of priority is made. [Checks and limitations](docs/checks.md) · [Contribute a material](CONTRIBUTING.md) · [Citation](CITATION.cff)
+Version 0.4.1 is an AI-assisted research release for independent scrutiny. Its new derivations and conditional reanalyses have not undergone external peer review. No claim of priority is made. [Checks and limitations](docs/checks.md) · [Contribute a material](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
-Use the verifier in 0.2.0 or later. [A correction to the 0.1.0 verifier](docs/checks.md#correction-after-010) prevents an invalid null report from triggering a new optimization. The original scientific results are unchanged.
+Use the 0.4.1 atlas or later for the nitrogen view. [One label in the archived 0.4.0 HTML](docs/checks.md#correction-after-040) named the wrong contacts. The correct pair is 6 and 9. Use the verifier in 0.2.0 or later. [A correction to the 0.1.0 verifier](docs/checks.md#correction-after-010) prevents an invalid null report from triggering a new optimization. The original scientific results are unchanged.
 
 Code and original notes use the [MIT license](LICENSE). Public Sans has its own [terms](atlas/fonts/LICENSE.md). Upstream data and research papers remain subject to their original terms. Cite the experimental papers and data providers alongside the software.

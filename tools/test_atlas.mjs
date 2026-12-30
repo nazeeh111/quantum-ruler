@@ -331,6 +331,9 @@ for (const width of [1440,768,390]){
   el('tagDemo').onclick();assert.equal(read().weight_lower,'0.0700000000');
   el('clear').onclick();assert.equal(read(),null);
   go('nuclei');
+  assert.match(el('main').textContent,/uses nitrogen with imaging carbons 6 and 9\./);
+  assert.equal(run('ref.isotope.contact_pairs.filter(x=>x.flat_admitted===false).length'),1);
+  assert.equal(run('ref.isotope.contact_pairs.find(x=>x.flat_admitted===false).distinct'),789);
   assert.equal(read().width_nm_lower,'0.35445582');
   for(let i=0;i<4;i++){
     select('nModel',i);
