@@ -330,9 +330,68 @@ for (const width of [1440,768,390]){
   edit('tagLoss','1.1');assert.equal(read(),null);
   el('tagDemo').onclick();assert.equal(read().weight_lower,'0.0700000000');
   el('clear').onclick();assert.equal(read(),null);
+  go('nuclei');
+  assert.equal(read().width_nm_lower,'0.35445582');
+  for(let i=0;i<4;i++){
+    select('nModel',i);
+    for(let j=0;j<3;j++){
+      select('nPrep',j);
+      const c=read(),entry=run('Object.values(ref.isotope.profiles)['+i+'].registers['+j+']');
+      assert.equal(c.width_nm_lower,entry.width.lower_nm);
+      assert.equal(c.sites.length,j+4);
+      assert.equal(c.sites[3].index,28);
+      for(const v of [0,41,90]){
+        signal('nTilt','input',{value:String(v)});
+        assert.doesNotMatch(el('nPlanes').innerHTML,/NaN|undefined|Infinity/);
+      }
+    }
+  }
+  select('nModel',1);select('nPrep',0);
+  signal('nDrift','input',{value:'1'});assert.equal(read().width_nm_lower,'0.00000000');
+  select('nPrep',2);assert.equal(read().width_nm_lower,'0.35245582');
+  go('nitrogen');
+  assert.equal(read().witness_indices.join(),'44,45,46,47');
+  assert.equal(read().widths_nm_lower.join(),'0.02203716,0.42605185,0.57764263');
+  el('nFine').onclick();assert.equal(read().witness_indices.join(),'46');
+  if(process.argv[3])writeFileSync(join(process.argv[3],'atlas-nitrogen.json'),JSON.stringify(read().input));
+  el('nReject').onclick();assert.equal(read().status,'inconsistent');
+  edit('n9lo','3.616855073');edit('n9hi','3.616855073');assert.equal(read().witness_indices.length,0);
+  edit('n9hi','3.616855074');assert.equal(read().witness_indices.length,176);
+  edit('n18hi','0');edit('n18lo','-1');assert.equal(read(),null);
+  el('clear').onclick();assert.equal(read(),null);
+  go('gradient');
+  assert.equal(read().exposure.guaranteed_gain,'0.00651037112');
+  assert.equal(read().plan_at_029_rad.shots_each,235299);
+  for(let i=0;i<3;i++){
+    select('signError',i);select('signPattern',i);
+    for(let j=0;j<75;j++){
+      signal('signPhase','input',{value:String(j+1)});
+      const e=run('ref.gradient.grid['+i+'].rows['+j+']');
+      assert.equal(read().exposure.success_floor,e.success_floor);
+      assert.equal(read().exposure.product_cap,e.product_cap);
+      assert.doesNotMatch(el('signTrace').innerHTML,/NaN|undefined|Infinity/);
+    }
+  }
+  el('signReset').onclick();assert.equal(read().exposure.advantage,false);
+  go('blind');
+  assert.equal(read().mean_lower,'0.771303464893');
+  assert.equal(read().joined_weight_lower,'0.2200237331');
+  assert.equal(read().wins_to_exclude_biseparable,616158);
+  assert.equal(read().wins_inconsistent_from,626351);
+  if(process.argv[3])writeFileSync(join(process.argv[3],'atlas-blind.json'),JSON.stringify(read().input));
+  edit('blindWins','616157');assert.equal(read().status,'beats product');
+  edit('blindWins','616158');assert.equal(read().status,'four joined');
+  edit('blindWins','626350');assert.equal(read().status,'four joined');
+  edit('blindWins','626351');assert.equal(read().status,'inconsistent');
+  assert.equal(read().joined_weight_lower,null);
+  el('blindOpen').onclick();assert.equal(read().status,'unresolved');
+  el('blindFail').onclick();assert.equal(read().status,'inconsistent');
+  edit('blindLeak','1.1');assert.equal(read(),null);
+  el('blindGood').onclick();edit('blindCount','1.5');assert.equal(read(),null);
+  el('clear').onclick();assert.equal(read(),null);
   go('guide');
   go('bad-route');
   assert.equal(run('route'),'dimpy');
 }
 assert.deepEqual(failures,[]);
-console.log('PASS 22 views, both photon explanations, 36 thermal dimer settings, 30 sweep calibrations, 12 fields, quartet and phase-tag tools, 55 diamond placements and angles, 91 inverse temperatures, 84 occupancy cases, 17 matching poles, both probe strategies, 126 peak sensitivities, 77 dimer cuts, seven measurement tools, export data and fallback route at three figure widths');
+console.log('PASS 26 views, 12 isotope profiles and preparations, calibrated repeat intervals, 225 phase designs, hidden-pattern boundary counts, both photon explanations, 36 thermal dimer settings, 30 sweep calibrations, 12 fields, quartet and phase-tag tools, 55 diamond placements and angles, 91 inverse temperatures, 84 occupancy cases, 17 matching poles, both probe strategies, 126 peak sensitivities, 77 dimer cuts, nine measurement tools, export data and fallback route at three figure widths');

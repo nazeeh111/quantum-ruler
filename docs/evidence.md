@@ -2,7 +2,7 @@
 
 This release has a replay of a raw diamond photon scan and two processed copper nitrate tables, a reconstruction from measured nuclear frequencies, several reanalyses of reported scalars, conditional calculations for fitted spin models and proposed experiments. These are separate kinds of evidence. No neutron facility event file has been reduced in this release. Statistical errors on a fit do not automatically cover model bias or missing intensity.
 
-The numbers below can be traced through [the material inputs](../quantum_ruler/data/inputs.json) and the [register](../quantum_ruler/data/diamond.json) and [frequency](../quantum_ruler/data/frequencies.json) records to [the results](../reports/atlas.json). Experimental temperatures mark the settings that motivated each calculation. A conditional result at a stated temperature requires the actual spin temperature to satisfy its hypothesis. The last source check was 29 December 2026 UTC.
+The numbers below can be traced through [the material inputs](../quantum_ruler/data/inputs.json) and the [register](../quantum_ruler/data/diamond.json) and [frequency](../quantum_ruler/data/frequencies.json) records to [the results](../reports/atlas.json). Experimental temperatures mark the settings that motivated each calculation. A conditional result at a stated temperature requires the actual spin temperature to satisfy its hypothesis. Measurement and literature checks for this edition ran through 30 December 2026 UTC.
 
 | Material | Strongest input used | What still needs to be established for a specimen |
 |---|---|---|
@@ -37,6 +37,14 @@ The [2012 ISIS catalogue entry](https://b2find.eudat.eu/dataset/6f42041e-3918-5f
 [Minnella et al.](https://arxiv.org/html/2508.08465v1) describe a phase scan and single-electron readout. We decoded [their public example](https://github.com/penn-qel/parallel_entanglement/tree/baa90d18de014834154d0021616ca7e7560f5692/data%20processing) without executing the notebook. The [ledger](../quantum_ruler/data/echo.json) names the pinned file and records every aggregate. The reader checks the raw order, including missing ends, against [the acquisition report](../reports/acquisition.json). The two candidate states in [the identifiability proof](echo.md) share an entire curve. Their compatibility concerns one detector record, with explicit assumptions on the readout and count model. No location, gate performance or entanglement of the actual preparation is assigned from this trace alone.
 
 The [phase protocol](tags.md) is a proposed measurement. The second electron quadrature is absent from this file. The examples contain hypothetical data or control states. In particular, the binary trial example is independent of the photon record.
+
+## Diamond · mixed isotopes and prospective sensing
+
+The [nitrogen table](../quantum_ruler/data/isotope.json) preserves numerical entries in the nitrogen row of [Abobeih et al., supplementary Tables 2, 3 and 4](https://arxiv.org/pdf/1905.02095#page=11), including the single-projection mask. The gyromagnetic substitution is on [PDF p. 27](https://arxiv.org/pdf/1905.02095#page=27). The 113-edge test adds five contacts to the 108-carbon graph. The 120-edge sensitivities add seven estimates with only one available projection each. No missing estimate is taken as zero.
+
+The [spatial result](isotope.md) uses two-level encodings, simultaneous error assumptions and a trusted match to a single specimen. The lower bounds use the full admitted placement sets, with no preselected coordinate fit. The lower-precision 110-edge result with one pair removed concerns a plane exclusion only. The withheld nitrogen–9 prediction and the fitted 3.24 Hz center require explicit allowance for shifts. No confidence level is assigned to the error model. The additional 50-spin data deposit has not been retrieved here.
+
+The [phase test with advance knowledge](gradient.md) predicts a capability from a lower overlap if the state survives to the exposure. The [hidden-pattern game](blind.md) proposes a different four-qubit state and proves a different null ceiling. Neither score is archival evidence. The count examples are hypothetical. Direct state certification would require randomized exposures, controlled leakage and a trusted trial record. Side information such as a preparation label affects what can be inferred about a reduced state.
 
 ## Diamond · a prepared spin register
 

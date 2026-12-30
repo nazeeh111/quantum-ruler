@@ -1,6 +1,6 @@
-# Reproduce Quantum Ruler 0.3.0
+# Reproduce Quantum Ruler 0.4.0
 
-For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.3.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
+For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
 
 ## Check one claim without installing anything
 
@@ -34,6 +34,10 @@ A verified report can say **unresolved**. Verification checks the arithmetic for
 | [five](../examples/five.json) | Five-setting design | At least 7% weight on a factor joining the two named spins |
 | [tags](../examples/tags.json) | Randomized design with signed binary outcomes | At least 38.96% joined weight at the stated risk and bias |
 | [long echo](../examples/long-echo.json) | Coherent pulse error on a product | The appropriate error budget prevents an exclusion |
+| [nitrogen](../examples/nitrogen.json) | Two proposed broad nitrogen repeats | Four tuples in the 113-edge wide lattice model |
+| [resolve](../examples/resolve.json) | Two proposed finer repeats | Tuple 46 alone |
+| [challenge](../examples/challenge.json) | Known-pairing phase game, synthetic scores | All three batches clear the separate and trusted-parity ceilings |
+| [blind](../examples/blind.json) | Hidden pairing and sign, synthetic score | Joined factor weight at least 22.00%, allowing other systems in the factor |
 | [ring](../examples/ring.json) | Partial thermal spectrum of an eight-spin control | Above 46.99% of adjacent positions share a factor on average |
 
 ```sh
@@ -49,6 +53,11 @@ A nonzero exit signals a malformed input, failed verification or other error. Th
 
 ```sh
 python3 -S -m quantum_ruler register --errors 2 --bias .01
+python3 -S -m quantum_ruler isotope --profile wide
+python3 -S -m quantum_ruler analyze examples/nitrogen.json
+python3 -S -m quantum_ruler gradient --overlap .782 --error .002 --offset .004 --channel .001 --bias .001
+python3 -S -m quantum_ruler blind --tan-half 3/11
+python3 -S -m quantum_ruler blind-setting --pattern '++--' --outcomes 1 -1 1
 python3 -S -m quantum_ruler assist --lower .921
 python3 -S -m quantum_ruler remeasure --lower 1.7972 --upper 3.2428
 python3 -S -m quantum_ruler remeasure --lower .820 --upper .823
@@ -59,7 +68,9 @@ python3 -S -m quantum_ruler moment --lower 6 --response trace
 ```
 
 * The seven-qubit register floor is 0.569 and its genuine weight floor is 0.138. The separate three-qubit assistance gain is at least 0.30252. The register command uses coordinate boxes. The independent lattice proof uses dipolar frequencies. Both are described in [the state and position analysis](register.md).
-* The two repeat cases give `excluded` and `admitted` respectively. These are examples of true-coupling intervals. An unrealistically large lower limit such as 50 Hz returns `feasibility unverified`. For all deletion counts, run `python3 -S -m quantum_ruler lattice > placement-replay.json`. This takes longer. Compare the decoded JSON with [embedding.json](../quantum_ruler/data/embedding.json), or use the automatic `lattice` check below.
+* The [nitrogen search](isotope.md) uses printed Tables 2–4. `isotope` consumes the projected proof. Run `tools.verify lattice` and `tools.verify isotopes` to reconstruct it independently. The wide 113-edge limits leave 176 tuples. A lone carbon–nitrogen calibration inconsistency cannot supply entanglement evidence.
+* [Known pairing](gradient.md) and [late pairing](blind.md) are different games and require different inputs. In both, use the planner's `decision_risk` in the corresponding score file when relying on a miss budget. At the default risks the former fine design uses 235,299 trials per setting. The latter example uses 453,566 in total under its noise assumptions. Its local decision branch names the sites in the proposed register.
+* The two carbon-only repeat cases give `excluded` and `admitted` respectively. These are examples of true-coupling intervals. An unrealistically large lower limit such as 50 Hz returns `feasibility unverified`. For all deletion counts, run `python3 -S -m quantum_ruler lattice > placement-replay.json`. This takes longer. Compare the decoded JSON with [embedding.json](../quantum_ruler/data/embedding.json), or use the automatic `lattice` check below.
 * [Twins](limits.md) returns the folded-mass ratio near 18, the single-component band construction and the bond contrast. [Swaps](rungs.md) gives distinct leg-separability decisions at Boltzmann ratio 7/6 and the exact fractions behind the example.
 * The two orbital commands return 15 and 14 sites. The strictness of an input has scientific consequences. The [assumptions](occupancy.md) must justify it.
 
@@ -68,7 +79,7 @@ python3 -S -m quantum_ruler moment --lower 6 --response trace
 Use a clean virtual environment. Running from source with just NumPy installed also works. The reference environment used Python 3.12, NumPy 2.3.5 and Apple Clang. Git is needed to fetch the two processed tables and the detector example. A C++17 compiler with 128-bit integers is needed for the full tests and the two spin comparison kernels.
 
 ```sh
-git clone --branch v0.3.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
+git clone --branch v0.4.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
 cd quantum-ruler
 python3 -m venv .venv
 . .venv/bin/activate
@@ -161,6 +172,7 @@ This is the expensive independent reconstruction. Use a 64-bit machine with seve
 | `periodic` | Four couplings on 16 periodic rungs. Each uses 4,714,154 representatives covering 601,080,390 central-sector configurations |
 | `bridges` | All 172 signed stars, local cuts and both translated pair tests, with exact integer or rational acceptance |
 | `lattice` | Every stage of the 27-carbon geometry, the uncertainty stress tests and 216 one-reading deletions |
+| `isotopes` | Complete mixed-isotope projections, thresholds, flat controls, and searches with specific readings withheld. Run after `lattice` to verify the carbon foundation too |
 | `thermal` | All sectors of the finite reference partition functions, including the square-net comparison |
 
 Each part must print its corresponding `PASS` lines and exit successfully. The spin comparisons use [certificate.json](../quantum_ruler/data/certificate.json). The lattice comparison requires full equality with [the recorded search](../quantum_ruler/data/embedding.json). The last digits of a proposed vector or a diagnostic may change with the linear algebra library. A failed reconstruction supplies no warrant to loosen a cap. The [numerical proof](numerics.md) explains the integer checks. The exploratory [trial search](../tools/fit_trial.py) is unnecessary for verification.

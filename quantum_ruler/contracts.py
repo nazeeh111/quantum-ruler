@@ -1,5 +1,8 @@
 """One entry point for the command line and the independent source replay."""
 from .counts import count_report
+from .blind import blind_report
+from .isotope import isotope_report
+from .gradient import challenge_report
 from .echo import echo_report
 from .moments import moment_report
 from .parity import parity_report
@@ -10,6 +13,9 @@ from .tags import tag_report
 from .window_probe import window_report
 
 _REPORTERS={
+    "qr-blind/1":blind_report,
+    "qr-isotope/1":isotope_report,
+    "qr-challenge/1":challenge_report,
     "qr-bridge/1":bridge_report,
     "qr-sweep/1":sweep_report,
     "qr-echo/1":echo_report,

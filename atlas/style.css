@@ -249,3 +249,27 @@ button[aria-pressed=true]{color:white}
   #sweepNumbers dd,#bridgeNumbers dd,#sweepNumbers>div:first-child dd,#bridgeNumbers>div:first-child dd{font-size:17px}
   #sweepNumbers dd span{display:block}
 }
+
+#nPlanes .halo,#nExample .halo{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.tag.strong{color:var(--pos);background:#112b25}
+.legendLine{display:flex;gap:10px 24px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:0 0 19px}
+.legendLine span{display:inline-flex;align-items:center;gap:9px}
+.legendLine span::before{content:"";width:22px;border-top:2px solid var(--data)}
+.legendLine span:last-child::before{border-top:2px dashed var(--warn)}
+#blindResult dd{white-space:normal;overflow-wrap:anywhere}
+#nModel,#nPrep,#signPattern,#signError{width:100%}
+.compact>div:first-child dd{font-size:30px}
+#nDrift{margin-bottom:16px}
+#nPlanes,#nExample,#nBands,#blindBars,#signTrace{min-height:124px}
+@media(max-width:1080px){
+ .metrics.compact{gap:12px;display:grid;grid-template-columns:1.2fr 1fr 1fr}
+ .metrics.compact>div:first-child dd,.metrics.compact dd{font-size:21px;margin-top:5px}
+ .metrics.compact dt{font-size:12px}
+}
+@media(max-width:450px){
+ .metrics.compact{gap:10px;grid-template-columns:1.1fr 1fr 1fr}
+ .metrics.compact>div:first-child dd,.metrics.compact dd{font-size:18px}
+ .metrics.compact dd span{display:block;font-size:12px}
+ .legendLine{gap:8px 16px}
+}
+@media(max-width:370px){.metrics.compact{grid-template-columns:1fr 1fr}}

@@ -7,7 +7,7 @@ from .archive import run_archive
 from .directions import study
 from .diamond import study as register_study, OBS
 from .moments import study as orbital_study
-from . import bridges, sweep, echo
+from . import bridges, sweep, echo, isotope, gradient, blind
 from .twists import anisotropic
 from .geometry import pair_bounds, DATA, dimpy, down, up, max_covered_ratio, cost_floor, at, LEFT, RIGHT
 from .matching import matching
@@ -107,6 +107,9 @@ def reporting(archive=None):
         magnetometry=sweep.study(D),
         echo=echo.study(),
         diamond=register_study(),
+        isotope=isotope.study(),
+        gradient=gradient.study(),
+        blind=blind.study(),
         sr2cuo3=orbital_study(SOURCES["sr2cuo3"]),
         kcuf3=study(SOURCES['kcuf3']),
         kybse2=study(SOURCES['kybse2'],patch=True),

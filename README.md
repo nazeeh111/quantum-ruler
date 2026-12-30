@@ -4,7 +4,17 @@
 
 Quantum Ruler tests whether measurements can be explained by any mixture of smaller quantum groups. Each group can be arbitrarily entangled. Both the partition and the internal states can change between members of the mixture. Classical correlations are unlimited.
 
-[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Get the offline instrument](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.3.0) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Check the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
+[Open the atlas](https://nazeeh111.github.io/quantum-ruler/) · [Get the offline instrument](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.4.0) · [Read the illustrated brief](docs/quantum-ruler.pdf) · [Check the evidence](docs/evidence.md) · [Reproduce the results](docs/reproduce.md)
+
+## What the nitrogen reveals in diamond
+
+Take a seven-qubit preparation whose genuine entanglement was demonstrated by [Bradley et al.](https://doi.org/10.1103/PhysRevX.9.031045). Match its nuclei to [Abobeih et al.](https://doi.org/10.1038/s41586-019-1834-7) by measured precession frequencies. Under the wider error assumptions, **every placement allowed by 113 measured couplings puts the six nuclei in a slab at least 0.35445 nm thick, with diameter at least 1.56115 nm.** The search retains 176 possible tuples and a complete 28-nucleus assignment for each. No fitted position enters the search.
+
+Two nitrogen contacts resolve an ambiguity left by the carbon-only calculation. Even if **any one of the 110 pair readings** in this smaller test is arbitrarily wrong, the five carbon sites cannot all lie in a plane. This result requires a calibrated lattice model. The numerical width and diameter above require the full error budget with no arbitrary deletion. The state inference additionally requires trusted identities and joint fidelity bounds.
+
+[Rotate the thinnest placements](https://nazeeh111.github.io/quantum-ruler/#nuclei) · [Change the measured intervals](https://nazeeh111.github.io/quantum-ruler/#nitrogen) · [Check the proof](docs/isotope.md) · [Download the witnesses](quantum_ruler/data/isotope_proof.json)
+
+**A way to falsify the geometry.** Remove the nitrogen–9 reading before searching. Five predicted bands lie below 0.987 Hz. The sixth starts above 3.61685 Hz. The published center is 3.24 Hz. A calibrated repeat putting the true ideal coupling wholly inside 1–3.60 Hz would contradict the remaining model. The original readings require over 0.253255 Hz of additive nitrogen allowance beyond the other stated terms.
 
 ## What one more measurement could settle
 
@@ -16,7 +26,15 @@ Quantum Ruler tests whether measurements can be explained by any mixture of smal
 
 **Try to break a claim.** [Change the four-spin correlations](https://nazeeh111.github.io/quantum-ruler/#quartet) or [test a five-setting pulse sequence](https://nazeeh111.github.io/quantum-ruler/#tags). Every worked input and its matching report ship with the source.
 
-## Can the five carbons in one preparation lie in a plane?
+## A four-site test with a hidden field pattern
+
+Choose two spins to receive a positive phase and two a negative one. Draw both the pairing and the overall sign after preparing the probe. Announce the pairing only after one pulse. Even an arbitrary joint measurement cannot guess the sign above **76.7500%** on average if the four sites are split into two or more groups in every component. A four-spin Dicke state reaches about **78.0242%** at the proposed phase. The [sharp bounds and local readout](docs/blind.md) allow changing partitions and classical correlations.
+
+These are theoretical scores for a new experiment with a trusted query. The sites C6, N, C1 and C3 give the smallest worst-case phase slope among 15 four-site choices under the wider geometry model. Their slab width is at least 0.24391 nm. A [separate sign test](docs/gradient.md) with the pairing known before preparation uses the five-qubit GHZ overlap reported for a different group. No sign scores have been measured here.
+
+[Test a hypothetical score](https://nazeeh111.github.io/quantum-ruler/#blind) · [Adjust the phase](https://nazeeh111.github.io/quantum-ruler/#gradient) · [Inspect every readout branch](tests/test_blind.py)
+
+## What the carbon-only readings establish
 
 In diamond, [Bradley et al.](https://arxiv.org/pdf/1905.02094) demonstrated genuine entanglement of seven qubits. Five are carbon nuclei. We match the spin labels to [a second experiment](https://arxiv.org/pdf/1905.02095) and search every placement allowed by 108 measured dipolar frequencies. No fitted position enters that search.
 
@@ -24,7 +42,7 @@ In diamond, [Bradley et al.](https://arxiv.org/pdf/1905.02094) demonstrated genu
 
 The inference uses a diamond lattice, a point-dipole model and simultaneous error bounds on positions, state preparation and measurement. It concerns a prepared register in a solid. It does not establish that the five carbons by themselves remain entangled after the other two qubits are discarded. The error budgets are sensitivity assumptions, with no assigned confidence level.
 
-**A repeatable prediction.** Remove any one reading under the main limits and coplanarity remains impossible. Under the wider limits only the deletion of pair 9–12 permits a plane. Every surviving plane predicts a dipolar magnitude below 0.82437674 Hz for this pair. The published mean is 2.52(6) Hz. An independent repeat with controlled systematics can test that gap.
+**A carbon-only prediction.** Remove any one reading under the main limits and coplanarity remains impossible. Under the wider limits only the deletion of pair 9–12 permits a plane. Every surviving plane predicts a dipolar magnitude below 0.82437674 Hz for this pair. The published mean is 2.52(6) Hz. An independent repeat with controlled systematics can test that gap.
 
 [Rotate an allowed placement](https://nazeeh111.github.io/quantum-ruler/#diamond) · [Test a repeat](https://nazeeh111.github.io/quantum-ruler/#repeat) · [Study the geometry proof](docs/network.md) · [Inspect the state test](docs/register.md) · [See the actual placements](quantum_ruler/data/embedding.json)
 
@@ -68,7 +86,7 @@ A complementary [probe search](docs/probes.md) chooses weights to detect a speci
 |---|---|---|
 | [DIMPY](docs/geometry.md) | Independent legs, minimum rectangles and [missing first moment](docs/pole.md) | Exchange fits and peak summaries. Full direct leg test open |
 | [Diamond at room temperature](docs/echo.md) | Can one phase scan distinguish two possible states? | Raw photon counters, two indistinguishable explanations and a [follow-up test](docs/tags.md) |
-| [Diamond, cryogenic](docs/network.md) | Does one prepared group occupy three dimensions? | Measured qubit overlaps and 108 printed carbon pair frequencies, with explicit joint error assumptions |
+| [Diamond, cryogenic](docs/network.md) | Does one prepared group occupy three dimensions? | Measured overlaps and [113 nuclear frequencies](docs/isotope.md), with conditional spatial bounds and a proposed [four-site challenge](docs/blind.md) |
 | [Sr₂CuO₃](docs/occupancy.md) | How many orbital sites are required when charge fluctuates? | Reported X-ray thresholds at 35 and 220 K, with assumptions about spin response and missing weight |
 | [BPCB](docs/plaquettes.md) | Do two neighboring rungs remain genuinely four-spin entangled after discarding the rest? | Two fitted models across 6–7 T at 0.35 K, including [opposite leg twists](docs/twists.md) |
 | [KYbSe₂](docs/directions.md) | Can every group fit inside a small triangular patch? | Reported neutron peak at three temperatures with directional sensitivity |
@@ -80,12 +98,16 @@ A falling lower bound alone cannot establish loss of entanglement. The [source l
 
 ## Run the instrument
 
-Open [atlas/index.html](atlas/index.html) from a checkout or use the single-file download. Seven calculators cover parity channels, bond averages, Fisher density, two four-spin tests, a diamond resonance repeat and a phase-tag test. The atlas runs offline. External sources require a connection.
+Open [atlas/index.html](atlas/index.html) from a checkout or use the single-file download. Nine calculators cover parity channels, bond averages, Fisher density, two four-spin tests, carbon and nitrogen repeats, phase tags and a hidden-pattern sign score. The atlas runs offline. External sources require a connection.
 
 From a checkout with Python 3.10 or later, these commands need no installation.
 
 ```sh
 python3 -S -m quantum_ruler verify examples/unknown.json reports/unknown.json
+python3 -S -m quantum_ruler isotope --profile wide
+python3 -S -m quantum_ruler verify examples/resolve.json reports/resolve.json
+python3 -S -m quantum_ruler blind --tan-half 3/11
+python3 -S -m quantum_ruler verify examples/blind.json reports/blind.json
 python3 -S -m quantum_ruler bridges --temperature 0.30
 python3 -S -m quantum_ruler work-audit --profile narrow
 python3 -S -m quantum_ruler analyze examples/sweep.json
@@ -123,7 +145,7 @@ An exclusion rules out a specified class under the stated assumptions. An unreso
 
 ## Status and reuse
 
-Version 0.3.0 is an AI-assisted research release for independent scrutiny. Its new derivations and conditional reanalyses have not undergone external peer review. No claim of priority is made. [Checks and limitations](docs/checks.md) · [Contribute a material](CONTRIBUTING.md) · [Citation](CITATION.cff)
+Version 0.4.0 is an AI-assisted research release for independent scrutiny. Its new derivations and conditional reanalyses have not undergone external peer review. No claim of priority is made. [Checks and limitations](docs/checks.md) · [Contribute a material](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
 Use the verifier in 0.2.0 or later. [A correction to the 0.1.0 verifier](docs/checks.md#correction-after-010) prevents an invalid null report from triggering a new optimization. The original scientific results are unchanged.
 

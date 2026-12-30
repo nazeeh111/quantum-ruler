@@ -40,7 +40,7 @@ LIGHT='#EAF3F9'
 TINT='#E2F2EF'
 PAPER='#FAFBFB'
 SNOW='#FFFFFF'
-TOTAL=27
+TOTAL=31
 
 for name,file in [(REG,'Regular'),(BOLD,'SemiBold')]:
     fm.registerFont(TTFont(name,str(ROOT/'atlas/fonts'/f'PublicSans-{file}.ttf')))
@@ -57,7 +57,7 @@ def doc(name):
 class Pages:
     """Positions are measured from the top left in points."""
     def __init__(self,path):
-        os.environ["SOURCE_DATE_EPOCH"]=str(int(datetime(2026,12,29,tzinfo=timezone.utc).timestamp()))
+        os.environ["SOURCE_DATE_EPOCH"]=str(int(datetime(2026,12,30,tzinfo=timezone.utc).timestamp()))
         self.c=Canvas(str(path),pagesize=(W,H),invariant=1,pageCompression=1)
         self.c.setTitle('Quantum Ruler | Where must entanglement reach?')
         self.c.setCreator("Quantum Ruler "+__version__)
@@ -145,7 +145,7 @@ class Pages:
                 if min(x+w,u+b)>max(x,u)+.5 and abs(y-v)<.82*min(s,t):
                     raise ArithmeticError(('overlap',self.i,a,c))
         self.ln(L,746,RX,746)
-        self.tx(L,765,'Research brief     /     v'+__version__+'     /     29 December 2026',8.4,REG,GRAY)
+        self.tx(L,765,'Research brief     /     v'+__version__+'     /     30 December 2026',8.4,REG,GRAY)
         self.tx(RX,765,f'{self.i:02d}    /    {TOTAL}',8.7,BOLD,INK,'right')
         self.c.showPage()
 
@@ -229,7 +229,7 @@ def cover(p):
                            (319,667,'16   Site occupancy and hidden states',16),
                            (319,682,'20   Four spins in copper nitrate',20),
                            (319,697,'23   Magnetic work and field sweeps',23),
-                           (319,712,'25   A diamond phase scan and its test',25)]:
+                           (319,712,'25   Diamond phase scans and field tests',25)]:
         span=p.tx(x,y,label,10.1,BOLD,INK)
         p.c.linkRect('',f'p{page}',(x,H-y-2,x+span,H-y+12),relative=0,thickness=0)
     p.sources(('Instrument and code',GH),('Evidence ledger',doc('evidence')),('Shape proof',doc('geometry')),
@@ -564,8 +564,11 @@ def slab_figure(p,center,points,names):
     for j,(a,b,k) in enumerate(zip(xx,yy,names)):
         horizontal,vertical=center+m*a,y-m*b
         p.dot(horizontal,vertical,5,SNOW)
-        p.dot(horizontal,vertical,3.7,BLUE)
-        p.tx(horizontal,vertical+(-10 if b>=-1e-9 else 17),k,9.2,BOLD,INK,'center')
+        p.dot(horizontal,vertical,3.7,COPPER if k=='N' else BLUE)
+        pos=vertical+(-10 if b>=-1e-9 else 17)
+        if 'N' in names:
+            pos=(y-h-10 if b>=-1e-9 else y+h+17)
+        p.tx(horizontal,pos,k,9.2,BOLD,INK,'center')
     x0,y0=center-117,349
     length=.25*m/.0891
     p.ln(x0,y0,x0+length,y0,GRAY,.8)
@@ -605,7 +608,7 @@ def network(p):
 
 
 def deletion(p):
-    p.start('Diamond   /   Experiment design','Robustness   /   Repeat measurement','Which coupling should be measured again?')
+    p.start('Diamond   /   Experiment design','Carbon-only test   /   Repeat measurement','Which coupling should be measured again?')
     p.para(150,'Drop any one of the 108 readings. With the main limits a plane remains impossible in all 108 tests. With wider rounding, only one deletion permits a plane. It removes the coupling of imaging sites 9 and 12, the register spins C1 and C3.',bottom=197)
     p.rect(L,218,FULL,167,INK)
     p.tx(64,242,'IDEAL DIPOLAR MAGNITUDE    /    Hz',8.8,BOLD,'#B1D2E9')
@@ -626,7 +629,7 @@ def deletion(p):
     p.eq(514,'Flat prediction    =    coefficient × 306 / (331² × √331)',
          'A trusted repeat with a true lower limit of 0.82437674 Hz suffices to rule out this entire interval.')
     p.para(600,'The printed mean is 2.52(6) Hz. With wider limits its lower endpoint is 1.7972 Hz. That uses the original data again. An independent check should relabel both spins, interleave the two electron states and vary the refocusing sequence. Bound the total error relative to an ideal dipole.',bottom=652)
-    p.para(677,'Only the yes-or-no plane test tolerates one arbitrary error. The numerical widths on the previous page require every retained reading. Correlated errors on multiple edges need separate controls.',size=10.4,col=GRAY,lead=14.5,bottom=709)
+    p.para(677,'The widths on the previous page require all retained readings. Page 28 shows how two existing nitrogen measurements rule out the eight planes even with one arbitrary pair error.',size=10.4,col=GRAY,lead=14.5,bottom=709)
     p.sources(('Deletion proof',doc('network')),('Repeat calculator','https://nazeeh111.github.io/quantum-ruler/#repeat'),
               ('Code',BASE+'quantum_ruler/network.py'),('Data',BASE+'quantum_ruler/data/frequencies.json'))
 
@@ -971,6 +974,123 @@ def echo_protocol(p):
     p.sources(('Filter proof',doc('tags')),('Five settings',BASE+'examples/five.json'),('Error control',BASE+'examples/long-echo.json'),('Sampling',BASE+'examples/tags.json'),('Tests',BASE+'tests/test_echo.py'))
 
 
+def nitrogen(p):
+    docu=R['isotope']
+    wide=docu['profiles']['wide']
+    regs=wide['registers']
+    p.start('Diamond   /   Nitrogen and five carbons','Measured frequencies   /   Conditional inference','How much does one more nucleus tell us?')
+    p.para(149,'Include the nitrogen at the defect. Five of its couplings were measured in both electron projections. Combining them with 108 carbon pairs leaves 176 possible six-site placements under the wider limits. Each comes with a full assignment.',bottom=199)
+    p.tx(46,224,'FOUR NUCLEI    /    FIVE QUBITS',9.4,BOLD,GRAY)
+    p.tx(318,224,'SIX NUCLEI    /    SEVEN QUBITS',9.4,BOLD,GRAY)
+    for x,index in [(169,0),(442,2)]:
+        r=regs[index]
+        pts=wide['examples'][str(r['width']['example'])][:r['qubits']-1]
+        width=slab_figure(p,x,pts,['C5','C2','C6','N','C1','C3'][:len(pts)])
+        if abs(width-float(r['width']['lower_nm']))>1.1e-8:
+            raise ArithmeticError('wrong nuclear placement in sketch')
+    p.para(383,'A thinnest placement for each preparation, viewed along the slab. N is nitrogen. The electron enters the state test but has no assigned point. Positions use a minimum step of 0.0891 nm. The dots exaggerate nuclear size.',size=9.8,lead=13.8,col=GRAY,bottom=417)
+    p.table(433,['Qubits','Nuclei','Width in nm','Diameter in nm','Genuine weight'],
+        [[str(r['qubits']),str(len(r['sites'])),r['width']['lower_nm'],r['diameter']['lower_nm'],pct(r['genuine_weight_lower'])] for r in regs],
+        [75,62,120,135,128],ht=24,emphasis=2)
+    p.h(565,'All three columns of bounds are lower limits')
+    p.para(590,'The five-qubit preparation has the largest overlap floor, 0.782. Yet its thinnest nuclear arrangement is just over one picometre thick. A half-picometre error per site nearly erases that guarantee. The seven-qubit geometry tolerates much larger shifts.',bottom=640)
+    p.para(664,'Use twice each quoted fidelity error plus 0.01. The spatial test needs the stated dipole model, lattice and shift budgets. Every genuinely entangled component covers all sites. Discarding helpers may destroy that entanglement.',size=10.1,lead=14.4,col=GRAY,bottom=708)
+    p.sources(('State data',S['diamond'][0]),('Imaging data',S['diamond'][3]),('Proof',doc('isotope')),
+              ('All placements',BASE+'quantum_ruler/data/isotope_proof.json'),('Rotate the slab','https://nazeeh111.github.io/quantum-ruler/#nuclei'))
+
+
+def withheld(p):
+    r=R['isotope']
+    p.start('Diamond   /   Calibration','A prediction with a reading removed','The missing contact predicts a gap')
+    p.para(149,'Withhold the coupling between nitrogen and carbon 9. Search again using the remaining 112 pair readings, allowing wider rounding. The 349 possible tuples predict just six separate bands for the ideal magnitude.',bottom=196)
+    p.rect(L,209,FULL,184,INK)
+    p.tx(64,232,'NITROGEN TO IMAGING CARBON 9     /     IDEAL COUPLING IN Hz',8.6,BOLD,'#B1D2E9')
+    sx=lambda v:67+119*v
+    for j in range(9):
+        v=j/2
+        p.ln(sx(v),248,sx(v),358,'#365160',.6)
+        p.tx(sx(v),377,f'{v:g}',9,REG,SNOW,'center')
+    for item in r['omit_predictions']['9']:
+        a,b=map(float,item['bands'][0]['outer_Hz'])
+        p.ln(sx(a),270,sx(b),270,'#8ECCF5',13)
+    p.tx(67,293,'Five bands below 0.987',9.7,REG,SNOW)
+    p.tx(546,293,'3.617 to 3.688',9.7,REG,SNOW,'right')
+    p.ln(sx(1),312,sx(3.60),312,'#F7C184',1.4)
+    for v in [1,3.60]:p.ln(sx(v),306,sx(v),318,'#F7C184',1.4)
+    p.tx(sx(2.3),303,'A decisive interval',9.6,BOLD,'#F7C184','center')
+    p.dot(sx(3.24),341,4.5,'#F7C184')
+    p.tx(sx(3.24)-11,345,'Printed center   3.24',9.5,BOLD,'#F7C184','right')
+    p.h(424,'A narrow repeat could challenge the model')
+    p.para(448,'If a trusted repeat gives an ideal interval wholly between 1 and 3.60 Hz, no placement satisfies the remaining assumptions. The two electron projections, 3.25(2) and 3.24(3) Hz, may share a systematic shift. Their agreement alone cannot validate this calibration.',bottom=498)
+    p.eq(514,'Minimum extra allowance for nitrogen    >    0.253255 Hz',
+         'Required in addition to twice the printed error, 1.5% of the center and 1.5 final digits.')
+    p.h(604,'How the carbon-only exception disappears')
+    p.para(628,'Keep the 108 carbon readings plus nitrogen contacts to 6 and 9. Even one arbitrary pair error cannot restore a five-carbon plane. The eight flat placements on page 14 all fail. The 21 nitrogen positions allowed by contact 6 miss the band for contact 9.',bottom=676)
+    p.para(695,'The one-error result concerns coplanarity only. Correlated shifts may spoil several readings together.',size=10,col=GRAY,bottom=711)
+    p.sources(('Error budget',doc('isotope')),('Counterexamples',BASE+'quantum_ruler/data/withheld.json'),
+              ('Repeat test','https://nazeeh111.github.io/quantum-ruler/#nitrogen'),('Search code',BASE+'tools/withheld.py'))
+
+
+def signed_field(p):
+    d=R['gradient']
+    p.start('Diamond   /   Field response','Proposed test   /   Pattern known at preparation','Can four nuclei guess a hidden sign?')
+    p.para(149,'Choose which two nuclei receive the opposite phase to the other two. Prepare the probe. Only then draw a secret fair sign for the field. Apply the phases once and commit a guess. Keep the electron idle during exposure.',bottom=197)
+    p.rect(L,208,FULL,199,LIGHT)
+    p.tx(62,230,'GUARANTEED SUCCESS    /    IDEAL EXPOSURE',8.6,BOLD,BLUE)
+    x=lambda j:94+439*j/74
+    y=lambda v:370-115*(v-.50)/.36
+    for v in [.5,.6,.7,.8]:
+        p.tx(84,y(v)+3,f'{v*100:.0f}%',9.2,REG,GRAY,'right')
+        p.ln(94,y(v),533,y(v))
+    for j in [0,24,49,74]:
+        p.tx(x(j),387,f'{(j+1)/100:.2f}',8.9,REG,GRAY,'center')
+    p.tx(305,400,'Phase separation per site, radians',8.6,REG,GRAY,'center')
+    p.ln(x(28),249,x(28),370,GRAY,.7)
+    p.tx(x(28),244,'0.29',9.1,BOLD,INK,'center')
+    for key,col,start,lab in [('product_cap',COPPER,426,'Product cap'),('success_floor',BLUE,307,'Probe floor')]:
+        p.ln(start,227,start+15,227,col,1.9)
+        p.tx(start+21,230,lab,9,BOLD,col)
+        pts=[(x(j),y(float(z[key]))) for j,z in enumerate(d['grid'][0]['rows'])]
+        for a,b in zip(pts,pts[1:]):p.ln(*a,*b,col,1.8)
+        p.dot(*pts[28],2.8,col)
+    p.h(437,'From an overlap to a performance guarantee')
+    p.para(462,'Suppose the five-qubit GHZ overlap is at least 0.782 at exposure. A randomized local parity readout then guarantees at least 65.45% success at 0.29 radians. Independent sensors with arbitrary local memories and a joint measurement can reach at most 64.23%.',bottom=512)
+    p.eq(530,'Ideal advantage for some separation    if and only if    overlap floor > 0.75',
+         'This is the worst-case guarantee for the fixed basis and flips, one specified pattern at a time.')
+    plan=d['grid'][1]['plan']
+    p.para(618,f'With a phase separation error of 0.002 rad, net offset of 0.004 rad and separate channel and score errors of 0.001, plan {plan["shots_each"]:,} trials per pattern. The three-batch design allows a 1% family decision risk and 5% miss risk, conditional on independent trials and the calibrated parity model.',bottom=671)
+    p.para(695,'No field score was reported. The gyromagnetic responses must be equalized and any sign leaks bounded.',size=9.9,col=GRAY,bottom=711)
+    p.sources(('Known pattern',doc('gradient')),('Design tool','https://nazeeh111.github.io/quantum-ruler/#gradient'),
+              ('Input',BASE+'examples/challenge.json'),('Quantum check',BASE+'tests/test_gradient.py'))
+
+
+def hidden_pattern(p):
+    p.start('Diamond   /   Experimental design','Proposed test   /   Pattern hidden at preparation','Can every split be ruled out by a score?')
+    p.para(149,'Choose both the pairing and the sign after preparing the four sites. Reveal only the pairing after the pulse. A score can now require a single factor containing all four sites, even with completely unrestricted final readout.',bottom=195)
+    p.rect(L,207,FULL,134,INK)
+    p.tx(64,229,'THREE EQUALLY LIKELY PAIRINGS    /    ONE RANDOM SIGN',8.5,BOLD,'#B1D2E9')
+    for j,pat in enumerate(['++--','+-+-','+--+']):
+        x=69+167*j
+        for k,(s,name) in enumerate(zip(pat,['C6','N','C1','C3'])):
+            xx=x+36*k
+            p.dot(xx,267,12,'#8ECCF5' if s=='+' else '#F7C184')
+            p.tx(xx,271,'+' if s=='+' else '−',13,BOLD,INK,'center')
+            p.tx(xx,297,name,9.2,REG,SNOW,'center')
+    p.tx(64,323,'The secret sign either preserves or reverses all four phase shifts.',10.3,REG,'#D2E3ED')
+    p.table(361,['Probe class','Best ideal score','An attaining state'],
+        [['Four separate blocks','74.9735%','Equatorial product'],
+         ['Any split, even changing','76.7500%','One spin plus three'],
+         ['All inputs','78.0242%','Dicke, two excitations']],
+        [220,126,174],ht=25,emphasis=1)
+    p.para(480,'Scores are rounded up at a phase separation of twice arctan(3/11). The final row is achievable with adaptive local measurements. It requires a different input from the published GHZ state.',size=10,lead=14,col=GRAY,bottom=512)
+    p.h(539,'A planned outcome, with an exact rejection rule')
+    sample=json.loads((ROOT/'reports'/'blind.json').read_text())
+    p.para(562,f'At a uniform channel distance of 0.001 and 1% risk, {sample["wins_to_exclude_biseparable"]:,} to {sample["wins_inconsistent_from"]-1:,} correct signs in 800,000 trials would rule out all splits. More wins would contradict the model. With the proposed 618,400 wins at least 22.00% of the ensemble must join all four sites.',bottom=614)
+    p.para(643,'The sites C6, N, C1 and C3 minimize the worst required slope in the wide placement test. Their slab must be at least 0.2439 nm thick. Connecting them to a future score also requires verified identities. A correlated classical record at readout can invalidate a claim about the four qubits alone.',size=10.3,lead=14.7,col=GRAY,bottom=705)
+    p.sources(('Proof and protocol',doc('blind')),('Test a score','https://nazeeh111.github.io/quantum-ruler/#blind'),
+              ('Verifier',BASE+'quantum_ruler/blind.py'),('Local measurements',BASE+'tests/test_blind.py'))
+
+
 def reproduce(p):
     p.start('Reproduction   /   Version '+__version__,'Independent checks   /   Release contents','How to challenge a result')
     p.para(148,'Start from the reported measurement and try to keep the forbidden structure alive. A negative result leaves the question open. A positive one is only as reliable as its bounds on noise, calibration and the physical response.',bottom=194)
@@ -1002,7 +1122,7 @@ def main():
     p=Pages(target)
     for make in (cover,logic,thermal,experiment,controls,directions,triangular,copper,field,four,square,register,network,deletion,assisted,
                  orbital,probe,spectra_limits,hidden,dimer_weight,dimer_change,energy_audit,
-                 magnetometry,trajectory,echo_curve,echo_protocol,reproduce):
+                 magnetometry,trajectory,echo_curve,echo_protocol,nitrogen,withheld,signed_field,hidden_pattern,reproduce):
         make(p)
     p.finish()
     print('Typeset',p.i,'pages',target.stat().st_size,'bytes')

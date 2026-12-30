@@ -16,3 +16,5 @@ For a magnetic pulse, preserve the time order and identify every target visit an
 When a solver, language model or simulation proposes a promising witness, keep it separate from the final decision. Provide a proof or an independently executable check of the proposed inequality. A proposal can use exploratory data. The confirmation must preserve simultaneous coverage, use independent data or be clearly labeled exploratory.
 
 For a discrepancy, report the release, command, input digest, expected behavior and a minimal reproducible counterexample. Avoid sample-owner details, unpublished records or personal data in public issues.
+
+For a blind phase experiment, identify the challenge generator, intervention time, site order and information available to the decoder. Keep an independent record of when the input was ready, when the pairing was announced and when the sign guess was committed. Include missing trials and the method for bounding channel errors for arbitrary probe inputs. A correlated classical record can conceal a separable reduced state. The [four-site protocol](docs/blind.md) gives a counterexample.

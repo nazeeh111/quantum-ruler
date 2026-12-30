@@ -54,9 +54,13 @@ def _solver(cal):
     Those collisions are always checked against the entire current assignment
     on use. No second symmetry reduction is made after placing the core.
     """
-    cs=lat.constraints(DRIFT,cal)
-    neighbors={i:tuple(j for j in sorted(cal["order"]) if lat._measure(cs,i,j))
-               for i in cal["order"]}
+    return extension_solver(cal["order"],lat.constraints(DRIFT,cal))
+
+
+def extension_solver(order,cs):
+    """General fixed-bound solver. The initial partial assignment is prechecked."""
+    neighbors={i:tuple(j for j in sorted(order) if lat._measure(cs,i,j))
+               for i in order}
 
     @lru_cache(maxsize=20000)
     def options(site,boundary):

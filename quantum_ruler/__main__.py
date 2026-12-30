@@ -39,6 +39,34 @@ def parser():
     a = sub.add_parser("assist",help="what an ideal parity measurement can recover from GHZ overlap")
     a.add_argument("--lower",type=Q,required=True,help="GHZ projector lower expectation")
     a.add_argument("--loss",type=Q,default=Q(0),help="maximum loss from ideal parity correction on the same input")
+    from .isotope import SCENARIOS
+    a=sub.add_parser("isotope",help="diamond geometry with the nitrogen included")
+    a.add_argument("--profile",choices=SCENARIOS,default="wide")
+    a.add_argument("--errors",type=Q,default=Q(2))
+    a.add_argument("--bias",type=Q,default=Q(".01"))
+    a=sub.add_parser("gradient",help="design one balanced four-nucleus phase challenge")
+    a.add_argument("--overlap",type=Q,required=True,help="lower overlap with the five-qubit target state")
+    a.add_argument("--phase",type=Q,default=Q(".29"),help="separation at one nuclear site, in radians")
+    a.add_argument("--error",type=Q,default=Q(0),help="absolute separation uncertainty per site")
+    a.add_argument("--offset",type=Q,default=Q(0),help="net unknown baseline in the parity phase")
+    a.add_argument("--bias",type=Q,default=Q(0),help="additive success probability error")
+    a.add_argument("--channel",type=Q,default=Q(0),help="trace distance cap during either sign exposure")
+    a.add_argument("--risk",type=Q,default=Q(".01"),help="family false positive budget")
+    a.add_argument("--miss",type=Q,default=Q(".05"),help="family miss budget")
+    a=sub.add_parser("blind",help="plan a hidden balanced four-site phase challenge")
+    a.add_argument("--tan-half",type=Q,default=Q(3,11))
+    a.add_argument("--visibility",type=Q,default=Q(".98"),help="Dicke fraction in a diagonal-noise design model")
+    a.add_argument("--channel",type=Q,default=Q(".001"),help="uniform trace-distance allowance")
+    a.add_argument("--loss",type=Q,default=Q(".001"),help="planned additive readout loss")
+    a.add_argument("--risk",type=Q,default=Q(".01"))
+    a.add_argument("--miss",type=Q,default=Q(".05"))
+    a=sub.add_parser("blind-setting",help="compile an ideal adaptive readout branch for the Dicke state")
+    a.add_argument("--pattern",required=True,choices=("++--","+-+-","+--+"))
+    a.add_argument("--outcomes",type=int,nargs=3,required=True,help="three earlier results, plus or minus one")
+    a.add_argument("--tan-half",type=Q,default=Q(3,11))
+    a=sub.add_parser("gradient-setting",help="compile a balanced exposure and one randomized parity analyzer")
+    a.add_argument("--pattern",required=True,choices=("++--","+-+-","+--+"))
+    a.add_argument("--index",type=int,required=True,help="fresh independent uniform draw from 0 to 4")
     a=sub.add_parser("echo-archive",help="reconstruct the archived room-temperature diamond scan")
     a.add_argument("directory",type=Path)
     a=sub.add_parser("tag-setting",help="compile one randomized setting from fresh uniform octal digits")
@@ -48,7 +76,7 @@ def parser():
     sub.add_parser("swaps",help="exact thresholds for an eight-spin spectral ambiguity")
     sub.add_parser("twins",help="thermal counterexamples to unique recovery from spectra")
     sub.add_parser("lattice",help="rebuild the complete diamond position and sensitivity proof")
-    a = sub.add_parser("remeasure",help="test a repeat of diamond coupling 9-12 under a single arbitrary bad reading")
+    a = sub.add_parser("remeasure",help="carbon-only test of coupling 9-12 under a single arbitrary bad reading")
     a.add_argument("--lower",type=Q,required=True,help="lower limit on the true ideal dipolar magnitude in Hz")
     a.add_argument("--upper",type=Q,help="optional upper limit in Hz")
     a = sub.add_parser("moment",help="Fisher signal normalized to a measured total including spinless orbitals")
@@ -151,6 +179,24 @@ def dispatch(a):
     if k=="lattice":
         from .lattice import reconstruct
         return reconstruct()
+    if k=="isotope":
+        from .isotope import profile
+        return profile(a.profile,a.errors,a.bias)
+    if k=="blind":
+        from .blind import plan, optimum
+        return dict(plan=plan(a.tan_half,a.visibility,a.channel,a.loss,a.risk,a.miss),
+                    ideal_optimum=optimum())
+    if k=="blind-setting":
+        from .blind import analyzer
+        return analyzer(a.pattern,*a.outcomes,t=a.tan_half)
+    if k=="gradient-setting":
+        from .gradient import setting as gradient_setting
+        return gradient_setting(a.pattern,a.index)
+    if k=="gradient":
+        from .gradient import contrast, optimum, sample_plan
+        return dict(prediction=contrast(a.overlap,a.phase,a.error,a.offset,a.bias,a.channel),
+                    ideal_optimum=optimum(a.overlap),
+                    plan=sample_plan(a.phase,a.error,a.offset,a.bias,a.overlap,a.risk,a.miss,channel=a.channel))
     if k=="remeasure":
         from .network import remeasure
         return remeasure(a.lower,a.upper)

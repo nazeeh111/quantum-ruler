@@ -1,6 +1,9 @@
 """Build all atlas views from checked records. No raw neutron data are embedded."""
 from fractions import Fraction as Q
 from pathlib import Path
+from math import lcm
+from quantum_ruler import blind, isotope
+from quantum_ruler.matching import _ln_interval
 import json
 import argparse
 from quantum_ruler.catalog import dimpy_row, copper_row, C, D
@@ -13,6 +16,24 @@ from quantum_ruler.rungs import compare
 from quantum_ruler.spectra import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def position_rows():
+    """The repeat filter uses only sites in the exact six-point projection."""
+    rows=isotope.project(isotope.proof()["cases"]["wide"])
+    return [dict(points=points,widths=[isotope.shape([points],range(k))["width"]["lower_nm"]
+                                      for k in (4,5,6)]) for points in rows]
+
+
+def blind_constants():
+    """Single predeclared angle and risk. Count comparisons use integers in the browser."""
+    c=blind._cos(blind.DEFAULT)
+    values=blind._amplitudes(c)
+    den=lcm(*(v.denominator for v in values))
+    rad=2*(6*_ln_interval(Q(2))[1]+_ln_interval(Q(25,16))[1])
+    return dict(tan_half_phase=str(blind.DEFAULT),risk="0.01",
+                scale=str(den),overlaps=[str(int(v*den)) for v in values],
+                radius_squared=[str(rad.numerator),str(rad.denominator)])
 
 
 def generate():
@@ -47,6 +68,7 @@ def generate():
     powers=lambda x:up(x,18).replace("0.","")
     root=dict(tUpper=powers(hi),gainUpper=powers(_gain(lo)[1]))
     return dict(reference=ref,ladder=views,certificate=constants(),root=root,
+                tuples=position_rows(),blind_constants=blind_constants(),
                 tags=read_json(ROOT/"reports"/"tags.json"),
                 sweep=read_json(ROOT/"reports"/"sweep.json"),
                 pulse=read_json(ROOT/"reports"/"pulse.json"),

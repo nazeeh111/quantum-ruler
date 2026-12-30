@@ -4,14 +4,14 @@ const save = document.getElementById('save');
 const $ = s=>document.getElementById(s);
 const n = x=>(''+x).split('/').map(Number).reduce((a,b)=>a/b);
 const agentRoot = 'https://github.com/nazeeh111/quantum-ruler';
-const version='0.3.0';
+const version='0.4.0';
 const record = typeof RECORDS === 'undefined' ? null : RECORDS;
 const ref = record?.reference;
 let route = '', exported = null;
 const pick = { temp:0, assumptions:0, b:2, c:3, net:0, cut:10, placement:5, tilt:22, chill:50, overlap:2,
   oxideTemp:0, response:2, retention:4, strict:true, wave:8, probe:1 };
 const dash='—';
-const materialRoutes = ['dimpy','diamond','kybse2','kcuf3','bpcb','copper','cftd','sr2cuo3','echo','sweep','bridges'];
+const materialRoutes = ['dimpy','diamond','kybse2','kcuf3','bpcb','copper','cftd','sr2cuo3','echo','sweep','bridges','nuclei','gradient'];
 const flo = (x,d=2)=>(Math.floor(n(x)*10**d)/10**d).toFixed(d);
 const pc = (x,d=1)=>flo(100*n(x),d)+'%';
 const join = items=>items.join('');
@@ -378,8 +378,8 @@ function peak(key){
   update();return update;
 }
 
-const testRoutes=['scans','test','fisher','plaquette','repeat','quartet','tags'];
-const testNav=()=>`<nav class="subtabs" aria-label="Measurement type">${join([['scans','Channel contrast'],['test','Bond averages'],['fisher','Fisher density'],['plaquette','Four spins'],['repeat','Diamond'],['quartet','Dimer pair'],['tags','Pulse tags']].map(([id,name])=>`<a href="#${id}" ${route===id?'aria-current="page"':''}>${name}</a>`))}</nav>`;
+const testRoutes=['scans','test','fisher','plaquette','repeat','quartet','tags','nitrogen','blind'];
+const testNav=()=>`<nav class="subtabs" aria-label="Measurement type">${join([['scans','Channel contrast'],['test','Bond averages'],['fisher','Fisher density'],['plaquette','Four spins'],['repeat','Carbon pair'],['nitrogen','Nitrogen'],['quartet','Dimer pair'],['tags','Pulse tags'],['blind','Hidden sign']].map(([id,name])=>`<a href="#${id}" ${route===id?'aria-current="page"':''}>${name}</a>`))}</nav>`;
 const unit=1000000000n;
 const filterUnit=10000000000n;
 function decimal(raw) {
@@ -689,14 +689,14 @@ function carbonDrawing(w,sites,tilt){
   }
   coords.forEach((p,i)=>{
     const [x,y]=project(p), z=p[1]*s-p[2]*c;
-    out+=dot(x,y,8,'var(--surface)')+dot(x,y,5.6+z/b*.8,'var(--data)')+dot(x-1,y-1.6,1.6,'var(--text)');
+    out+=dot(x,y,8,'var(--surface)')+dot(x,y,5.6+z/b*.8,sites[i].index===28?'var(--warn)':'var(--data)')+dot(x-1,y-1.6,1.6,'var(--text)');
     out+=text(x,y+(i%2===0?-14:23),sites[i].name,'middle','blue halo');
   });
   const len=.25/.0891*scale;
   out+=line(2,h-6,len+2,h-6,'var(--muted)',1.4)+line(2,h-10,2,h-2,'var(--muted)')+
     line(2+len,h-10,2+len,h-2,'var(--muted)')+text(len+11,h-2,'0.25 nm','start');
   out+=text(w-1,h-2,tilt===0?'Edge on':tilt+'° tilt','end');
-  return svg(w,h,out,'Carbon sites in an allowed lattice placement, viewed '+tilt+' degrees from the thinnest slab edge. Scale uses the minimum allowed lattice step.');
+  return svg(w,h,out,'Nuclear sites in an allowed lattice placement, viewed '+tilt+' degrees from the thinnest slab edge. Scale uses the minimum allowed lattice step.');
 }
 
 function diamond(){
@@ -722,7 +722,7 @@ function diamond(){
     ${panel('Resonance frequencies',`${select('placement','Data and errors',models.map(m=>m[0]),pick.placement)}
       <p id="allowance"></p><p class="small">Assume the diamond lattice, a field along [111] and dipolar coupling in a 5,340–5,370 Hz coefficient band. Scale uses 0.0891 nm per coordinate step. No fitted position enters this search.</p>
       <p class="small">The picture shows one admissible placement. Diameter and thickness are separate minima and can occur in different placements.</p>
-      <div class="links"><a class="external" href="#repeat">Test a repeat</a>${note('network','Deletion proof')}${source(src[3],'Frequency tables')}</div>`)}
+      <div class="links"><a class="external" href="#nuclei">Add the nitrogen</a><a class="external" href="#repeat">Test a repeat</a>${note('network','Deletion proof')}${source(src[3],'Frequency tables')}</div>`)}
     ${panel('Do the sites share an entangled group?',`<p>The experiment targeted a superposition of two opposite seven-qubit strings at 3.7 K. A target overlap above one half forces genuine entanglement of all seven qubits in part of every pure-state decomposition. They include five carbons, a nitrogen nucleus and an electron.</p>
       ${select('overlap','Assumed total fidelity error',d.scenarios.map((s,i)=>i?s.error_multiple+' × quoted error'+(n(s.additional_fidelity_error)?' + '+n(s.additional_fidelity_error).toFixed(2):''):'Central estimates only'),pick.overlap)}
       <dl class="facts" id="entFacts"></dl><p id="groupResult"></p>
@@ -887,12 +887,12 @@ function repeatBand(f,witness){
 }
 function repeat(){
   const e=ref.diamond.embedding,wide=e.extra_rounding.network,flat=wide.one_bad_reading.exceptions['9-12'];
-  view.innerHTML=title('Test a measurement','Can a repeat experiment eliminate the last flat arrangement?',label('Diamond · 9–12'))+testNav()+`<div class="layout">
+  view.innerHTML=title('Test a measurement','In a carbon-only analysis, can a repeat eliminate the last flat arrangement?',label('Diamond · 9–12'))+testNav()+`<div class="layout">
     ${panel('True dipolar magnitude',`<div class="inputs">${inputBox('fmin','Lower bound (Hz)','1.7972')}${inputBox('fmax','Upper bound (Hz)','3.2428')}</div>
       <p>Enter bounds on the ideal coupling after calibration and systematic effects. A blank upper limit is allowed. Use up to nine decimal places.</p>
       <div class="links"><button id="published">Published example</button><button id="planar">Flat example</button><button id="clear">Clear</button></div>
       <p class="decision" id="repeatResult" aria-live="polite"></p><p id="repeatDetail"></p>`)}
-    ${panel('The one unresolved pair',`<p>The wider limits exclude a plane after 107 of the 108 possible single deletions. Only dropping the 9–12 reading permits a plane.</p>
+    ${panel('One carbon-only exception',`<p>Two more measurements involving nitrogen remove this exception. <a href="#nuclei">See the 110-pair result</a>.</p><p>The wider carbon-only limits exclude a plane after 107 of the 108 possible single deletions. Only dropping the 9–12 reading permits a plane.</p>
       <dl class="facts">${keyval('Flat coupling ≥','0.81977127 Hz')}${keyval('Flat coupling ≤','0.82437674 Hz')}${keyval('Surviving carbon tuples',flat.planar_carbon_tuples.length)}</dl>
       <div class="links"><a class="external" href="#diamond">Inspect the geometry</a>${note('network','Deletion proof')}</div>`)}
     ${panel('How to interpret the test',`<p>Assume at most one arbitrary bad reading among the 108 originals. All other readings must meet the wider joint limits of the dipole model. A trusted independent repeat of imaging pair 9–12 can rule out the remaining planes.</p>
@@ -1013,16 +1013,15 @@ function probeView(){
 
 
 const studyPairs = {
-  dimpy:['Ladder length','sweep','Magnetic sweep'],
-  diamond:['Seven-spin register','echo','Room-temperature echo'],
-  copper:['Individual bonds','bridges','Two dimers']
+  dimpy:[['dimpy','Ladder length'],['sweep','Magnetic sweep']],
+  diamond:[['diamond','Five carbons'],['nuclei','With nitrogen'],['gradient','Field challenge'],['echo','Room-temperature echo']],
+  copper:[['copper','Individual bonds'],['bridges','Two dimers']]
 };
-const related={sweep:'dimpy',echo:'diamond',bridges:'copper'};
+const related={sweep:'dimpy',nuclei:'diamond',gradient:'diamond',echo:'diamond',bridges:'copper'};
 function studyLinks(){
   const parent=related[route]||route,pair=studyPairs[parent];
   if(!pair)return '';
-  const [a,other,b]=pair;
-  return `<nav class="studyLinks" aria-label="Study">${join([[parent,a],[other,b]].map(([id,t])=>`<a href="#${id}" ${route===id?'aria-current="page"':''}>${t}</a>`))}</nav>`;
+  return `<nav class="studyLinks" aria-label="Study">${join(pair.map(([id,t])=>`<a href="#${id}" ${route===id?'aria-current="page"':''}>${t}</a>`))}</nav>`;
 }
 function binder(draw,actions){
   for(const [id,action] of Object.entries(actions)){
@@ -1287,12 +1286,316 @@ function tags(){
   return binder(draw,{tagC:()=>demo=false,tagS:()=>demo=false,tagLoss:()=>demo=false,tagDraw:()=>{}});
 }
 
+function nuclearSites(row,count){
+  return row.slice(0,count).map((x,i)=>({x,index:ref.isotope.sites[i],
+    name:['C5','C2','C6','N','C1','C3'][i]}));
+}
+function nuclei(){
+  const d=ref.isotope,profs=Object.values(d.profiles);
+  const pair=d.contact_pairs.find(x=>!x.flat_possible);
+  let prep=2,method=1,tilt=24,drift=0;
+  view.innerHTML=title('Diamond with nitrogen','How much space must one entangled register occupy at 3.7 K?',label('Conditional on errors','amber'))+`<div class="layout">
+   ${panel('Thinnest allowed placement',`<dl class="metrics compact" id="nMetrics" aria-live="polite"></dl>
+     <figure id="nPlanes" class="art"></figure>
+     <div class="range-label"><label for="nTilt">View from the slab edge</label><output id="nAngle" for="nTilt"></output></div>
+     <input id="nTilt" type="range" min="0" max="90" value="24">
+     <p id="nStatus"></p><p class="small">Carbon sites are blue. N marks the intrinsic nitrogen. The electron contributes to the state test but has no point assigned in this geometry. Tilt changes the picture only.</p>`,'<span class="tag" id="nShape"></span>','major')}
+   ${panel('Change the assumptions',`${select('nPrep','Prepared register',['5 qubits · 4 nuclei','6 qubits · 5 nuclei','7 qubits · 6 nuclei'],prep)}
+     ${select('nModel','Coupling limits',['113 pairs · main','113 pairs · wider rounding','120 pairs · single shifts ≤ 1 Hz','120 pairs · single shifts ≤ 0.55 Hz'],method)}
+     <div class="range-label"><label for="nDrift">Motion per site</label><output id="nOffset" for="nDrift"></output></div>
+     <input id="nDrift" type="range" min="0" max="100" step="1" value="0">
+     <dl class="facts" id="nFacts"></dl><p class="small" id="nScope"></p>
+     <div class="links">${note('isotope','Assumptions and proof')}${source(ref.sources.diamond[3],'Spin imaging')}</div>`)}
+   ${panel('Two contacts change the conclusion',`<p>Keep the 108 carbon pairs under wider rounding. For the four nuclei of the five-qubit preparation, only one of ten possible two-contact choices excludes a plane. It uses nitrogen with imaging carbons <strong>${pair.contacts.join(' and ')}</strong>. The thinnest allowed slab is only about one picometre thick.</p>
+     <p>For a different question, give one of those 110 readings unlimited error. The five carbon sites of the seven-qubit register still cannot share a plane. The nitrogen contacts rule out all eight flat alternatives allowed when carbon pair 9–12 was missing.</p>
+     <div class="links"><a class="external" href="#diamond">Carbon-only search</a><a class="external" href="#nitrogen">Plan a repeat</a>${note('register','State and label checks')}</div>`)}
+   ${panel('What is shared?',`<p>The experiment prepared each register separately. With twice the stated fidelity errors and an additional absolute 0.01 allowance, the displayed weight must involve genuine entanglement of the entire register in every pure-state mixture.</p>
+     <p>Discarding the electron can erase the entanglement. The error limits require validation. Geometry and overlap must refer to the same sites.</p>
+     <div class="links"><a class="external" href="#gradient">Try the field challenge</a>${source(ref.sources.diamond[0],'Overlap table')}</div>`)}
+   </div>`;
+  function draw(){
+    const c=profs[method],r=c.registers[prep],points=c.examples[r.width.example],sites=nuclearSites(points,r.qubits-1);
+    const lower=s=>{const v=decimal(s)-2n*BigInt(drift)*1000000n;return fmt(v>0n?v:0n,unit,8)};
+    const width=lower(r.width.lower_nm),diam=lower(r.diameter.lower_nm),positive=n(width)>0;
+    $('nMetrics').innerHTML=metric('Width ≥',width.slice(0,7),'nm')+metric('Diameter ≥',diam.slice(0,6),'nm')+
+       metric('Genuine weight ≥',fmt(decimal(r.genuine_weight_lower)*100n,unit,1),'%');
+    $('nShape').textContent=positive?'Plane excluded':'Width unresolved';
+    $('nShape').className=positive?'tag strong':'tag amber';
+    $('nOffset').value=drift+' pm';
+    $('nAngle').value=tilt+'°';
+    $('nFacts').innerHTML=keyval('Six-site tuples',c.distinct)+keyval('Fixed scales also work',c.fixed_scales)+
+      keyval('Nonflat quartets',c.nonflat_quartets+' of 15')+keyval('Overlap floor',n(r.overlap_min).toFixed(3));
+    $('nStatus').textContent='The '+(r.qubits-1)+' lattice centers need a slab at least '+r.width.lower_nm+' nm thick. '+
+      (drift?'After allowing '+drift+' pm at each site, '+(positive?'the floor is '+width+' nm.':'the thickness guarantee disappears.'):'The diameter minimum can occur in another placement.');
+    $('nScope').textContent=(method>1?'Seven single-projection readings require extra shift assumptions. ':'Five nitrogen pairs have readings in both electron projections. ')+
+      'One picometre (pm) is 0.001 nm. Motion costs twice the radius in the length bounds. Its frequency effects must already be covered.';
+    scene('nPlanes',w=>carbonDrawing(w,sites,tilt));
+    exported={material:'diamond',kind:d.kind,sites,profile:c.profile,qubits:r.qubits,register:r,
+      radius_pm:drift,width_nm_lower:width,diameter_nm_lower:diam,distinct:c.distinct,proof_sha256:d.proof_sha256,
+      assumptions:'Twice the printed fidelity error plus 0.01. Frequency shifts from displacement covered in profile.',sources:ref.sources.diamond};
+  }
+  return binder(draw,{nTilt:v=>tilt=+v,nPrep:v=>prep=+v,nModel:v=>method=+v,nDrift:v=>drift=+v});
+}
+
+// Only these three contacts are varied here. They share the six-site
+// projection. The original 9–N interval constrains the same physical value.
+function contactFits(points,idx,l,h){
+  const u=points[idx].map((x,k)=>BigInt(x-points[3][k]));
+  const D=u.reduce((v,x)=>v+x*x,0n),s=u.reduce((v,x)=>v+x,0n),g=(s*s-D)**2n*unit**2n;
+  if(idx===4){
+    if(l<2566400000n)l=2566400000n;
+    if(h>3913600000n)h=3913600000n;
+  }
+  return l<=h&&l*l*D**5n<=1555n**2n*g&&h*h*D**5n>=1525n**2n*g;
+}
+function gapDrawing(width,interval){
+  const w=Math.max(width,246),x=a=>14+(w-32)*a/4,rows=ref.isotope.omit_predictions['9'];
+  let z='';
+  for(let i=0;i<=4;i++)z+=line(x(i),30,x(i),137)+text(x(i),157,i);
+  z+=text(2,16,'Predictions with N–9 removed','start','blue');
+  for(const r of rows){
+    const [a,b]=r.bands[0].outer_Hz.map(Number);
+    z+=line(x(a),51,x(b),51,'var(--data)',12);
+  }
+  z+=line(x(1),75,x(3.60),75,'var(--warn)',1.5)+text(x(2.3),70,'Gap');
+  if(interval){
+    const [a,b]=interval.map(v=>Number(v)/1e9);
+    if(a<=4){
+      z+=line(x(a),115,x(Math.min(4,b)),115,'var(--warn)',7)+dot(x(a),115,3.6,'var(--warn)');
+      if(b<4)z+=dot(x(b),115,3.6,'var(--warn)');
+    }
+    z+=text(2,101,a>4?'Your interval exceeds this scale':b>4?'Your interval extends beyond 4 Hz':'Your N–9 limits','start');
+  }else z+=text(2,115,'No new N–9 limits','start');
+  return svg(w,187,z+text(w/2,181,'Ideal coupling (Hz)'),'Five predicted bands below 0.987 Hz and one at 3.617 to 3.688 Hz. The lines show outward-rounded bounds.');
+}
+function nitrogen(){
+  const ids=['n19lo','n19hi','n18lo','n18hi','n9lo','n9hi'];
+  const fields=[['1.5','1.95','1.2','1.75','',''],['1.55','1.9','1.4','1.55','',''],['','','','','3.2','3.4']];
+  let sample=true;
+  view.innerHTML=title('Test a measurement','Which placements survive a new nitrogen resonance measurement?',label('Diamond · 113 pairs'))+testNav()+`<div class="layout">
+    ${panel('Repeat one or more contacts',`<p>Enter jointly calibrated limits in hertz on the true dipolar magnitudes. Leave both fields of any unused contact empty. The carbon numbers are imaging labels.</p>
+      <div class="inputs">${join(ids.map((id,i)=>inputBox(id,'N–'+[19,18,9][Math.floor(i/2)]+(i%2?' upper':' lower')+' (Hz)',fields[0][i])))}</div>
+      <div class="links"><button id="nBroad">Broad design</button><button id="nFine">Fine design</button><button id="nReject">Conflict</button><button id="clear">Clear</button></div>
+      <p class="decision" id="nDecision" aria-live="polite"></p><dl class="facts" id="nOut"></dl><p class="small" id="nCase"></p>`,'','major')}
+    ${panel('A gap in the predictions',`<figure id="nBands" class="art"></figure><p>Omit nitrogen–9 before searching. Five allowed bands are below 0.987 Hz. The sixth begins above 3.61685 Hz. A true interval wholly within 1–3.60 Hz would challenge the other 112 readings and their assumptions.</p>
+      <p>The printed center is 3.24 Hz. The wide calibration needs at least 0.253255 Hz beyond printed errors, rounding and a 1.5% allowance.</p>${note('isotope','Withheld-pair proof')}`)}
+    ${panel('What to repeat',`<p>For imaging carbons 19 and 18, the paper gives only one electron projection. Re-identify the sites and measure both projections. Include possible shifts common to both. The preset examples are proposed outcomes. None is an additional measurement.</p>
+      <p>This calculator starts with the 176 allowed tuples of the wide model. It compares exact squared intervals and requires any new N–9 interval to agree with the existing one. The geometry test says nothing by itself about the state.</p>
+      <div class="links"><a class="external" href="#nuclei">Inspect nuclear locations</a>${source(ref.sources.diamond[3],'Measurements')}</div>`)}
+    ${panel('Inspect one survivor',`<figure id="nExample" class="art"></figure><p class="small" id="nCaption"></p>`)}
+    </div>`;
+  function draw(){
+    const raw=ids.map(i=>$(i).value.trim()),limits=[],observations=[];
+    let valid=true;
+    for(let j=0;j<3;j++){
+      const [a,b]=raw.slice(j*2,j*2+2);
+      if(!a&&!b)continue;
+      const l=decimal(a),h=decimal(b);
+      if(l===null||h===null||l<0n||h<l){valid=false;break}
+      limits.push([[0,1,4][j],l,h]);observations.push({carbon:[19,18,9][j],true_Hz:[a,b]});
+    }
+    const ok=valid&&limits.length>0;
+    save.disabled=!ok;exported=null;
+    $('nOut').innerHTML='';$('nExample').innerHTML='';$('nCaption').textContent='';
+    scene('nBands',w=>gapDrawing(w,ok?limits.find(x=>x[0]===4)?.slice(1):null));
+    if(!ok){
+      $('nDecision').textContent='Enter at least one ordered pair of limits';
+      $('nCase').textContent='Use nonnegative decimal numbers with up to nine decimal places.';
+      $('nCaption').textContent='A complete interval is needed to select sites.';return;
+    }
+    const matches=[];
+    record.tuples.forEach((row,i)=>{if(limits.every(args=>contactFits(row.points,...args)))matches.push(i)});
+    const widths=matches.length?[0,1,2].map(j=>matches.map(i=>record.tuples[i].widths[j]).sort()[0]):null;
+    $('nDecision').textContent=matches.length?matches.length+' of 176 placements survive':'No joint placement';
+    $('nCase').textContent=(sample?'Design example. ':'User limits. ')+(matches.length?
+      'Each width is minimized independently. A unique tuple still leaves the laboratory frame and other spins open.':'Audit the labels, model and calibration before making any physical claim.');
+    if(matches.length){
+      $('nOut').innerHTML=join(widths.map((v,j)=>keyval((j+4)+' nuclei · width ≥',v+' nm')));
+      const id=matches[0];
+      scene('nExample',w=>carbonDrawing(w,nuclearSites(record.tuples[id].points,6),27));
+      $('nCaption').textContent='Tuple '+id+' in the wide model, with zero-based numbering. Only one allowed placement is shown.';
+    }else $('nCaption').textContent='No compatible placement to draw.';
+    const input={schema:'qr-isotope/1',source:sample?'Design example from the atlas':'User limits entered in the atlas',kind:'design',
+      assumptions:'Joint ideal magnitude bounds assumed, including residual systematics. Validate before use as measurements.',
+      normalization:'ideal-dipolar-magnitude-Hz',profile:'wide',records:observations};
+    exported={input,status:matches.length?'compatible':'inconsistent',witness_indices:matches,widths_nm_lower:widths,
+      proof_sha256:ref.isotope.proof_sha256};
+  }
+  const fill=vals=>{sample=true;ids.forEach((id,i)=>$(id).value=vals[i]||'');draw()};
+  $('nBroad').onclick=()=>fill(fields[0]);$('nFine').onclick=()=>fill(fields[1]);
+  $('nReject').onclick=()=>fill(fields[2]);$('clear').onclick=()=>fill([]);
+  return binder(draw,Object.fromEntries(ids.map(id=>[id,()=>sample=false])));
+}
+
+function signChart(width,rows,pick){
+  const w=Math.max(242,width),left=35,right=w-14;
+  const x=j=>left+(right-left)*j/(rows.length-1),y=s=>183-162*(s-.49)/.36;
+  let g='';
+  for(const s of [.5,.6,.7,.8])g+=line(left,y(s),right,y(s))+text(left-7,y(s)+4,(100*s).toFixed(0)+'%','end');
+  for(const j of [0,24,49,74])g+=text(x(j),202,((j+1)/100).toFixed(2));
+  g+=line(x(pick),18,x(pick),184,'var(--faint)');
+  for(const [key,col] of [['product_cap','var(--warn)'],['success_floor','var(--data)']]){
+    const pts=rows.map((r,j)=>[x(j),y(n(r[key]))]);
+    g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" stroke="${col}" stroke-width="2.2" ${key==='product_cap'?'stroke-dasharray="5 4"':''} fill="none"/>`;
+    g+=dot(...pts[pick],4.3,col);
+  }
+  return svg(w,233,g+text(w/2,227,'Phase separation per site (rad)'),
+    'The blue line shows the guaranteed success floor. The dashed amber line shows the independent-probe ceiling.');
+}
+
+function gradient(){
+  const d=ref.gradient,g=ref.blind,best=g.geometry.quartets.find(t=>t.sites.join()===g.geometry.minimized_sites[0].join());
+  let k=28,a=1,p=0;
+  view.innerHTML=title('Field challenge','Could an entangled probe guess a hidden field sign more often than any independent probe?',label('Proposed experiment','amber'))+`<div class="layout">
+    ${panel('One known spatial pattern',`<dl class="metrics compact" id="signNumbers" aria-live="polite"></dl>
+      <figure id="signTrace" class="art"></figure>
+      <div class="legendLine"><span>Five-qubit floor</span><span>Independent ceiling</span></div>
+      <div class="range-label"><label for="signPhase">Phase separation</label><output id="signPhi" for="signPhase"></output></div>
+      <input id="signPhase" type="range" min="1" max="75" value="29"><p id="signCall"></p>
+      <p class="small">The floor uses a five-qubit target overlap of at least 0.782 at the time of sensing. This transfers a historical overlap under stated error assumptions. The graph is a forecast.</p>`,'<span class="tag" id="signTag"></span>','major')}
+    ${panel('Choose an exposure',`${select('signError','Error allowances',['Ideal query','Small calibrated errors','Larger errors'],a)}
+      ${select('signPattern','Known pattern',['C5, C2 vs C6, N','C5, C6 vs C2, N','C5, N vs C2, C6'],p)}
+      <dl class="facts" id="signLimits"></dl>
+      <p class="small">Choose the pairing first. A referee privately draws a fresh fair sign after preparation. Reverse that sign on two nuclei, refocus the electron and allow one exposure. Score every guess.</p>
+      <div class="links"><button id="signReset">Use 0.29 rad</button>${note('gradient','Derivation')}</div>`)}
+    ${panel('What if the pattern is also secret?',`<p>Prepare the probe before the referee draws either the sign or the pairing. Only reveal the pairing after the sensing pulse. A different input, a four-qubit Dicke state, can beat every mixture split into two or more groups even when the final readout is unrestricted.</p>
+      <p>A search over all 15 choices of four nuclei favors <strong>C6, N, C1 and C3</strong> for the smallest worst-case phase slope in the wide geometry model. They require a slab at least 0.2439 nm thick under its lattice assumptions.</p>
+      ${table(['Pairing','Slope cap per nm'],best.patterns.map(v=>[v.pattern,v.slope_upper_per_nm]))}
+      <div class="links"><a class="external" href="#blind">Test a hidden-pattern score</a>${note('blind','Three sharp limits')}</div>`)}
+    ${panel('At 0.29 rad',`<dl class="facts" id="signCount"></dl><p>Counts cover three fixed batches, a 1% family decision risk and a 5% miss budget. Independent trials and a calibrated five-qubit parity analyzer are required for this plan.</p>
+      <p class="small">The two games need different preparations. Neither has an archived score. The advantage compares equal queries, with no claim about speed or simultaneous field estimation.</p>
+      <a class="external" href="#nuclei">See the register geometry</a>`)}
+    </div>`;
+  function draw(){
+    const set=d.grid[a],r=set.rows[k],plan=set.plan,cost=ref.isotope.profiles.wide.tetrahedron.patterns[p];
+    const quant=x=>BigInt(x.replace('.',''));
+    $('signNumbers').innerHTML=metric('Gain ≥',fmt(quant(r.guaranteed_gain),1000000000n,3),'pp')+
+       metric('Probe ≥',fmt(quant(r.success_floor),1000000000n,2),'%')+metric('Product ≤',fmt(quant(r.product_cap),1000000000n,2,true),'%');
+    $('signTag').textContent=r.advantage?'Advantage':'Open';
+    $('signTag').className=r.advantage?'tag strong':'tag amber';
+    $('signPhi').value=((k+1)/100).toFixed(2)+' rad';
+    $('signCall').textContent=r.advantage?'The blue lower bound clears the best independent strategy. Gain is in percentage points (pp).':
+      'These bounds leave the independent strategy competitive. No advantage is guaranteed here.';
+    scene('signTrace',w=>signChart(w,set.rows,k));
+    $('signLimits').innerHTML=keyval('Separation error',n(r.separation_error_rad)+' rad')+
+       keyval('Net offset cap',n(r.offset_cap_rad)+' rad')+keyval('Channel distance',n(r.channel_distance))+
+       keyval('Readout bias',n(r.readout_bias))+keyval('Wide slope cap',cost.gradient_upper_per_nm+' / nm');
+    $('signCount').innerHTML=keyval('Per pattern',plan.shots_each?plan.shots_each.toLocaleString('en-US'):'No guarantee')+
+       keyval('Total trials',plan.shots_each?plan.shots_total.toLocaleString('en-US'):dash);
+    exported={kind:d.kind,pattern:d.patterns[p],sites:d.sites,exposure:r,wide_slope:cost,plan_at_029_rad:plan,
+      conditional_on:'Five-qubit overlap at exposure, stated phase model and one simultaneous query.'};
+  }
+  $('signReset').onclick=()=>{k=28;$('signPhase').value='29';draw()};
+  return binder(draw,{signPhase:v=>k=+v-1,signError:v=>a=+v,signPattern:v=>p=+v});
+}
+
+// Exact first-quadrant score comparisons. This view fixes tan(theta/2)
+// and risk, but recalculates the penalty and channel correction per entry.
+function integerRoot(x){
+  if(x<2n)return x;
+  let u=1n<<BigInt(Math.ceil(x.toString(2).length/2));
+  for(;;){const v=(u+x/u)/2n;if(v>=u)return u;u=v}
+}
+function blindScore(wins,count,tau){
+  const constants=record.blind_constants;
+  const [r,s]=constants.radius_squared.map(BigInt),T=1000000000000n,H=10n**22n;
+  const D=BigInt(constants.scale),[prod,b,q]=constants.overlaps.map(BigInt);
+  const v=r*T*T,den=s*count,x=integerRoot(v/den);
+  const penalty=x*x*den<v?x+1n:x;
+  const M=T*count;
+  const z=w=>(2n*w-count)*T-(penalty+2000n*tau)*count;
+  const higher=(w,t)=>z(w)>0n&&(z(w)*D)**2n>M*M*(D*D-t*t);
+  function first(t){
+    if(!higher(count,t))return null;
+    let lo=0n,hi=count;
+    while(hi-lo>1n){
+      const m=(hi+lo)/2n;
+      if(higher(m,t))hi=m;else lo=m;
+    }
+    return Number(hi);
+  }
+  const conflict=higher(wins,q),pass=higher(wins,b),lower=2n*wins*T-penalty*count;
+  const starts=first(b),stops=first(q);
+  let weight='0.0000000000';
+  if(pass&&!conflict){
+    const rad=a=>integerRoot((D*D-a*a)*H*H/(D*D));
+    const fb=rad(b),ub=fb*fb*D*D<(D*D-b*b)*H*H?fb+1n:fb;
+    const t=z(wins);
+    weight=fmt(((t*D)**2n+(b*b-D*D)*M*M)*(rad(q)+fb),M*(t*H+ub*M)*(b*b-q*q),10);
+  }
+  return {mean_lower:fmt(lower<0n?0n:lower,2n*M,12),joined_weight_lower:conflict?null:weight,
+    status:conflict?'inconsistent':pass?'four joined':higher(wins,prod)?'beats product':'unresolved',
+    wins_to_exclude_biseparable:starts===stops?null:starts,wins_inconsistent_from:stops};
+}
+function blindChart(width,status,tau){
+  const w=Math.max(245,width),d=ref.blind.ideal,x=a=>10+(w-20)*(a-.5)/.5;
+  let g='';
+  for(const p of [.5,.6,.7,.8,.9,1])g+=line(x(p),24,x(p),207)+text(x(p),225,(100*p).toFixed(0)+'%',p===1?'end':p===.5?'start':'middle');
+  const rows=[['Four separate inputs',n(d.product_cap)+tau],['Any split across sites',n(d.biseparable_cap)+tau],
+    ['Any input',n(d.all_probes_cap)+tau],['Lower score bound',n(status.mean_lower)]];
+  rows.forEach(([name,v],j)=>{
+    const y=17+j*51,a=Math.min(v,1),end=x(Math.max(.5,a)),col=j===3?'var(--data)':'var(--warn)';
+    g+=text(10,y,name,'start')+text(w-8,y,(100*a).toFixed(2)+'%','end');
+    g+=line(10,y+15,end,y+15,col,4)+dot(end,y+15,4,col);
+  });
+  return svg(w,232,g,'Corrected score ceilings on separate, split and unrestricted probes against the statistical lower bound. Bars start at one half.');
+}
+function blind(){
+  const d=ref.blind,ids=['blindCount','blindWins','blindLeak'];
+  let sample=true;
+  view.innerHTML=title('Test a measurement','Withhold the pattern until after the pulse. Can the four sites still be split?',label('Design · 1% risk'))+testNav()+`<div class="layout">
+    ${panel('Hidden-pattern sign score',`<div class="inputs">${inputBox('blindCount','Fixed trials','800000')}${inputBox('blindWins','Correct signs','618400')}${inputBox('blindLeak','Channel distance cap','0.001')}</div>
+       <div class="links"><button id="blindGood">Design score</button><button id="blindOpen">Lower score</button><button id="blindFail">Conflict</button><button id="clear">Clear</button></div>
+       <p id="blindCall" class="decision" aria-live="polite"></p>
+       <dl id="blindResult" class="facts"></dl><p class="small" id="blindWhy"></p>`,'','major')}
+    ${panel('Three physical ceilings',`<figure class="art" id="blindBars"></figure>
+       <p class="small">The bars start at chance. Amber shows the best possible score in each class plus channel error. Blue is a lower confidence bound. Displayed percentages are approximate. Decisions use integer comparisons.</p>`)}
+    ${panel('How to play',`<p>Prepare C6, N, C1 and C3 before a referee draws a fresh uniform pairing and an independent fair sign. Expose all four once. Reveal the pairing, commit the guess, then reveal the sign. Pool all trials, including failures. Knowing the pairing too early would allow a three-site state to fake the result.</p>
+       <p>Fix the full separation to twice arctan(3/11), about 0.5325 rad. The test allows any joint readout and demands a trace-distance cap on each realized channel, including leaks to memories. It assumes independent trials and a trusted scorer.</p>
+       <div class="links">${note('blind','Protocol and proof')}<a class="external" href="#gradient">What if the pattern is known?</a></div>`)}
+    ${panel('An attainable target',`<p>A Dicke state, a coherent combination of the six ways to excite two of four spins, can reach about 78.02% in the ideal game with a sequence of local measurements.</p>
+       <p>The hidden-pattern score has not been measured here. The diamond locations come from separate spectroscopy. No spatial length follows from the score alone.</p>
+       <a class="external" href="#nuclei">Explore the nuclear positions</a>`)}
+    </div>`;
+  function draw(){
+    const values=ids.map(id=>$(id).value.trim()),[count,wins,tau]=values;
+    const cost=decimal(tau);
+    $('blindResult').innerHTML='';$('blindBars').innerHTML='';
+    if(![count,wins].every(t=>/^\d{1,15}$/.test(t))||BigInt(count)<1n||BigInt(wins)>BigInt(count)||cost===null||cost<0n||cost>unit){
+      $('blindCall').textContent='Check the counts and channel limit';
+      $('blindWhy').textContent='Use nonnegative integer counts with at least one trial. The channel limit must be between zero and one, with at most nine decimal places.';
+      exported=null;save.disabled=true;return;
+    }
+    save.disabled=false;
+    const r=blindScore(BigInt(wins),BigInt(count),cost);
+    const meaning={'four joined':'One factor must join all four sites','beats product':'Independent inputs ruled out','inconsistent':'Check the exposure and score','unresolved':'No exclusion'};
+    const grouped=r.status==='four joined',lo=r.wins_to_exclude_biseparable,hi=r.wins_inconsistent_from;
+    $('blindCall').textContent=meaning[r.status];
+    $('blindResult').innerHTML=keyval('Lower score bound',r.mean_lower)+
+       keyval('Wins requiring all four',lo===null?'No feasible count':lo.toLocaleString('en-US')+'–'+(hi===null?Number(count):hi-1).toLocaleString('en-US'))+
+       (grouped?keyval('Mean joined weight ≥',fmt(BigInt(r.joined_weight_lower.replace('.','')),100000000n,3)+'%'):'');
+    $('blindWhy').textContent=(sample?'Hypothetical score. ':'Entered score. ')+(r.status==='inconsistent'?
+       'Even an unrestricted probe cannot account for this lower limit under the assumptions. No factor claim follows.':grouped?
+       'A factor joining the four nuclei can include other systems. Even a classical label at readout can change what follows for the reduced state.':
+       'Mixtures with changing splits remain unexcluded. This gives no proof of separability.');
+    scene('blindBars',w=>blindChart(w,r,Number(cost)/1e9));
+    const input={schema:'qr-blind/1',kind:'design',source:sample?'Atlas design score':'User-entered atlas sensitivity',
+      assumptions:'Uniform independent pattern and sign after preparation. One query, late pattern disclosure, fixed independent trials, uniform channel bound. Validate before experimental use.',
+      normalization:'one-exposure-late-pattern',sites:d.sites,tan_half_phase:'3/11',channel_distance:tau,risk:'0.01',trials:Number(count),correct:Number(wins)};
+    exported={input,...r};
+  }
+  const set=(a,b,c)=>{sample=true;ids.forEach((id,i)=>$(id).value=[a,b,c][i]);draw()};
+  $('blindGood').onclick=()=>set('800000','618400','0.001');$('blindOpen').onclick=()=>set('800000','600000','0.001');
+  $('blindFail').onclick=()=>set('800000','660000','0.001');$('clear').onclick=()=>set('','','');
+  return binder(draw,Object.fromEntries(ids.map(id=>[id,()=>sample=false])));
+}
+
 function guide(){
   exported={...ref};
   view.innerHTML=title('Reading the evidence','The same experiment can constrain a model while leaving a direct test open.')+`<div class="layout">
     ${panel('What “required” means',`<p>Imagine writing the state of a crystal as a random choice of products of smaller quantum states. Within one product, each independent group of spins is a <strong>factor</strong>. The groups can change with every choice.</p>
       <p>A positive lower bound means every such explanation needs some weight on the specified structure. It need not occur at the same location each time. The length is a minimum span of one group, not a correlation decay length.</p>${note('geometry')}<div class="readNav"><a href="#swaps">Two hidden thresholds <span>Change the temperature</span></a><a href="#limits">Identical spectra <span>What a probe can miss</span></a><a href="#probe">Optimize a probe <span>Constructed control</span></a></div>`)}
-    ${panel('Eight materials',`<div class="readNav"><a href="#dimpy">DIMPY <span>Ladder length and magnetic work</span></a><a href="#diamond">Diamond <span>Registers and detector counts</span></a><a href="#kybse2">KYbSe₂ <span>Diameter on a triangular layer</span></a><a href="#kcuf3">KCuF₃ <span>Size from a neutron peak</span></a><a href="#bpcb">BPCB <span>Four spins in a field</span></a><a href="#copper">Copper nitrate <span>Dimer pairs across temperature</span></a><a href="#cftd">CFTD <span>Branching in two dimensions</span></a><a href="#sr2cuo3">Sr₂CuO₃ <span>Fluctuating spin occupancy</span></a></div>`)}
+    ${panel('Eight materials',`<div class="readNav"><a href="#dimpy">DIMPY <span>Ladder length and magnetic work</span></a><a href="#nuclei">Diamond <span>Nuclear geometry and field tests</span></a><a href="#kybse2">KYbSe₂ <span>Diameter on a triangular layer</span></a><a href="#kcuf3">KCuF₃ <span>Size from a neutron peak</span></a><a href="#bpcb">BPCB <span>Four spins in a field</span></a><a href="#copper">Copper nitrate <span>Dimer pairs across temperature</span></a><a href="#cftd">CFTD <span>Branching in two dimensions</span></a><a href="#sr2cuo3">Sr₂CuO₃ <span>Fluctuating spin occupancy</span></a></div>`)}
     ${panel('Kinds of evidence',`<p><strong>Model bound</strong> uses measured parameter ranges and the stated equilibrium spin Hamiltonian. A real crystal may have omitted interactions.</p>
       <p><strong>Fit sensitivity</strong> uses an experimentally fitted observable with a specified total error cap. That cap is a hypothesis unless independently calibrated.</p>
       <p><strong>Direct test</strong> takes a measured interval as input. An unresolved result does not demonstrate separability. Temperature samples between published conditions are model calculations.</p>`)}
@@ -1315,7 +1618,7 @@ function navigate(){
   }
   try{
     if(!ref)throw new Error('No local records');
-    redraw=({dimpy,diamond,echo,sweep,bridges,quartet,tags,sr2cuo3,swaps,repeat,limits:limitView,probe:probeView,kybse2:()=>peak("kybse2"),kcuf3:()=>peak("kcuf3"),bpcb,copper,cftd:net,scans,test,fisher,plaquette,guide})[route]();
+    redraw=({dimpy,diamond,nuclei,nitrogen,gradient,blind,echo,sweep,bridges,quartet,tags,sr2cuo3,swaps,repeat,limits:limitView,probe:probeView,kybse2:()=>peak("kybse2"),kcuf3:()=>peak("kcuf3"),bpcb,copper,cftd:net,scans,test,fisher,plaquette,guide})[route]();
     document.title='Quantum Ruler · '+view.querySelector('h1').textContent;
   }catch(err){
     save.disabled=true;redraw=()=>{};

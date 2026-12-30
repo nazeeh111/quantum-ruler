@@ -100,7 +100,7 @@ def thermodynamic():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("part",choices=("simple","periodic","thermal","triangle","twists","bridges","lattice","all"),default="all",nargs="?")
+    parser.add_argument("part",choices=("simple","periodic","thermal","triangle","twists","bridges","lattice","isotopes","all"),default="all",nargs="?")
     parser.add_argument("--build",type=Path,default=ROOT/"build")
     args = parser.parse_args()
     if args.part in ("all","simple"):
@@ -120,6 +120,11 @@ def main():
         check(json.dumps(exact,sort_keys=True)==json.dumps(
             json.loads((geo.DATA/"embedding.json").read_text()),sort_keys=True),"geometry proof mismatch")
         print("PASS measured diamond couplings, witness placements and plane threshold",flush=True)
+    if args.part in ("all","isotopes"):
+        from tools.isotopes import verify as verify_isotopes
+        verify_isotopes()
+        from tools.withheld import verify as verify_predictions
+        verify_predictions()
     if args.part in ("all","periodic"):
         periodic(args.build)
     if args.part in ("all","thermal"):
