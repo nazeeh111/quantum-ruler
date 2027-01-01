@@ -30,6 +30,52 @@ def parser():
         a.add_argument("input",type=Path)
         if cmd=="verify":
             a.add_argument("report",type=Path)
+    a=sub.add_parser("pair-map",help="classify any two sites of the uniform zero-field DIMPY model")
+    a.add_argument("--temperature",required=True,type=Q)
+    a.add_argument("--offset",required=True,type=int,help="absolute column separation")
+    a.add_argument("--legs",required=True,choices=("same","opposite"))
+    a=sub.add_parser("hot-legs",help="sufficient temperature for a whole-leg separable mixture in the DIMPY model")
+    a.add_argument("--temperature",required=True,type=Q,help="temperature floor in K")
+    a.add_argument("--argument",type=Q,default=Q("1.70"),help="positive series test point above one")
+    a=sub.add_parser("field-window",help="finite field-filter prediction and discrimination limit for the DIMPY model")
+    a.add_argument("--temperature",required=True,type=Q)
+    a.add_argument("--field",required=True,type=Q,help="magnitude along the conserved a axis, in T")
+    a.add_argument("--rungs",required=True,type=int)
+    a=sub.add_parser("pair-heat",help="thermal bounds for one selected copper nitrate pair")
+    a.add_argument("--temperature",required=True,type=Q)
+    a.add_argument("--allowance",type=Q,default=Q(0),help="temperature half-width in K")
+    a.add_argument("--profile",choices=tuple(bridges.TABLE["scenarios"]),default="dispersion")
+    a.add_argument("--mode",choices=("width","exchange","distinct"),default="distinct")
+    a.add_argument("--extra",type=Q,default=Q(0),help="local defect spectral diameter in meV")
+    for cmd,label in (("copper-audit","check endpoint calibration in a specified equilibrium model"),
+                      ("copper-change","bound changes on matched bonds without specifying a Hamiltonian")):
+        a=sub.add_parser(cmd,help=label)
+        a.add_argument("directory",type=Path)
+        a.add_argument("--errors",type=Q,default=Q(2),help="tabulated error multiplier")
+        if cmd=="copper-audit":
+            a.add_argument("--profile",choices=tuple(bridges.TABLE["scenarios"]),default="dispersion")
+            a.add_argument("--notebook",action="store_true",help="also verify the separately fetched notebook as data")
+        else:
+            a.add_argument("--anchor",type=Q,required=True,help="assumed physical cold magnitude floor")
+            a.add_argument("--drift",type=Q,default=Q(0),help="warm relative gain drift")
+            a.add_argument("--absolute",type=Q,required=True,help="absolute warm RMS allowance")
+            a.add_argument("--relative",type=Q,required=True,help="relative warm RMS allowance")
+            a.add_argument("--identical",action="store_true",help="assume all warm pairs have identical marginals")
+            a.add_argument("--exceptions",type=Q,default=Q(0),help="exception fraction for the separate mean decrease test")
+    a=sub.add_parser("entropy",help="path and matching ceilings from a direct spin-half entropy floor")
+    a.add_argument("--lower",type=Q,required=True,help="J per mole of spin halves per K")
+    from .entropy_paths import LABELS
+    a.add_argument("--symmetry",choices=LABELS,default="no-symmetry")
+    a=sub.add_parser("doublets",help="sensitivity to higher-level populations in KYbSe2 and RbYbSe2")
+    a.add_argument("--debit",type=Q,required=True,help="downward entropy allowance in J per mole of Yb per K")
+    a.add_argument("--outside",type=Q,required=True,help="upper level population cap supplied as a hypothesis")
+    a.add_argument("--equivalent",action="store_true",help="assume equivalent state and target projectors")
+    a=sub.add_parser("vanadate",help="copper chain sensitivity with a separately justified total entropy")
+    a.add_argument("--temperature",type=Q,default=Q(".4"),help="cold temperature ceiling in K")
+    a.add_argument("--cost",type=Q,required=True,help="cold debit in K per backbone spin")
+    a.add_argument("--debit",type=Q,required=True,help="downward correction to the candidate total entropy")
+    a.add_argument("--chain-fraction",type=Q,default=Q(".95"))
+    a.add_argument("--reversal",action="store_true",help="assume time reversal of the warm aligned triple")
     a = sub.add_parser("register",help="replay the prepared diamond register under a chosen uncertainty model")
     a.add_argument("--errors",type=Q,required=True,help="printed error multiplier for state overlaps")
     a.add_argument("--bias",type=Q,required=True,help="extra absolute state-overlap uncertainty")
@@ -181,6 +227,43 @@ def dispatch(a):
             return analyze_input(data)
         verify_input(data,read_json(a.report))
         return {"verified":True,"scope":"exact reduction and inequalities for this input"}
+    if k=="pair-map":
+        from .pair_map import query
+        return query(a.temperature,a.offset,a.legs=="same")
+    if k=="hot-legs":
+        from .hot_legs import dimpy as warm_dimpy
+        return warm_dimpy(a.temperature,a.argument)
+    if k=="field-window":
+        from .field_filter import plan
+        return plan(a.temperature,a.field,a.rungs)
+    if k=="pair-heat":
+        from .pair_heat import copper
+        return copper((a.temperature-a.allowance,a.temperature+a.allowance),a.profile,a.mode,a.extra)
+    if k in ("copper-audit","copper-change"):
+        from . import copper_series as cs,pair_change as pc
+        if k=="copper-audit":
+            out=cs.endpoint_audit(a.directory,a.profile,a.errors)
+            if a.notebook:
+                out["verified_notebook"]=cs.check_notebook((a.directory/cs.CAPS["notebook"]).read_bytes())
+                _,_,y,e=cs.table(a.directory,a.errors)
+                out["last_point_fixed_scale"]=cs.transcription(y[-1],e[-1],a.errors)
+            return dict(out,sources=cs.CAPS["sources"])
+        _,rows,_,_=cs.table(a.directory,a.errors)
+        return dict(spread=pc.sensitivity(rows,a.anchor,a.absolute,a.relative,a.drift,a.identical),
+                separate_decrease=pc.decrease(rows,a.anchor,a.exceptions,a.drift),
+                error_multiplier=str(a.errors),sources=cs.CAPS["sources"])
+    if k=="entropy":
+        from .entropy_paths import limits,R
+        return limits(a.lower/R,a.symmetry)
+    if k=="doublets":
+        from . import levels
+        spec=levels.LEDGER["selenides"]
+        return dict(kind="supplied level cap, separate specimens",inputs=spec,
+            result=levels.analyze(Q(spec["reported_J_per_mol_K"]),a.debit,a.outside,spec["levels"],a.equivalent))
+    if k=="vanadate":
+        from .vanadate import LEDGER,compare
+        return compare(a.temperature,Q(LEDGER["printed_end_K"]),Q(LEDGER["magnetization_fit_K"]),
+                       a.cost,Q(LEDGER["reported_entropy_J_per_mol_K"]),a.debit,a.chain_fraction,a.reversal)
     if k=="echo-archive":
         from .echo_archive import reconstruct
         from .echo import study

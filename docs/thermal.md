@@ -30,6 +30,46 @@ $$G+P(Y)-Y\preceq g I.$$
 
 The upper row sum of the diagonal and absolute off-diagonal entries supplies $g$. A stationary expectation cancels $P(Y)-Y$. All these operations use integer numerators with rational scales. The certificate never assumes an infinite tensor network is normalized, that optimization converged or that a floating eigenvector is exact. Cut an even $N$-rung segment from this construction and close it. Replacing the two end bonds costs at most $2$ total, since each spin product has spectral width 1. This adds $1/N$ per spin. Global spin averaging makes the trial isotropic without changing its ideal energy. Use independent spin-averaged trials across ladders.
 
+### The joint exchange bound for the ideal bulk
+
+The uniform temperature ceiling throws away useful information. A small ratio $r$ forces a larger leg exchange because $J_{\rm rung}\ge0.80$ meV. At the left endpoint $J_{\rm leg}$ has to be 1.48 meV. In the ideal bulk calculation use
+
+$$\theta(r)=0.086174\,T\min(1/1.36,r/0.80).$$
+
+Here $\theta(r)$ bounds the actual dimensionless temperature from above. It changes slope at $10/17$. The exchange-energy comparison has another knot at $4/7$. The 32-spin ring there gives an integer upper bound $383833456$ in the units of [the periodic checker](numerics.md). This yields a ground energy per spin at least
+
+$$\frac{72-383833456/2^{21}}{32\cdot 7}=-\frac{14552407}{29360128}>-0.495653.$$
+
+For the floor $b$, connect $-0.495653$ at $4/7$ by straight lines to the two previous endpoints. Keep the old chords for the three other energies. **Recompute the costs.** Subtracting a larger $b$ makes an energy excess smaller but can also reduce the charge for a boundary. The three knots give $g\ge0.030558$, $\sigma\ge0.182447$, $\tau\ge0.142995$ and $w\ge0.162721$. For the separate one-rung check subtract this common floor from a piecewise concave function and check the knots again.
+
+For the trial ceiling $t$ use the weak-rung trial below $4/7$ and the strong-rung trial above it. Write $\bar p$ for the pressure chord at auxiliary inverse temperature $a$. The energy excess is bounded above by
+
+$$\frac{X+\theta Y}{D},\qquad X=t-b,\qquad Y=\bar p+a b,\qquad D=1-a\theta.$$
+
+The derivative with respect to $\theta$ has sign $\bar p+a t\ge0$ by the trial inequality. The code requires positive $D$. Split the ratio interval at **both** knots. On one piece with endpoints 0 and 1 the four functions $X,Y,\theta,D$ are affine. The maximum of the following three ratios bounds the fraction throughout that piece.
+
+$$
+ \frac{X_0+\theta_0Y_0}{D_0},\qquad
+ \frac{X_0+X_1+\theta_0Y_1+\theta_1Y_0}{D_0+D_1},\qquad
+ \frac{X_1+\theta_1Y_1}{D_1}.
+$$
+
+Expanding numerator and denominator in $(1-s)^2,s(1-s),s^2$ at fractional position $0\le s\le1$ proves this by positive weighting. Dropping the middle term would require a separate argument. The `bernstein_ratios` in each `dimpy` record contain the exact fractions.
+
+| Temperature | $a$ | Maximum excess, rounded up | Complete rungs required | Fraction of starts and ensemble weight, rounded down |
+|---|---:|---:|---:|---:|
+| 70 mK | 6 | 0.000827927 | 193 | 0.000468 |
+| 100 mK | 6 | 0.000922137 | 172 | 0.00076 |
+| 1.5 K | 4.5 | 0.009323997 | 13 | 0.00726 |
+
+For the window bound, pair the numerator with the boundary cost at the **same exchange**. Write $W$ for the line through the endpoint values of $w=(\sigma+\tau)/2$ on that piece, with $\tau$ chosen as large as the geometry theorem allows. All entries of the minimum defining $\tau$ are concave on that interval. Thus $W$ is a lower bound. The coefficient test for the ratio of excess to boundary cost uses the same three numerators but the denominator $D W$. Its coefficients are $D_0W_0$, $D_0W_1+D_1W_0$, $D_1W_1$. The program records the nine ratios as `boundary_ratios`. At 70 mK the first is at most $0.000827927/0.1634675$ and all eight others are at most $0.000815/0.162721$. The latter is smaller. Consequently
+
+$$P_{193}\ge1-\frac{0.000827927}{0.030558}-192\,\frac{0.000827927}{0.1634675}>0.000468.$$
+
+Using the smallest boundary cost independently of the energy excess would only give 192 rungs. The next test, 194 rungs, has a negative margin. This identifies the limit of this certificate, leaving longer groups possible.
+
+The other rows follow from the common costs alone. The program keeps the unrounded costs and matched ratios throughout. For the two-spin marginal bounds at each temperature test both outer endpoints **and** $4/7$. Finite-ring, perturbed, missing-moment and field-filter comparisons retain the original single chord for $b$ and the uniform temperature ceiling. This keeps the field result at its separately tested target of 167 rungs.
+
 ### Departures from the ideal model
 
 Let $t(r)$ denote a trial upper bound. Write $H_{\rm physical}/J_{\rm leg}=H+V+W$, where $V$ is a leg Dzyaloshinskii–Moriya interaction with axes collinear on each ladder and bond coefficients of absolute size at most $d$. It has zero mean in the spin-averaged trial. Let $\epsilon$ bound the trial expectation of $W$ minus its actual expectation **per spin**, in leg units. For example, for extra exchange only between distinct ladders, the product trial has zero mean on each such bond. One may charge $3/4$ times the sum of absolute exchange strengths per spin. For arbitrary other interactions a spectral-width bound suffices. A measurement of one characteristic exchange does not establish this total budget.

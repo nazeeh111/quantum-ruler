@@ -75,11 +75,11 @@ def periodic(out):
     ring = compile_tool("ring",out)
     q, aux = map(Q, cert['strong_rung'])
     r,weak = map(Q, cert['weak_rung'])
-    curves = [*RATIOS,q,r]
+    curves = [*RATIOS,q,r,Q(4,7)]
     lower = ring_lower(ring,16,curves,True)
-    check(all(v >= lim for v,lim in zip(lower,[geo.at(r).bulk for r in RATIOS]+[aux,weak],
+    check(all(v >= lim for v,lim in zip(lower,[geo.at(r).bulk for r in RATIOS]+[aux,weak,geo.refined_at(Q(4,7)).bulk],
                                         strict=True)), "periodic bound failed")
-    print("PASS 32-spin bulk and auxiliary-rung comparisons",flush=True)
+    print("PASS 32-spin bulk and auxiliary-rung comparisons including 4/7",flush=True)
 
 
 def thermodynamic():
@@ -100,7 +100,7 @@ def thermodynamic():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("part",choices=("simple","periodic","thermal","triangle","twists","bridges","lattice","isotopes","all"),default="all",nargs="?")
+    parser.add_argument("part",choices=("simple","periodic","thermal","triangle","twists","bridges","ranges","heat","entropy","chain","lattice","isotopes","all"),default="all",nargs="?")
     parser.add_argument("--build",type=Path,default=ROOT/"build")
     args = parser.parse_args()
     if args.part in ("all","simple"):
@@ -114,6 +114,18 @@ def main():
     if args.part in ("all","bridges"):
         from tools.bridge_bounds import verify
         verify()
+    if args.part in ("all","entropy"):
+        from tools.entropy_bounds import verify as verify_entropy
+        verify_entropy()
+    if args.part in ("all","chain"):
+        from tools.chain_bounds import verify as verify_chain
+        verify_chain()
+    if args.part in ("all","heat"):
+        from tools.heat_bounds import verify as verify_heat
+        verify_heat()
+    if args.part in ("all","ranges"):
+        from tools.transfer import verify as verify_ranges
+        verify_ranges()
     if args.part in ("all","lattice"):
         from quantum_ruler.lattice import reconstruct
         exact=reconstruct()

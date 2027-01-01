@@ -66,6 +66,24 @@ def shot_thresholds():
                 offsets=[str(int(v*d)) for v in shift])
 
 
+def warm_inputs():
+    """Generate all browser thresholds with the source proof's directed rounding."""
+    from quantum_ruler import levels,entropy_paths as ep
+    from math import ceil,floor
+    v=levels.LEDGER["selenides"]
+    translated=[[levels.analyze(Q(v["reported_J_per_mol_K"]),Q(d),Q(p),v["levels"],True)
+                 for d in v["debits_J_per_mol_K"]] for p in v["probabilities"]]
+    grid=10**18
+    def cap(x,above=False):
+        return str((ceil if above else floor)(x*grid*ep.R))
+    entropy=dict(multiplier=str(grid//10**9),maximum_upper=cap(ep.TWO[1],True),
+        maximum_lower=cap(ep.TWO[0]),edge_price_lower=cap(ep.COST[0]),
+        matching_price_lower=cap(ep.MATCH_PRICE),path_price_lower=cap(ep.PATH_PRICE))
+    return dict(translated=translated,entropy=entropy,
+                change=read_json(ROOT/"examples/pair-change.json"),
+                levels=read_json(ROOT/"examples/levels.json"))
+
+
 def generate():
     ref = read_json(ROOT/"reports/atlas.json")
     grid = list(range(70,101,10))+list(range(125,301,25))+list(range(350,3001,50))
@@ -97,7 +115,7 @@ def generate():
     lo,hi=critical()
     powers=lambda x:up(x,18).replace("0.","")
     root=dict(tUpper=powers(hi),gainUpper=powers(_gain(lo)[1]))
-    return dict(reference=ref,ladder=views,certificate=constants(),root=root,
+    return dict(reference=ref,warmInputs=warm_inputs(),ladder=views,certificate=constants(),root=root,
                 tuples=position_rows(),blind_constants=blind_constants(),shots=shot_thresholds(),
                 tags=read_json(ROOT/"reports"/"tags.json"),
                 sweep=read_json(ROOT/"reports"/"sweep.json"),

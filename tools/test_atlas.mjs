@@ -47,8 +47,8 @@ for (const width of [1440,768,390]){
     results.push(document.title);
   };
   go('dimpy');
-  assert.equal(read().depth_lower,334);
-  assert.equal(read().rectangle_columns,167);
+  assert.equal(read().depth_lower,386);
+  assert.equal(read().rectangle_columns,193);
   signal('model','change',{value:'2'});
   assert.equal(read().rectangle_columns,24);
   signal('temps','click',{dataset:{temp:'1500'}});
@@ -486,11 +486,170 @@ for (const width of [1440,768,390]){
   el('shPlan').onclick();edit('shH','5642');assert.equal(read(),null);
   edit('shH','5640.2');assert.equal(read(),null);
   el('clear').onclick();assert.equal(read(),null);
+  go('thermal');
+  assert.equal(read().cold.filtered_columns,2542438);
+  assert.equal(read().warm.status,'leg separable');
+  assert.match(el('thVisibility').textContent,/4\.5283/);
+  for(let i=0;i<6;i++){
+    select('thChoice',i);
+    for(let j=0;j<13;j++){
+      signal('thField','input',{value:String(j)});
+      assert.equal(read().cold.filtered_columns,run('ref.field_windows.cases['+i+'].rows['+j+'].filtered_columns'));
+      assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+    }
+  }
+  select('thHot',1);assert.equal(read().warm.status,'open');
+  select('thHot',2);assert.equal(read().warm.status,'leg separable');
+  go('series');
+  assert.equal(read().reference_only.rows[0].fraction_entangled_then_separable_lower,'0.3520023099');
+  for(let i=0;i<3;i++){
+    select('cuProfile',i);
+    for(let j=0;j<4;j++){
+      select('cuTransfer',j);
+      for(let k=0;k<6;k++){
+        select('cuRow',k);
+        assert.equal(read().selected_row,k);
+        assert.equal(read().reference_only.reference_model.status,'separable');
+        assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+      }
+    }
+    select('cuErrors',0);assert.equal(read().separate_model_audit.status,'incompatible');
+    select('cuErrors',1);assert.equal(read().separate_model_audit.status,'open');
+  }
+  go('pair-heat');
+  assert.equal(read().selected.status,'entangled');
+  for(let j=0;j<3;j++){
+    select('soloProfile',j);
+    for(let k=0;k<=1;k++){
+      select('soloMode',k);
+      for(let i=0;i<12;i++){
+        select('soloT',i);
+        if(k===1&&i===3)assert.equal(read().selected.status,'entangled');
+        if(k===1&&i===9)assert.equal(read().selected.status,'separable');
+        assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+      }
+    }
+  }
+  go('change');
+  assert.equal(read().selected.infimum[0],'0.2420213181');
+  const crossInputs=[];
+  function collect(){
+    if(width===1440&&process.argv[3])crossInputs.push({input:read().input,result:read().selected||read()});
+  }
+  collect();
+  for(let i=0;i<2;i++){
+    select('chgSame',i);
+    for(let j=0;j<4;j++){
+      select('chgD',j);
+      for(let k=0;k<17;k++){
+        select('chgR',k);
+        assert.equal(read().selected.identical_warm_pairs,Boolean(i));
+        assert.equal(read().input.relative_rms,read().selected.relative_rms);
+        if(k===0||k===5||k===12||k===16)collect();
+        assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+      }
+    }
+  }
+  go('pair-map');
+  assert.equal(read().selected.category,'far_cross');
+  assert.equal(read().selected.status,'separable');
+  assert.equal(read().rectangle_columns_lower,193);
+  el('mapAlong').onclick();assert.equal(read().selected.concurrence_interval[0],'0.2813722');
+  el('mapRung').onclick();assert.equal(read().selected.concurrence_interval[0],'0.0149990');
+  el('mapEnds').onclick();assert.equal(read().selected.column_offset,192);
+  for(let i=0;i<14;i++){
+    select('mapT',i);
+    for(let j=0;j<2;j++){
+      select('mapLeg',j);
+      for(let d of [0,1,2,3,4,7,8,192,999999]){
+        edit('mapD',String(d));
+        if(!d&&j){assert.equal(read(),null);continue;}
+        const q=read().selected;
+        assert.equal(q.column_offset,d);
+        assert.equal(q.same_leg,Boolean(j));
+        if(d>=2||i>=10)assert.equal(q.status,'separable');
+        if(d===0&&i===9)assert.equal(q.status,'separable');
+        assert.doesNotMatch(el('mapPic').innerHTML,/NaN|undefined|Infinity/);
+        collect();
+      }
+    }
+  }
+  for(const a of ['','-3','0.5','e1','1000000']){edit('mapD',a);assert.equal(read(),null);}
+  el('mapRung').onclick();assert.equal(read().selected.status,'separable');
+  go('vanadate');
+  assert.equal(read().endpoints.aligned_triple_change,true);
+  assert.equal(read().endpoints.pair_loss_fraction_lower,'0.210074472353');
+  assert.equal(read().independent_integral_audit.status,'incompatible');
+  select('vaAudit',3);assert.equal(read().independent_integral_audit.status,'open');
+  for(let t=0;t<5;t++){
+    select('vaTemp',t);
+    for(let i=0;i<8;i++){
+      select('vaCost',i);
+      for(let j=0;j<6;j++){
+        select('vaDebit',j);
+        const expected=run('ref.vanadate.cases['+(t*48+i*6+j)+']');
+        assert.equal(read().endpoints,expected);
+        assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+      }
+    }
+  }
+  go('levels');
+  assert.equal(read().selected.debit_boundary_lower_J_per_mol_K,'0.651929006627');
+  assert.equal(read().selected.status,'displacement-averaged projected pair separable');
+  select('lvEquiv',1);assert.equal(read().selected.status,'every projected pair separable');
+  select('lvMat',1);assert.equal(read().independent_mixing_test,null);
+  assert.doesNotMatch(read().input.source,/17\.1/);
+  for(let s=0;s<2;s++){
+    select('lvEquiv',s);
+    for(let j=0;j<10;j++){
+      select('lvExcited',j);
+      for(let k=0;k<9;k++){
+        select('lvDebit',k);
+        assert.equal(read().selected.translation_equivalent,Boolean(s));
+        if(k===0||k===3||k===8)collect();
+        if(k===0&&j===0)assert.equal(read().selected.status,'inconsistent');
+        assert.doesNotMatch(el('main').textContent,/NaN|undefined|Infinity/);
+      }
+    }
+  }
+  go('entropy');
+  assert.equal(read().loss_lower,'0.0264956952');
+  collect();
+  for(let i=0;i<4;i++){
+    select('enSym',i);
+    for(let x of ['0','4.567185402','4.567185403','5.165165862','5.165165863','5.2','5.464156091','5.464156092','5.763146321','5.763146322','5.83']){
+      edit('enDebit','0');edit('enGross',x);
+      collect();
+    }
+  }
+  el('enAbove').onclick();assert.equal(read().status,'inconsistent');
+  assert.equal(el('enFacts').textContent,'');
+  el('enDemo').onclick();assert.equal(read().status,'all pairs separable');
+  edit('enCold','.751');assert.equal(read(),null);
+  el('clear').onclick();assert.equal(read(),null);
+  go('heat');
+  assert.equal(read().status,'incompatible');
+  assert.equal(read().entropy_increment_upper_J_per_mol_K,'5.411494519501');
+  collect();
+  el('htEarly').onclick();assert.equal(read().status,'open');collect();
+  el('htDemo').onclick();
+  for(let j of ['.000000001','.02','.1','1','2','10','17.999999999','19.99']){
+    edit('htLo',j);
+    for(let x of ['.00001','.1','.35','1.0','5','70']){
+      edit('htPeak',x);collect();
+    }
+  }
+  el('htDemo').onclick();
+  edit('htHi','2');assert.equal(read(),null);
+  el('htDemo').onclick();
+  edit('htPeak','0.0033333333');assert.equal(read(),null);
+  el('clear').onclick();assert.equal(read(),null);
+  if(crossInputs.length)writeFileSync(join(process.argv[3],'atlas-caloric.json'),JSON.stringify(crossInputs));
   go('guide');
-  assert.match(el('main').textContent,/Nine materials/);
-  assert.equal(document.querySelectorAll('#materials a').length,9);
+  assert.match(el('main').textContent,/Eleven materials/);
+  assert.equal(document.querySelectorAll('#materials a').length,10);
   go('bad-route');
   assert.equal(run('route'),'dimpy');
 }
 assert.deepEqual(failures,[]);
-console.log('PASS 31 views, three count windows, 62 Ge calibrations, 51 diagonal floors, 101 reversal tests, seven cycle sizes, 12 isotope profiles and preparations, calibrated repeat intervals, 225 phase designs, hidden-pattern boundary counts, both photon explanations, 36 thermal dimer settings, 30 sweep calibrations, 12 fields, quartet and phase-tag tools, 55 diamond placements and angles, 91 inverse temperatures, 84 occupancy cases, 17 matching poles, both probe strategies, 126 peak sensitivities, 77 dimer cuts, twelve measurement tools, export data and fallback route at three figure widths');
+console.log('PASS 40 views, 238 two-site queries, 78 field windows, 240 copper-chain comparisons, 180 doublet budgets, 136 pair spread choices, 72 local dimer intervals, 72 series comparisons, three count windows, 62 Ge calibrations, 51 diagonal floors, 101 reversal tests, seven cycle sizes, 12 isotope profiles and preparations, calibrated repeat intervals, 225 phase designs, hidden-pattern boundary counts, both photon explanations, 36 thermal dimer settings, 30 sweep calibrations, 12 fields, quartet and phase-tag tools, 55 diamond placements and angles, 91 inverse temperatures, 84 occupancy cases, 17 matching poles, both probe strategies, 126 peak sensitivities, 77 dimer cuts, fourteen measurement tools, export data and fallback route at three figure widths');

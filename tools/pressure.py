@@ -42,6 +42,11 @@ def blocks(n, ratio, m, square=False):
         perms = square_permutations()
     else:
         perms = permutations(n)
+    yield from projected(n,m,bonds,perms)
+
+
+def projected(n,m,bonds,perms):
+    """Orbit coordinates for a checked group of commuting involutions."""
     active = set(x for x in range(1<<(2*n)) if x.bit_count() == m)
     orbits = []
     mask = (1<<(2*n))-1
@@ -90,7 +95,7 @@ def blocks(n, ratio, m, square=False):
         raise ArithmeticError("missing basis vectors")
 
 
-def integer_spectrum(d, l):
+def integer_spectrum(d, l, *, enclose=False):
     """Return rational lower bounds for each eigenvalue in units of L.
 
     d is the positive diagonal metric. Y is a matrix of signed amplitudes
@@ -142,7 +147,10 @@ def integer_spectrum(d, l):
         raise ArithmeticError("residual too large")
     sq = sum(int(a)*int(b) for a,b in zip((mag*mag).sum(axis=1),d))
     tol = Q((isqrt(sq)+1)*(1<<16)*5, 4*sy*se)
-    return [Q(int(x),se)-tol for x in h]
+    low=[Q(int(x),se)-tol for x in h]
+    if enclose:
+        return low,[Q(int(x),se)+tol for x in h]
+    return low
 
 
 def exp_upper(x):

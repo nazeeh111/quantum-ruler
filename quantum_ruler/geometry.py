@@ -61,6 +61,13 @@ class Bounds:
 
 def shapes(delta, gap, end, short, n=None, windows=(1,2,4,8,16,32,64,100)):
     """All lengths are in rung spacings. None denotes the large ring limit."""
+    if min(gap,short,end) <= 0:
+        raise ValueError("invalid costs")
+    return _shape_bounds(delta,gap,end,short,n,windows,2*delta/(end+short))
+
+
+def _shape_bounds(delta, gap, end, short, n, windows, rate):
+    """Rate bounds delta(r)/w(r) with numerator and cost at the same exchange."""
     if delta < 0:
         raise ValueError("reported upper energy is below the certified ground bound")
     if n is not None and (type(n) is not int or n < 16 or n%2):
@@ -70,21 +77,22 @@ def shapes(delta, gap, end, short, n=None, windows=(1,2,4,8,16,32,64,100)):
     if not delta and n is None:
         raise ValueError("specify finite N if delta is exactly zero")
     rung = max(Q(0),1-delta/gap)
-    cost = (end+short)/2
+    if rate<0 or (not rate and delta) or rate>2*delta/(end+short):
+        raise ValueError("invalid boundary rate")
 
     def prob(h):
         if h == 1:
             return rung
-        return max(Q(0),rung-max(8,h-1)*delta/cost)
+        return max(Q(0),rung-max(8,h-1)*rate)
 
-    # All lengths of h satisfying (h-1) < cost*rung/delta; integer
+    # All lengths of h satisfying (h-1) < rung/rate; integer
     # equality must never certify the next length.
     rectangle = 0
     if rung > 0:
         if not delta:
             rectangle = n
         elif prob(2) > 0:
-            rectangle = ceil(cost*rung/delta)
+            rectangle = ceil(rung/rate)
         else:
             rectangle = 1
     run = 0
@@ -180,9 +188,100 @@ def energy_excess(temp, other=Q(0), dm=Q(0), n=None):
     return max(Q(x['upper']) for x in cases), cases
 
 
+def refined_at(r):
+    """Use one more 32-spin ring. Retain the old chords for all surface energies."""
+    if not LEFT <= r <= RIGHT:
+        raise ValueError("ratio outside the proven interval")
+    v = at(r)
+    mid = Q(constants()['geometry']['bulk_4_7'])
+    pivot = Q(4,7)
+    end = LEFT if r <= pivot else RIGHT
+    bulk = mid + (at(end).bulk-mid)*(r-pivot)/(end-pivot)
+    out = Bounds(bulk, v.chain, v.tile, v.pair)
+    out.validate(r)
+    return out
+
+
+def refined_costs():
+    # All comparisons are affine on each side of the knot, except the
+    # one-rung check whose margin above the common floor is concave.
+    nodes = [refined_at(r) for r in NODES]
+    return tuple(min(getattr(v,k) for v in nodes)
+                 for k in ('rung_cost','end_cost','run_cost'))
+
+
+def _coefficients(temp, lo, hi, trial, beta, pressure):
+    """Degree-two Bernstein coefficient ratios on a single closed interval."""
+    def entry(r):
+        b = refined_at(r).bulk
+        t = trial[0]+trial[1]*r
+        p = mix(r,*pressure)
+        # Both bounds are needed. The minimum switches branches at 10/17.
+        theta = KB_UP*temp*min(Q(25,34),Q(5,4)*r)
+        if p+beta*t < 0:
+            raise ArithmeticError("inconsistent variational pressure bound")
+        return t-b, p+beta*b, theta, 1-beta*theta
+
+    if not LEFT <= lo < hi <= RIGHT or any(lo < r < hi for r in (Q(4,7),Q(10,17))):
+        raise ValueError("split the exchange interval at both knots")
+    x,p,s,d = entry(lo)
+    y,q,t,e = entry(hi)
+    if min(d,e) <= 0:
+        return None
+    return (x+s*p)/d, (x+y+s*q+t*p)/(d+e), (y+t*q)/e
+
+
+def _boundary_ratios(temp, lo, hi, beta, ratios):
+    """Divide by a chord of w using the same Bernstein basis.
+
+    The denominator D W has middle coefficient D0 W1 + D1 W0.
+    In particular the weights are crossed, unlike a pointwise division.
+    """
+    def ends(r):
+        v = refined_at(r)
+        return (1-beta*KB_UP*temp*min(Q(25,34),Q(5,4)*r),
+                (v.end_cost+v.run_cost)/2)
+    d,u = ends(lo)
+    e,v = ends(hi)
+    x,y,z = ratios
+    return x/u, y*(d+e)/(d*v+e*u), z/v
+
+
+def refined_excess(temp):
+    """Ideal periodic bulk only. Bound the complete exchange box with no mesh error."""
+    if type(temp) is not Q or temp < 0:
+        raise ValueError("a nonnegative rational temperature is required")
+    table = constants()
+    cuts = LEFT, Q(4,7), Q(10,17), RIGHT
+    cases = []
+    for lo,hi in zip(cuts,cuts[1:]):
+        name = 'weak' if hi <= Q(4,7) else 'strong'
+        trial = tuple(map(Q,table['trials'][name]))
+        choices = []
+        for k,p in table['pressure'].items():
+            bounds = _coefficients(temp,lo,hi,trial,Q(k),tuple(map(Q,p)))
+            if bounds is not None:
+                choices.append((max(bounds),Q(k),bounds))
+        value,beta,proof = min(choices)
+        cases.append(dict(interval=[str(lo),str(hi)],trial=name,beta=str(beta),
+                          dm_multiplier='0',bernstein_ratios=list(map(str,proof)),upper=str(value),
+                          boundary_ratios=list(map(str,_boundary_ratios(temp,lo,hi,beta,proof)))))
+    return max(Q(x["upper"]) for x in cases),cases
+
+
 def dimpy(temp, other=Q(0), dm=Q(0), n=None):
-    delta,cases = energy_excess(temp,other,dm,n)
-    result = shapes(delta,*cost_floor(),n)
+    if type(other) is not Q or type(dm) is not Q:
+        raise ValueError("inputs must be nonnegative exact numbers")
+    refined = n is None and not dm and not other
+    if refined:
+        delta,cases = refined_excess(temp)
+        rate = max(Q(b) for c in cases for b in c["boundary_ratios"])
+        result = _shape_bounds(delta,*refined_costs(),None,(1,2,4,8,16,32,64,100),rate)
+        result["boundary_rate_upper"] = up(rate,12)
+    else:
+        delta,cases = energy_excess(temp,other,dm,n)
+        result = shapes(delta,*cost_floor(),n)
+    result['bulk_knots'] = list(map(str,NODES if refined else (LEFT,RIGHT)))
     result.update(kind="model",material="DIMPY",temperature_K=str(temp),dm_meV=str(dm),
                   other_meV_per_spin=str(other),columns=n or "thermodynamic limit",
                   witnesses=cases)
@@ -216,15 +315,15 @@ def max_covered_ratio(temp, pole_high):
                 adverse_ratio_drift_to_null=down(total/observed-1,7))
 
 
-def pair_bounds(delta, ideal):
+def pair_floors(delta, refined=False):
     """Project the same energy constraint onto both nearest-bond marginals."""
     weak, bw = map(Q,constants()['weak_rung'])
     strong, bs = map(Q,constants()['strong_rung'])
     if not weak < LEFT <= RIGHT < strong:
         raise ValueError("comparison couplings must bracket the physical interval")
     rungs, legs = [], []
-    for r in (LEFT,RIGHT):
-        cap = at(r).bulk + delta
+    for r in (NODES if refined else (LEFT,RIGHT)):
+        cap = (refined_at(r) if refined else at(r)).bulk + delta
         rungs.append(2*(bw-cap)/(r-weak))
         legs.append((-strong*cap+r*bs)/(strong-r))
     # Each expression is affine over positive affine, so extrema are at endpoints.
@@ -232,6 +331,11 @@ def pair_bounds(delta, ideal):
     l = max(Q(-1,4),min(legs))
     if max(g,l) > Q(3,4):
         raise ArithmeticError("impossible two-spin marginal")
+    return g,l
+
+
+def pair_bounds(delta, ideal, refined=False):
+    g,l=pair_floors(delta,refined)
     return dict(rung_negative_dot_lower=down(g,7),leg_negative_dot_lower=down(l,7),
                 mean_rung_concurrence_lower=down(max(Q(0),2*g-Q(1,2)),7),
                 mean_leg_concurrence_lower=down(max(Q(0),2*l-Q(1,2)),7),

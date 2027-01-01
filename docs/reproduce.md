@@ -1,6 +1,6 @@
-# Reproduce Quantum Ruler 0.5.0
+# Reproduce Quantum Ruler 0.6.0
 
-For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.5.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
+For the complete experiment use the [source release](https://github.com/nazeeh111/quantum-ruler/releases/tag/v0.6.0). The wheel contains the installed instrument, its material parameters and numerical constants. The source also contains the examples, proof reconstruction, papers, atlas and tests. The standalone HTML needs no Python installation.
 
 ## Check one claim without installing anything
 
@@ -17,6 +17,18 @@ A verified report can say **unresolved**. Verification checks the arithmetic for
 
 | Example and matching report | Origin | Expected decision or implication |
 |---|---|---|
+| [pair-map](../examples/pair-map.json) | Fitted ideal DIMPY at 70 mK and zero field | Separable spins 192 columns apart, every nearest bond entangled, 193-rung factor requirement |
+| [hot-legs](../examples/hot-legs.json) | Ideal DIMPY fit at a temperature floor | A mixture of whole leg products exists from 46.1 K upward |
+| [field-filter](../examples/field-filter.json) | Ideal DIMPY at 40 T, 70 mK | 167-rung requirement inside 2,542,438 rungs, with a visibility bound |
+| [pair-heat](../examples/pair-heat.json) | Local model near 3.99 K | Concurrence at least 0.0123319 for one specified strong bond |
+| [series](../examples/series.json) | Seven processed copper points, last-point model | At least 35.20% matched loss between first and last |
+| [tensor](../examples/tensor.json) | Proposed two-class measurement | Relative root mean square spread at most 0.016463 |
+| [pair-change](../examples/pair-change.json) | Copper, proposed 2% tensor cap and zero one-spin means on each warm bond | At least 24.20% matched loss with a separate cold anchor |
+| [entropy](../examples/entropy.json) | Ladder heat design | Only rung pairs may be entangled |
+| [entropy-work](../examples/entropy-work.json) | Proposed matching and warm entropy | At least 2.64% change to separability |
+| [levels](../examples/levels.json) | Reported selenide plateau and assumed occupation cap | Separable displacement-averaged pair after endpoint selection |
+| [vanadate](../examples/vanadate.json) | Total entropy interpretation, cold model and warm reversal symmetry | At least 21.00% pair loss, biseparable warm triple mean |
+| [heat-audit](../examples/heat-audit.json) | Separate literal 2–20 K integral test | Incompatible under the stated energy and heat caps |
 | [unknown](../examples/unknown.json) | DIMPY peak summary | Unresolved. No absolute scale floor |
 | [copper](../examples/copper.json) | Fitted scalar with an assumed 0.40 total error | At least half of the specified dimers have entangled marginals |
 | [contrast](../examples/contrast.json) | Thermal four-spin control | Cross-leg separability excluded despite separable pairs |
@@ -56,6 +68,41 @@ done
 ```
 
 A nonzero exit signals a malformed input, failed verification or other error. The status of the physical test is a field in the report. For a new input use `python3 -m quantum_ruler analyze input.json > my-report.json` followed by `python3 -m quantum_ruler verify input.json my-report.json`. Keep the original and the report together.
+
+## Check the range of pair entanglement
+
+```sh
+python3 -S -m quantum_ruler pair-map --temperature .07 --offset 192 --legs opposite
+python3 -S -m quantum_ruler pair-map --temperature .07 --offset 1 --legs same
+python3 -S -m quantum_ruler pair-map --temperature 15 --offset 0 --legs opposite
+python3 -S -m quantum_ruler.pair_grid
+python3 -S -m tools.overview
+```
+
+The first query gives zero concurrence at opposite ends of a 193-rung window. The second gives a floor of 0.2813722 on one nearest leg bond. The third excludes all two-spin entanglement. These three results require the [ideal zero-field Hamiltonian](pairs.md). The fourth command verifies all 896 closed cells of the continuum argument against the supplied pressure table. Use the full `ranges` comparison below to regenerate the finite bounds themselves. The last command checks the README figure against the reported example.
+
+## Temperature, field and entanglement loss
+
+```sh
+python3 -S -m quantum_ruler hot-legs --temperature 46.1
+python3 -S -m quantum_ruler field-window --temperature .07 --field 40 --rungs 167
+python3 -S -m quantum_ruler pair-heat --temperature 3.99 --allowance .05
+python3 -S -m quantum_ruler entropy --lower 5.2 --symmetry symmetric-ladder
+python3 -S -m quantum_ruler doublets --outside .01 --debit .5
+python3 -S -m quantum_ruler vanadate --cost .08 --debit .25 --reversal
+```
+
+The [whole-leg proof](hot-legs.md) is uniform above the stated floor. The [field result](filter.md) is a positive-weight statement in an ideal equilibrium model. The [single-pair calculation](pair-heat.md) permits an arbitrary exterior subject to the specified contacts. The last three examples require magnetic entropy in joules per mole of spins per kelvin. Check the spin space, entropy integration, nonmagnetic subtraction and equivalence of the sites before interpreting the answer. Compare the two [vanadate interpretations](vanadate.md) independently.
+
+After fetching the copper tables below, the notebook check is optional. It reads the pinned cell as text without executing upstream code.
+
+```sh
+python3 -S -m tools.fetch_archive --only notebook
+python3 -S -m quantum_ruler copper-audit .cache/copper --notebook
+python3 -S -m quantum_ruler copper-change .cache/copper --anchor .50 --relative .02 --absolute 0
+```
+
+The [series audit](series.md) tests a model at the last point alone and a separate set of full-temperature fits. The [2% spread](pair-change.md) is a proposed measurement requirement. No warm tensor data were supplied. The [entropy theorem](entropy.md) and [concurrence costs](amount.md) give a separate route from heat measurements.
 
 ## Pair order, complete cycles and experimental design
 
@@ -104,7 +151,7 @@ python3 -S -m quantum_ruler moment --lower 6 --response trace
 Use a clean virtual environment. Running from source with just NumPy installed also works. The reference environment used Python 3.12, NumPy 2.3.5 and Apple Clang. Git is needed to fetch the two processed tables and the detector example. A C++17 compiler with 128-bit integers is needed for the full tests and the two spin comparison kernels.
 
 ```sh
-git clone --branch v0.5.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
+git clone --branch v0.6.0 --depth 1 https://github.com/nazeeh111/quantum-ruler.git
 cd quantum-ruler
 python3 -m venv .venv
 . .venv/bin/activate
@@ -166,7 +213,7 @@ quantum-ruler cftd --temperature 1.5
 quantum-ruler fisher --lower 3.20 --response trace --triangle
 ```
 
-* The DIMPY bulk calculation gives 167 and 24 consecutive complete rungs in the two cases. `window_fractions` lower-bounds the mean fraction of windows sharing a factor in **every** pure product ensemble. `--columns` changes the system to a finite even periodic ladder. A finite open crystal needs a boundary analysis.
+* The DIMPY bulk calculation gives 193 and 24 consecutive complete rungs in the two cases. `window_fractions` lower-bounds the mean fraction of windows sharing a factor in **every** pure product ensemble. `--columns` changes the system to a finite even periodic ladder. A finite open crystal needs a boundary analysis.
 * At 7 T the isotropic BPCB model gives 0.3927934 for the mean rung concurrence lower bound and 0.1597991 for the genuine four-spin weight. In the alternative tensor model the latter lower bound is just over 0.00732, then zero with the 0.003 K per spin debit. Calling this loss of physical entanglement would misinterpret a one-sided test.
 * The triangular test assumes a calibrated three-axis average in the specified true momentum box. It forces some factor to contain six or more spins and either cross layers or have in-plane diameter at least three steps. The same statistic clears both ceilings, so a mixture of factors that each evade one of the two conditions is also excluded.
 
@@ -196,6 +243,10 @@ This is the expensive independent reconstruction. Use a 64-bit machine with seve
 | `twists` | The rotated plaquette bound, 4,096 field and direction vertices, 192 pressure comparisons |
 | `periodic` | Four couplings on 16 periodic rungs. Each uses 4,714,154 representatives covering 601,080,390 central-sector configurations |
 | `bridges` | All 172 signed stars, local cuts and both translated pair tests, with exact integer or rational acceptance |
+| `ranges` | All 91 secant comparisons, 85 open sections, four tilted periodic ladders and 896 interval tests in the all-distance pair proof |
+| `heat` | Three four-dimer free-energy comparisons by integer traces |
+| `entropy` | Conditional two-spin entropy inequality used for paths |
+| `chain` | Open-chain trial, bulk energy, six-site cost, ring pressures and warm example |
 | `lattice` | Every stage of the 27-carbon geometry, the uncertainty stress tests and 216 one-reading deletions |
 | `isotopes` | Complete mixed-isotope projections, thresholds, flat controls, and searches with specific readings withheld. Run after `lattice` to verify the carbon foundation too |
 | `thermal` | All sectors of the finite reference partition functions, including the square-net comparison |
@@ -209,11 +260,22 @@ python -m tools.atlas_data
 python -m tools.standalone
 python -m pip install '.[paper]'
 python -m tools.paper
+python3 -S -m tools.manuscripts
 ```
 
-The first command compares the checked tables with `atlas/records.js`. Use `--write` only to refresh that file after a verified change. The second writes `dist/Quantum-Ruler.html` with local fonts, licenses, code and display data embedded. The brief uses ReportLab 4 and the bundled fonts, with a fixed document timestamp. A build with different ReportLab or font versions can have a different binary digest.
+The first command compares the checked tables with `atlas/records.js`. Use `--write` only to refresh that file after a verified change. The second writes `dist/Quantum-Ruler.html` with local fonts, licenses, code and display data embedded. The measurement guide uses ReportLab 4 and the bundled fonts with a fixed document timestamp. A build with different ReportLab or font versions can have a different binary digest.
+
+The last command builds both monochrome preprints from the [arXiv source archives](../paper/README.md). It needs pdfLaTeX with the listed packages. Use `--match` to check byte equality with the reference TeX Live 2026 outputs. The sources can be read and the instrument used without TeX.
 
 The optional DOM test uses Node.js and LinkeDOM. Install `linkedom` in an isolated development environment accessible to Node or supply a path to its standalone worker module as the first argument. Run `node tools/test_atlas.mjs` after building the standalone file. This tests navigation, input changes, chart generation and parity with the embedded scripts. It does not test browser layout. For a manual check open the single file, navigate all material and calculator tabs, change the temperature, field and error budgets, then export a report and check it in the CLI where the interface offers a measurement input.
+
+An optional second argument to the DOM test selects an existing output directory. Compare the 426 exported records with the Python verifier, including 238 two-site queries and directed rounding for logarithms.
+
+```sh
+mkdir -p build/atlas-check
+node tools/test_atlas.mjs /path/to/linkedom/worker.js build/atlas-check
+python3 -S -m tools.check_calorimetry build/atlas-check/atlas-caloric.json
+```
 
 ## Check a downloaded release
 

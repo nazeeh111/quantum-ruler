@@ -32,14 +32,75 @@ class Geometry(unittest.TestCase):
         self.assertTrue(1-delta/gap-166*delta/w > 0 > 1-delta/gap-167*delta/w)
         v=dimpy_row(Q('.07'))
         self.assertEqual((v["rectangle_columns"],v["depth_lower"],v["crossing_run_sites"]),
-                         (167,334,194))
-        self.assertEqual(v["nominal_span_nm"],"124.5664")
-        self.assertEqual(v["pair_marginals"]["mean_rung_concurrence_lower"],'0.0096718')
+                         (193,386,221))
+        self.assertEqual(v["nominal_span_nm"],"144.0768")
+        self.assertEqual(v["pair_marginals"]["mean_rung_concurrence_lower"],'0.0149990')
         p=dimpy_row(Q('.07'),Q('.026'),Q('.0045'))
         self.assertEqual(p["rectangle_columns"],24)
         self.assertEqual(p["pair_marginals"]["same_sublattice_pairs"],"unresolved")
-        self.assertEqual(dimpy_row(Q('1.5'))["rectangle_columns"],12)
+        self.assertEqual(dimpy_row(Q('1.5'))["rectangle_columns"],13)
         self.assertEqual(dimpy_row(Q('3'))["test"],'unresolved')
+
+    def test_joint_exchange_bound(self):
+        from quantum_ruler import geometry as g
+        mid = Q(4,7)
+        exact = (Q(18*16,4)-Q(383833456,2**21))/(32*7)
+        self.assertEqual(exact,Q(-14552407,29360128))
+        self.assertGreater(exact,g.refined_at(mid).bulk)
+        self.assertGreater(g.refined_at(mid).bulk,at(mid).bulk)
+        self.assertLess(g.refined_costs()[1],cost_floor()[1])
+        gap,end,short=g.refined_costs()
+        self.assertTrue(gap>=Q('.030558') and end>=Q('.182447') and short>=Q('.142995'))
+        for T,a,cap,h,prob in (('.07','6','.000827927',193,'.00046'),
+                               ('.1','6','.000922137',172,'.00076'),
+                               ('1.5','9/2','.009323997',13,'.00726')):
+            delta,pieces=g.refined_excess(Q(T))
+            self.assertLessEqual(delta,Q(cap))
+            self.assertEqual([p["interval"] for p in pieces],
+                             [['20/37','4/7'],['4/7','10/17'],['10/17','21/34']])
+            # Paper's shorter decimals must prove the same signs by themselves.
+            for width,floor in [(h,prob)]+([(1,'.97290'),(64,'.65236')] if h==193 else []):
+                w=Q('.1634675' if h==193 else '.162721')
+                loss=Q(cap)/Q('.030558')+(width-1)*Q(cap)/w
+                self.assertGreater(1-loss,Q(floor))
+            self.assertEqual(dimpy_row(Q(T))['rectangle_columns'],h)
+            loss_rates=[Q(n) for p in pieces for n in p["boundary_ratios"]]
+            self.assertLessEqual(1-delta/gap-h*max(loss_rates),0)
+            if h==193:
+                self.assertEqual(len(loss_rates),9)
+                self.assertEqual(loss_rates[0],delta/Q('.1634675'))
+                self.assertLess(max(loss_rates[1:]),Q('.000815')/Q('.162721'))
+                self.assertLess(Q('.000815')/Q('.162721'),loss_rates[0])
+                self.assertEqual(g.shapes(delta,*g.refined_costs())['rectangle_columns'],192)
+                self.assertEqual(dimpy_row(Q(T))['window_fractions']['64'],'0.65382556')
+            for case in pieces:
+                self.assertEqual(case['beta'],a)
+                lo,hi=map(Q,case["interval"])
+                c0,c1,c2=map(Q,case["bernstein_ratios"])
+                self.assertEqual(max(c0,c1,c2),Q(case['upper']))
+                x,y=map(Q,constants()['trials'][case['trial']])
+                p0,p1=map(Q,constants()['pressure'][a])
+                # Evaluate the unsplit expression independently, at the smallest
+                # physically feasible leg exchange and at the other end.
+                for i in range(13):
+                    r=lo+(hi-lo)*i/12
+                    b=g.refined_at(r).bulk
+                    v=p0+(p1-p0)*(r-LEFT)/(RIGHT-LEFT)
+                    for j in max(Q('1.36'),Q('.80')/r),min(Q('1.48'),Q('.84')/r):
+                        s=Q('.086174')*Q(T)/j
+                        actual=(x+y*r+s*v)/(1-Q(a)*s)-b
+                        self.assertLessEqual(actual,Q(case['upper']))
+                        u=g.refined_at(r)
+                        self.assertLessEqual(2*actual/(u.end_cost+u.run_cost),
+                                             max(map(Q,case['boundary_ratios'])))
+        for lo,hi in ((LEFT,Q('0.58')),(mid,RIGHT),(RIGHT,LEFT)):
+            with self.assertRaises(ValueError):
+                g._coefficients(Q('.07'),lo,hi,(0,0),Q(6),(0,0))
+        self.assertEqual(dimpy_row(Q('.07'),n=18)['bulk_knots'],['20/37','21/34'])
+        self.assertEqual(dimpy_row(Q('.07'),Q('.026'))['bulk_knots'],['20/37','21/34'])
+        for invalid in (.07,True,Q(-1)):
+            with self.assertRaises(ValueError):
+                g.refined_excess(invalid)
 
     def test_sensitivity_and_ring(self):
         for temp in (Q(0),Q('.07'),Q('1.50')):

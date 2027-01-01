@@ -9,6 +9,7 @@ from .diamond import study as register_study, OBS
 from .moments import study as orbital_study
 from . import bridges, sweep, echo, isotope, gradient, blind, valence, routing, order, order_counts
 from .twists import anisotropic
+from . import pair_map,hot_legs,field_filter,pair_heat,copper_series,pair_change,entropy_paths,levels,vanadate
 from .geometry import pair_bounds, DATA, dimpy, down, up, max_covered_ratio, cost_floor, at, LEFT, RIGHT
 from .matching import matching
 from .plane import cftd
@@ -22,7 +23,8 @@ def dimpy_row(temp, dm=Q(0), other=Q(0), n=None):
         raise ValueError("refit the exchange box before using these certificates")
     row = dimpy(temp,other,dm,n)
     row['pair_marginals'] = pair_bounds(Q(row['energy_excess_upper']),
-                                         ideal=not dm and not other)
+                                         ideal=not dm and not other,
+                                         refined=len(row["bulk_knots"])==3)
     h = row['rectangle_columns']
     row['nominal_span_nm'] = down(Q(D['leg_step_angstrom'])*(h-1)/10,4) if h else None
     return row
@@ -104,6 +106,13 @@ def reporting(archive=None):
         copper=[copper_row(Q(e)) for e in ("0.15","0.2","0.3","0.4","0.5","0.6","0.65")],
         cuts=[copper_row(Q('.4'),Q(s)) for s in ('1/2','3/5','3/4','9/10','1')],
         bridges=bridges.study(),
+        pair_map=pair_map.study(),
+        hot_legs=hot_legs.study(),
+        entropy=entropy_paths.study(),
+        levels=levels.study(),
+        vanadate=vanadate.study(),
+        field_windows=field_filter.study(),
+        pair_heat=pair_heat.dimer_grid(),
         magnetometry=sweep.study(D),
         echo=echo.study(),
         diamond=register_study(),
@@ -119,6 +128,8 @@ def reporting(archive=None):
         kybse2=study(SOURCES['kybse2'],patch=True),
         sources={k:v['sources'] for k,v in SOURCES.items() if isinstance(v,dict)})
     result['sources']['diamond']=OBS['sources']
+    result['sources']['levels']=result['levels']['inputs']['sources']
+    result['sources']['vanadate']=result['vanadate']['inputs']['sources']
     result['sources']['germanium']=valence.OBS['sources']
     result['diamond']['embedding']=json.loads((DATA/'embedding.json').read_text())
     for key in ('bridges','magnetometry'):
@@ -126,4 +137,7 @@ def reporting(archive=None):
     result['sources']['echo']=result['echo']['source']['sources']
     if archive:
         result['archive'] = run_archive(Path(archive),C)
+        result['temperature_series']=copper_series.study(archive)
+        result['pair_change']=pair_change.study(archive)
+        result['sources']['temperature_series']=result['temperature_series']['sources']
     return result

@@ -27,7 +27,11 @@ def main():
     parser.add_argument("--penn",type=Path,default=ROOT/".cache"/"penn")
     parser.add_argument("--write",action="store_true",help="regenerate versioned report files")
     args = parser.parse_args()
+    from quantum_ruler.copper_series import example
+    from quantum_ruler.pair_change import example as change_example
     acquisition=reconstruct(args.penn)
+    emit(ROOT/"examples"/"series.json",example(args.archive),args.write)
+    emit(ROOT/"examples"/"pair-change.json",change_example(args.archive),args.write)
     from tools.control import generate
     demo, details = generate()
     emit(ROOT/"examples"/"window.json",diluted(),args.write)
